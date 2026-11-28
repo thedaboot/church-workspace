@@ -5,6 +5,7 @@ import { useMinuteTick } from '../hooks/useMinuteTick.js';
 import { BTN, BTN_QUIET } from './groupsParts.jsx';
 import { SaveState, BTN_SOFT } from './worshipParts.jsx';
 import { imeComposing } from '../utils.js';
+import { PENDING_LABEL } from '../services/roster.js';
 import { Skeleton } from './media.jsx';
 
 // ============================================================================
@@ -103,17 +104,23 @@ function AttendanceBones({ withNote }) {
   );
 }
 
+// 확인 전(0128 · 사용자 결정 2026-11-28) — 스티커·QR로 스스로 등록해 출석했고 마스터가 아직 확인하지 않은 사람.
+// **출석 수에는 보통 사람과 똑같이 센다**(손님 칸 attendance_guests에 또 넣으면 한 사람이 두 번 세어진다).
+// 순장이 칩만 보고 알아채도록 점선 테두리 + '확인 전'을 붙인다 — 점선은 청년 명단의 같은 배지와 같은 말이다(roleBadge BADGE_STYLE).
 function PersonChip({ person, on, disabled, onToggle }) {
+  const pending = !!person.pending_via;
+  const line = (color) => `1px ${pending ? 'dashed' : 'solid'} ${color}`;
   return (
     <button
       type="button" disabled={disabled} aria-pressed={on}
       onClick={() => onToggle(person.id, !on)}
       className={`att-chip px-2.5 py-1.5 rounded-full text-[12px] font-semibold transition active:scale-95 disabled:active:scale-100 ${disabled ? 'opacity-40 cursor-default' : ''}`}
       style={on
-        ? { background: 'var(--app-accent-weak)', color: 'var(--app-accent-text)', border: '1px solid var(--app-accent)' }
-        : { background: 'var(--app-surface)', color: 'var(--app-ink-muted)', border: '1px solid var(--app-line)' }}
+        ? { background: 'var(--app-accent-weak)', color: 'var(--app-accent-text)', border: line('var(--app-accent)') }
+        : { background: 'var(--app-surface)', color: 'var(--app-ink-muted)', border: line('var(--app-line)') }}
     >
       {person.name}
+      {pending && <span className="ml-1 font-medium opacity-70">{PENDING_LABEL}</span>}
     </button>
   );
 }

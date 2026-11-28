@@ -11,11 +11,11 @@
 | 출석 화면(로그인 없음) | `https://church-workspace.vercel.app/checkin` — `checkin.html` · `src/checkinMain.jsx` |
 | 서버(판정·저장) | `api/checkin.js` — 서비스 키로 `attendance`·`people`·`checkin_devices`에 쓴다 |
 | DB | 마이그레이션 `0128_self_checkin.sql` — **라이브 적용됨(2026-11-28)** |
-| 명단 '확인 전' | 멤버 → 청년 명단. 스스로 등록된 새가족에 '확인 전' 칩 · 마스터만 [기존 사람과 합치기] [새가족으로 확인] |
+| 명단 '확인 전' | 주보 → 출석 체크에서 칩에 점선 테두리 + '확인 전'. 멤버 → 청년 명단. 스스로 등록된 새가족에 '확인 전' 칩 · 마스터만 [기존 사람과 합치기] [새가족으로 확인] |
 | 지난 시트 기록 | 11/15·11/22 중 명단에 있는 4건을 넣었다(나머지 44건은 순장이 이미 체크). 명단에 없는 6명은 넣지 않았다 — 아래 5번 |
-| 새 QR | `docs/checkin/qr-sticker-tag.svg`(스티커 옆 안드로이드용 · `?tag=1`) · `docs/checkin/qr-poster.svg`(포스터 · `?qr=1`) |
+| 새 QR | `docs/checkin/qr-sticker-tag.svg`(스티커 옆 안드로이드용 · `?tag=1`) — `scripts/checkin-qr.mjs`가 그린다. **포스터는 쓰지 않기로 했다**(사용자 결정 2026-11-28). |
 
-규칙(사용자 결정): 출석 시간 **주일 09:00~16:30**(KST) · 그날 **발행된 주일 주보**에 들어간다 · 같은 이름이 둘 이상이면 **순 이름**으로 고른다 ·
+규칙(사용자 결정): 출석 시간 **주일 12:30~17:30**(KST · 2026-11-28에 09:00~16:30에서 옮겼다) · 그날 **발행된 주일 주보**에 들어간다 · 같은 이름이 둘 이상이면 **순 이름**으로 고른다 ·
 명단에 없는 이름은 "최근에 오셨나요?"를 묻고 새가족(`newcomer_at` = 그날) + '확인 전'(`pending_via`)으로 등록 · **한 폰은 그 주일에 한 사람**.
 화면 문구는 사용자가 시안(https://claude.ai/artifact/Wb2wDsmABe3gGELB1QrkRo)에서 고친 그대로다.
 
@@ -36,10 +36,9 @@ curl -s https://church-workspace.vercel.app/api/checkin                         
 |---|---|
 | NFC 스티커 | `https://church-workspace.vercel.app/checkin?tag=1` |
 | 스티커 옆 안드로이드용 QR(같은 주소) | `https://church-workspace.vercel.app/checkin?tag=1` → `docs/checkin/qr-sticker-tag.svg` |
-| 포스터 QR | `https://church-workspace.vercel.app/checkin?qr=1` → `docs/checkin/qr-poster.svg` |
 | 순장·임원(옛 `?page=staff`) | 앱의 예배 → 출석 체크(로그인) — 따로 주소가 없다 |
 
-`?tag=1`·`?qr=1`은 **들어온 길 표시**일 뿐이고 화면이 읽자마자 주소에서 지운다(뒤로 가기·방문 기록으로 다시 열려도 자동 출석하지 않게).
+`?tag=1`(·쓰지 않지만 코드에 남아 있는 `?qr=1`)은 **들어온 길 표시**일 뿐이고 화면이 읽자마자 주소에서 지운다(뒤로 가기·방문 기록으로 다시 열려도 자동 출석하지 않게).
 폰이 사람을 기억하면 스티커·QR로 들어올 때 이름 입력 없이 바로 출석하고 2.5초 뒤 그날 주보로 넘어간다.
 
 ## 3. 스티커 바꾸기 (사용자가 폰으로 · Claude는 한 단계씩 안내)
@@ -56,7 +55,7 @@ curl -s https://church-workspace.vercel.app/api/checkin                         
 
 ## 4. 바꾼 뒤 첫 주일에 볼 것
 
-- 09:00 이후 한 사람이 찍어 본다 → 이름 입력 → '○○ 님, 출석했어요' → 주보로 넘어감.
+- 12:30 이후 한 사람이 찍어 본다 → 이름 입력 → '○○ 님, 출석했어요' → 주보로 넘어감.
 - 앱의 예배 → 그 주일 → 출석 체크에서 그 사람이 체크돼 있는지 본다(순장 화면과 같은 출석이다).
 - 멤버 → 청년 명단에 '확인 전'이 생겼으면 사용자(마스터)가 [새가족으로 확인]하거나, 오타면 [기존 사람과 합치기](출석도 같이 옮겨 간다).
 - 문제가 나면 Vercel 로그에서 `[checkin]`을 찾는다.

@@ -9,7 +9,7 @@ import { viewPath } from './service-view.js';
 // (attendance·people·checkin_devices의 RLS는 로그인한 사람용이다).
 //   GET              → { state: 'open'|'closed'|'noService', date }        (첫 화면 날짜 줄)
 //   POST { name | personId, device, via, confirmNew } → 아래 state 중 하나
-//     closed    — 주일 09:00~16:30(KST) 밖(사용자 결정)
+//     closed    — 주일 12:30~17:30(KST) 밖(사용자 결정 2026-11-28 · 09:00~16:30에서 옮김)
 //     noService — 오늘 발행된 주일 주보가 없다(출석은 주보에 매달린다)
 //     choose    — 같은 이름이 둘 이상 → 순 이름으로 고른다(다른 사람 이름은 내보내지 않는다)
 //     confirmNew— 명단에 없는 이름 → '최근에 왔어요'를 누르면 confirmNew로 다시 온다
@@ -19,7 +19,7 @@ import { viewPath } from './service-view.js';
 // ponytail: 로그인이 없어 남의 이름으로도 찍힌다(옛 시트와 같다) — 시간 창 · 한 폰 한 사람까지만 막는다.
 // ============================================================================
 
-export const OPEN_MIN = 9 * 60, CLOSE_MIN = 16 * 60 + 30;   // 주일 09:00 ≤ t < 16:30 (KST)
+export const OPEN_MIN = 12 * 60 + 30, CLOSE_MIN = 17 * 60 + 30;   // 주일 12:30 ≤ t < 17:30 (KST · 사용자 결정 2026-11-28)
 const VIA = new Set(['tag', 'qr', 'link']);
 
 // KST 날짜·요일·분

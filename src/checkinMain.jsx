@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Check } from 'lucide-react';
 import './index.css';
 import { BTN_CONFIRM, BTN_CONFIRM_QUIET } from './components/buttons.js';
 import logoLight from './assets/logo-light.webp';
@@ -61,10 +60,12 @@ const CARD = 'bg-surface border border-line rounded-xl p-5 flex flex-col gap-3.5
 const BIG = `${BTN_CONFIRM} w-full min-h-12 text-[16px]`;
 const BIG_QUIET = `${BTN_CONFIRM_QUIET} w-full min-h-12 text-[16px] border border-line bg-surface text-fg`;
 
-function Shell({ date, children, center = false }) {
+// phase가 바뀌면 key가 바뀌어 안쪽이 다시 붙고, 그때 `.dc-screen`(index.css · 앱의 화면 전환과 같은 것)이 한 번 돈다.
+// 위 여백은 화면 높이를 따라가고(작은 폰에서 2rem까지 줄어든다), 아래는 아이폰 홈 바를 피한다.
+function Shell({ date, phase, children, center = false }) {
   return (
     <main className="min-h-dvh bg-canvas text-fg flex justify-center">
-      <div className={`w-full max-w-[26rem] flex flex-col px-6 pt-14 pb-8 gap-7 ${center ? 'items-center' : ''}`}>
+      <div key={phase} className={`dc-screen w-full max-w-[26rem] flex flex-col px-6 pt-[clamp(2rem,7vh,3.5rem)] pb-[max(2rem,env(safe-area-inset-bottom))] gap-7 ${center ? 'items-center' : ''}`}>
         {date && !center && <span className="text-[14px] font-semibold text-fg-muted">{dayLabel(date)} 주일 예배</span>}
         {children}
         <div className="flex-1" />
@@ -119,12 +120,12 @@ function App() {
   const d = date.current;
   const errLine = err && <p role="alert" className="text-[14px] font-semibold text-tag-red-fg">{err}</p>;
 
-  if (s.phase === 'loading') return <Shell date={d}><p className="text-[15px] text-fg-muted" aria-live="polite">불러오는 중…</p></Shell>;
+  if (s.phase === 'loading') return <Shell date={d} phase="loading"><p className="text-[15px] text-fg-muted" aria-live="polite">불러오는 중…</p></Shell>;
 
   if (s.phase === 'closed' || s.phase === 'noService') {
     const closed = s.phase === 'closed';
     return (
-      <Shell>
+      <Shell phase={s.phase}>
         <div className={CARD} data-checkin={s.phase}>
           <h1 className="m-0 text-[20px] font-bold">{closed ? '지금은 출석 시간이 아니에요' : '아직 오늘 주보가 없어요'}</h1>
           <p className="m-0 text-[15px] leading-relaxed text-fg-secondary">{closed ? '주일 예배 전에 출석할 수 있어요.' : '주보가 등록되면 출석할 수 있어요.'}</p>
@@ -135,7 +136,7 @@ function App() {
 
   if (s.phase === 'already') {
     return (
-      <Shell date={d}>
+      <Shell date={d} phase="already">
         <div className={CARD} data-checkin="already">
           <h1 className="m-0 text-[20px] font-bold">{s.name} 님은 오늘 출석했어요</h1>
           <p className="m-0 text-[15px] leading-relaxed text-fg-secondary">본인은 한 번만 출석할 수 있어요.</p>
@@ -147,16 +148,19 @@ function App() {
 
   if (s.phase === 'done') {
     return (
-      <Shell center>
+      <Shell center phase="done">
         <div className="flex-1" />
-        <div data-checkin="done" className="flex flex-col items-center gap-5 text-center">
-          <span className="w-[72px] h-[72px] rounded-full bg-accent-weak text-accent flex items-center justify-center"><Check size={36} strokeWidth={2.4} aria-hidden="true" /></span>
+        <div data-checkin="done" className="flex flex-col items-center gap-6 text-center">
+          <svg viewBox="0 0 48 48" className="w-[72px] h-[72px]" aria-hidden="true">
+            <circle className="dc-draw-ring" cx="24" cy="24" r="24" fill="var(--app-accent-weak)" style={{ transformOrigin: 'center' }} />
+            <path className="dc-draw" pathLength="1" d="M15 24.5 21.5 31 34 18" style={{ animationDelay: '.28s' }}
+              fill="none" stroke="var(--app-accent)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           <div className="flex flex-col gap-2">
-            <h1 className="m-0 text-[26px] font-bold leading-snug">{s.name} 님, 출석했어요</h1>
+            <h1 className="m-0 text-[clamp(21px,6.2vw,26px)] font-bold leading-snug">{s.name} 님, 출석했어요</h1>
             <span className="text-[15px] text-fg-muted">{dayLabel(s.date)} 주일 · {timeLabel(s.at)}</span>
           </div>
         </div>
-        <div className="flex-1" />
         <div className="self-stretch flex flex-col items-center gap-2.5">
           <a href={s.url} className={BIG}>오늘 주보 확인</a>
           <span className="text-[13px] text-fg-muted">잠시 뒤에 주보로 넘어가요</span>
@@ -167,8 +171,8 @@ function App() {
 
   if (s.phase === 'choose') {
     return (
-      <Shell date={d}>
-        <h1 className="m-0 text-[26px] font-bold leading-snug">{s.name} 님, 어느 순이세요?</h1>
+      <Shell date={d} phase="choose">
+        <h1 className="m-0 text-[clamp(21px,6.2vw,26px)] font-bold leading-snug">{s.name} 님, 어느 순이세요?</h1>
         <div className="flex flex-col gap-2.5" data-checkin="choose">
           {s.choices.map(c => (
             <button key={c.id} type="button" disabled={busy} onClick={() => run({ personId: c.id, name: s.name })}
@@ -183,9 +187,9 @@ function App() {
 
   if (s.phase === 'confirmNew') {
     return (
-      <Shell date={d}>
+      <Shell date={d} phase="confirmNew">
         <div className="flex flex-col gap-1.5">
-          <h1 className="m-0 text-[26px] font-bold leading-snug">{s.name} 님, 최근에 오셨나요?</h1>
+          <h1 className="m-0 text-[clamp(21px,6.2vw,26px)] font-bold leading-snug">{s.name} 님, 최근에 오셨나요?</h1>
           <p className="mt-1.5 mb-0 text-[15px] leading-relaxed text-fg-secondary">명단에 없는 이름이에요.<br />최근에 오셨으면 새가족으로 등록하고 출석할게요.</p>
         </div>
         <div className="flex flex-col gap-2.5" data-checkin="confirmNew">
@@ -199,8 +203,8 @@ function App() {
 
   // 이름 입력(첫 화면)
   return (
-    <Shell date={d}>
-      <h1 className="m-0 -mt-5 text-[26px] font-bold leading-snug">출석</h1>
+    <Shell date={d} phase="form">
+      <h1 className="m-0 -mt-5 text-[clamp(21px,6.2vw,26px)] font-bold leading-snug">출석</h1>
       <form className={CARD} data-checkin="form" onSubmit={(e) => { e.preventDefault(); if (name.trim()) run({ name }); }}>
         <label htmlFor="checkin-name" className="text-[14px] font-semibold text-fg-secondary">이름</label>
         <input id="checkin-name" value={name} onChange={e => setName(e.target.value)} autoComplete="name" maxLength={20} enterKeyHint="done"

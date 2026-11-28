@@ -51,7 +51,7 @@
   **pstack 스킬**(2026-10-23 전체 감사에 썼다 · 이 PC에만 설치됨 — 그 PC에서 다시 쓰려면 `npx skills add backnotprop/pstack -g -y -a claude-code`) ·
   그 PC 다운로드 폴더에 검사 파일(`*.ics`·`순모임 가이드*.png`)이 쌓여 있으면 목록을 보여 주고 지운다(2026-10-22 사용자 요청 · 새로 쌓이지는 않는다).
 - **[2026-11-28 · main 반영 · 0128 라이브 · 스티커 주소 바꾸기 대기]** 주일 출석을 구글 시트(Netlify + Apps Script)에서 **우리 앱으로 완전 이전**(사용자 결정):
-  로그인 없는 `/checkin`(`checkin.html` · `src/checkinMain.jsx`) → `api/checkin.js`가 그날 발행된 주일 주보 출석에 넣는다 · 주일 09:00~16:30 · 동명이인은 순 이름 ·
+  로그인 없는 `/checkin`(`checkin.html` · `src/checkinMain.jsx`) → `api/checkin.js`가 그날 발행된 주일 주보 출석에 넣는다 · 주일 12:30~17:30 · 동명이인은 순 이름 · 스스로 등록한 새신자는 손님(attendance_guests)이 아니라 명단 사람으로 센다(칩에 '확인 전') ·
   명단에 없으면 "최근에 오셨나요?" → 새가족 + '확인 전'(`people.pending_via` · 마스터가 명단에서 확인/합치기 `merge_pending_person`) · 한 폰 한 사람(`checkin_devices`) · PITFALLS 81.
   **남은 일 = 스티커·QR 주소 바꾸기(토요일이나 주일 · 다른 PC의 Claude Code가 맡는다) → `docs/CHECKIN_SWITCH.md`가 인계 문서다.**
   시트 기록 11/15·11/22는 명단에 있는 4건만 넣었다 — 명단에 없는 6명은 사용자에게 물을 것(인계 문서 5번).
@@ -669,7 +669,7 @@ api/share.js                  공유 링크 OG 메타 — 조회 `error`를 반�
 api/service-view.js           주보 공개 보기 `/w/<id>/<sig>` — 서명(HMAC · SUPABASE_SECRET_KEY에서 가름) · 필요한 칸만 · OG · 404 짧은 페이지(§32-zj~zm)
 api/ics.js                    광고 한 건 → .ics(10분 서명 주소) · 이번 주 일정 모두 추가 POST {s, all} → `?all=1`(같은 서명 · 순번 자리 'all') · **내 달력 구독** POST {project, cards} upsert(owner, project_id) / GET `/cal/<feed>/<서명>.ics`(vercel.json 재작성 · 주인 승인 확인) · **행사 내 달력** POST {eventFeed, events} upsert(owner) · 같은 GET에서 `calev:` 서명이면 행사 갈래(0112)
 service-view.html             공개 보기 껍데기(두 번째 빌드 입구 · 테마 스크립트는 index.html과 한 글자도 다르지 않게 — CSP 해시)
-src/checkinMain.jsx           주일 출석 `/checkin`(checkin.html · 로그인 없음 · 스티커 ?tag=1 · 포스터 ?qr=1) — 판정·저장은 api/checkin.js · **supabase를 부르지 않는다** · PITFALLS 81
+src/checkinMain.jsx           주일 출석 `/checkin`(checkin.html · 로그인 없음 · 스티커 ?tag=1 · ?qr=1은 안 씀) — 판정·저장은 api/checkin.js · **supabase를 부르지 않는다** · PITFALLS 81
 api/checkin.js                주일 출석 서버 — 시간 창 · 그날 주일 주보 · 이름 맞추기·순 고르기 · 새가족 '확인 전' · 한 폰 한 사람(checkin_devices) · 0128
 src/serviceViewMain.jsx       공개 보기 화면 — worshipStory·paper 그대로 · **supabase를 부르는 모듈을 import하지 않는다**(logcheck가 따라간다)
 src/services/honorific.js     호칭 순수 모듈(people.js가 다시 내보낸다) — 서버·공개 보기도 같은 규칙

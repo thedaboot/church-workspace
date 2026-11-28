@@ -23,13 +23,13 @@ function fakeDb(tables) {
       upsert(p, o) { op = 'upsert'; payload = p; opts = o || {}; return q; },
       run() {
         if (op === 'insert') {
-          const row = { id: `new-${++seq}`, created_at: '2026-11-29T01:42:00Z', ...payload };
+          const row = { id: `new-${++seq}`, created_at: '2026-11-29T05:42:00Z', ...payload };
           if (t === 'checkin_devices' && rows.some(r => r.service_id === row.service_id && r.device === row.device)) return { data: null, error: { code: '23505' } };
           rows.push(row); return { data: [row], error: null };
         }
         if (op === 'upsert') {
           const keys = opts.onConflict.split(',');
-          if (!rows.some(r => keys.every(k => r[k] === payload[k]))) rows.push({ created_at: '2026-11-29T01:42:00Z', ...payload });
+          if (!rows.some(r => keys.every(k => r[k] === payload[k]))) rows.push({ created_at: '2026-11-29T05:42:00Z', ...payload });
           return { data: null, error: null };
         }
         return { data: rows.filter(r => f.every(fn => fn(r))), error: null };
@@ -43,8 +43,8 @@ function fakeDb(tables) {
   return { from, tables };
 }
 
-const SUN_OPEN = new Date('2026-11-29T01:42:00Z');    // 주일 10:42 KST
-const SUN_LATE = new Date('2026-11-29T07:30:00Z');    // 주일 16:30 KST — 닫힘
+const SUN_OPEN = new Date('2026-11-29T05:42:00Z');    // 주일 14:42 KST
+const SUN_LATE = new Date('2026-11-29T08:30:00Z');    // 주일 17:30 KST — 닫힘
 const SAT = new Date('2026-11-28T03:00:00Z');         // 토요일 12:00 KST
 const base = () => fakeDb({
   services: [{ id: 'svc', service_date: '2026-11-29', kind: 'sunday', status: 'published' }],
@@ -59,11 +59,11 @@ const base = () => fakeDb({
 });
 const DEV = 'device-aaaa-1111', DEV2 = 'device-bbbb-2222';
 
-// 시간 창 — 주일 09:00 ≤ t < 16:30 (사용자 결정 2026-11-28)
-assert.strictEqual(isOpen(kstNow(SUN_OPEN), false), true, '주일 10:42는 열림');
-assert.strictEqual(isOpen(kstNow(new Date('2026-11-28T23:59:00Z')), false), false, '주일 08:59는 닫힘');
-assert.strictEqual(isOpen(kstNow(new Date('2026-11-29T00:00:00Z')), false), true, '주일 09:00은 열림');
-assert.strictEqual(isOpen(kstNow(SUN_LATE), false), false, '주일 16:30은 닫힘');
+// 시간 창 — 주일 12:30 ≤ t < 17:30 (사용자 결정 2026-11-28)
+assert.strictEqual(isOpen(kstNow(SUN_OPEN), false), true, '주일 14:42는 열림');
+assert.strictEqual(isOpen(kstNow(new Date('2026-11-29T03:29:00Z')), false), false, '주일 12:29는 닫힘');
+assert.strictEqual(isOpen(kstNow(new Date('2026-11-29T03:30:00Z')), false), true, '주일 12:30은 열림');
+assert.strictEqual(isOpen(kstNow(SUN_LATE), false), false, '주일 17:30은 닫힘');
 assert.strictEqual(isOpen(kstNow(SAT), false), false, '토요일은 닫힘');
 {
   const db = base();
@@ -85,7 +85,7 @@ assert.strictEqual(isOpen(kstNow(SAT), false), false, '토요일은 닫힘');
   assert.strictEqual(out.state, 'done', `띄어쓰기 섞인 이름도 출석 (${out.state})`);
   assert.strictEqual(out.personId, '00000000-0000-4000-8000-0000000000a1');
   assert.match(out.url, /^\/w\/svc\/[\w-]{22}$/, '그날 주보 공개 주소');
-  assert.strictEqual(out.at, '10:42');
+  assert.strictEqual(out.at, '14:42');
   assert.deepStrictEqual(db.tables.attendance.map(a => [a.service_id, a.person_id]), [['svc', '00000000-0000-4000-8000-0000000000a1']]);
   const again = await checkIn({ supabase: db, body: { personId: '00000000-0000-4000-8000-0000000000a1', device: DEV, via: 'tag' }, now: SUN_OPEN, anytime: false });
   assert.strictEqual(again.state, 'done', '기억한 사람으로 다시 찍어도 done');

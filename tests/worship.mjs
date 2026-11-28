@@ -84,7 +84,8 @@ const seed = {
     { id: 'p2', name: '천진영', profile_id: null },
     { id: 'p3', name: '김승찬', profile_id: null },
     { id: 'p4', name: '배현민', profile_id: null },
-    { id: 'p5', name: '임재훈', profile_id: null },
+    // 확인 전(0128) — 스티커로 스스로 등록된 사람. **순에 넣지 않는다**(스스로 등록한 사람은 순이 없어 '순 미지정'에 선다)
+    { id: 'p5', name: '임재훈', profile_id: null, pending_via: 'tag' },
     { id: 'p6', name: '노준석', profile_id: 'u2' },
     { id: 'p7', name: '조해리', profile_id: null },
     // 호칭 세 갈래를 화면에서 다 볼 수 있게 심는다(사용자 결정 2026-09-06):
@@ -99,7 +100,7 @@ const seed = {
   ],
   group_members: [
     { group_id: 'g1', person_id: 'p2' }, { group_id: 'g1', person_id: 'p3' },
-    { group_id: 'g2', person_id: 'p4' }, { group_id: 'g2', person_id: 'p5' },
+    { group_id: 'g2', person_id: 'p4' },
   ],
   services: [
     { id: 's1', kind: 'sunday', service_date: PAST1, status: 'published',
@@ -1115,14 +1116,25 @@ check('상단 집계 전체 n/m', att.total === '전체 1/8', att.total);
 // 전도사님(임성빈 자리의 양민혁)·부장님(그 해 director 조해리)이 **맨 위 두 묶음**이고,
 // 그 둘이 빠지면서 '순 미지정'은 빌 사람이 없어 아예 그려지지 않는다(2026-09-07).
 check('전도사님·부장님 묶음이 순 묶음 위에 선다',
-  att.groups.length === 4 && att.groups[0].includes('전도사님 0/1') && att.groups[1].includes('부장님 · 비전 메이커 0/1')
-  && att.groups[2].includes('꼬순 1/3') && att.groups[3].includes('TT순 0/3'), JSON.stringify(att.groups));
+  att.groups.length === 5 && att.groups[0].includes('전도사님 0/1') && att.groups[1].includes('부장님 · 비전 메이커 0/1')
+  && att.groups[2].includes('꼬순 1/3') && att.groups[3].includes('TT순 0/2')
+  // 스티커로 스스로 등록한 '확인 전' 사람은 순이 없다 — 순 안이 아니라 맨 아래 '순 미지정'에 선다(사용자 지적 2026-11-28)
+  && att.groups[4].includes('순 미지정 0/1'), JSON.stringify(att.groups));
 check('이미 체크된 사람이 켜져 있다', JSON.stringify(att.on) === '["천진영"]', JSON.stringify(att.on));
 // 순장(김윤주·노준석)이 맨 앞, 나머지는 가나다순 — 시드가 준 순서와 다르다
 // (꼬순은 천진영·김승찬 순으로 심었다)
 check('순 안 사람 칩은 순장 먼저 · 나머지는 가나다순',
-  JSON.stringify(att.order) === JSON.stringify([['양민혁'], ['조해리'], ['김윤주', '김승찬', '천진영'], ['노준석', '배현민', '임재훈']]),
+  JSON.stringify(att.order) === JSON.stringify([['양민혁'], ['조해리'], ['김윤주', '김승찬', '천진영'], ['노준석', '배현민'], ['임재훈확인 전']]),
   JSON.stringify(att.order));
+
+// 확인 전 사람(임재훈) — 순장이 칩만 보고 새로 온 사람인 것을 안다
+const pendChip = await ev(`(() => {
+  const c = [...document.querySelectorAll('.att-chip')].find(x => x.textContent.includes('임재훈'));
+  const plain = [...document.querySelectorAll('.att-chip')].find(x => x.textContent.trim() === '노준석');
+  return { text: c?.textContent.trim(), dashed: getComputedStyle(c).borderStyle, plainDashed: getComputedStyle(plain).borderStyle };
+})()`);
+check('확인 전 사람 칩에 확인 전이 붙는다', pendChip.text === '임재훈확인 전', JSON.stringify(pendChip));
+check('확인 전은 점선 테두리 · 보통 사람은 실선', pendChip.dashed === 'dashed' && pendChip.plainDashed === 'solid', JSON.stringify(pendChip));
 
 const sunHead = `[...document.querySelectorAll('.att-group-head')].find(h => h.innerText.includes('꼬순'))`;
 await ev(`${sunHead}?.click()`); await sleep(300);
@@ -2446,7 +2458,7 @@ const sunjang = await ev(`(() => {
 })()`);
 // 전도사님·부장님 묶음도 남의 순과 같다 — 순장은 자기 순 청년만 만진다(0053)
 check('순장은 자기 순만 누를 수 있고 나머지는 보이되 비활성',
-  JSON.stringify(sunjang) === '[["전도사님",false],["부장님 · 비전 메이커",false],["꼬순",true],["TT순",false]]', JSON.stringify(sunjang));
+  JSON.stringify(sunjang) === '[["전도사님",false],["부장님 · 비전 메이커",false],["꼬순",true],["TT순",false],["순 미지정",false]]', JSON.stringify(sunjang));
 
 // **순장도 출석 메모를 남긴다**(사용자 결정 2026-09-06: "출석 메모는 주보를 편집하는
 // 건 아니라고 생각해서"). 잠깐 주보 편집 자격자에게만 세웠던 칸이다 — 저장 자리가 주보
@@ -2490,7 +2502,7 @@ const sunAdd = await ev(`(() => {
   };
 })()`);
 check('순장이 올려도 명단·순 편성은 그대로다',
-  sunAdd.people === 8 && sunAdd.members === 4 && sunAdd.head.includes('꼬순 1/3'), JSON.stringify(sunAdd));
+  sunAdd.people === 8 && sunAdd.members === 3 && sunAdd.head.includes('꼬순 1/3'), JSON.stringify(sunAdd));
 check('그 예배의 손님으로만 서고 순장도 지울 수 있다',
   JSON.stringify(sunAdd.rows) === '["한새싹"]' && JSON.stringify(sunAdd.guests) === '["한새싹"]'
   && sunAdd.canDelete === true, JSON.stringify(sunAdd));
