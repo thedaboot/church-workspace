@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { Check } from 'lucide-react';
 import './index.css';
 import { BTN_CONFIRM, BTN_CONFIRM_QUIET } from './components/buttons.js';
+import logoLight from './assets/logo-light.webp';
+import logoDark from './assets/logo-dark.webp';
 
 // ============================================================================
 // 주일 출석 — NFC 스티커·QR이 여는 로그인 없는 페이지 (사용자 결정 2026-11-28 · 시안 https://claude.ai/artifact/Wb2wDsmABe3gGELB1QrkRo)
@@ -66,7 +68,11 @@ function Shell({ date, children, center = false }) {
         {date && !center && <span className="text-[14px] font-semibold text-fg-muted">{dayLabel(date)} 주일 예배</span>}
         {children}
         <div className="flex-1" />
-        <span className="self-center text-[13px] font-semibold text-fg-muted">더다붓</span>
+        {/* 맨 아래는 글자 대신 로고(사용자 지적 2026-11-28) — 앱 머리줄과 같은 라이트·다크 두 장 */}
+        <span className="self-center" data-checkin-logo="">
+          <img src={logoLight} alt="더다붓" className="h-9 w-auto dark:hidden" />
+          <img src={logoDark} alt="더다붓" className="h-9 w-auto hidden dark:block" />
+        </span>
       </div>
     </main>
   );

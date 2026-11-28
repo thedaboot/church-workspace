@@ -91,6 +91,12 @@ await open('?tag=1', { boot: 'closed' });
 await open('?tag=1', { flow: 'already' }, { device: 'device-test-0002', personId: 'p-k1', name: '김민준' });
 { const t = await text(); check('한 폰 한 사람', t.includes('노준석 님은 오늘 출석했어요') && t.includes('본인은 한 번만 출석할 수 있어요.') && t.includes('오늘 주보 확인'), t.slice(0, 120)); }
 
+// 맨 아래 로고(글자 '더다붓'이 아니라 그림) — 되돌리기: 로고 img를 글자로 되돌리면 깨진다
+{
+  const logo = await ev(`(() => { const imgs = [...document.querySelectorAll('[data-checkin-logo] img')]; const shown = imgs.find(i => getComputedStyle(i).display !== 'none');
+    return { n: imgs.length, alt: shown?.alt, ok: !!shown && shown.complete && shown.naturalWidth > 0 }; })()`);
+  check('맨 아래는 로고 그림', logo.n === 2 && logo.alt === '더다붓' && logo.ok, JSON.stringify(logo));
+}
 check('콘솔 예외 없음', logs.length === 0, logs.join(' | ').slice(0, 300));
 console.log(results.join('\n'));
 chrome.kill();
