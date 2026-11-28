@@ -493,6 +493,17 @@ export function MembersView({ isAdmin, isMaster, onNavigate }) {
         : `${p.name}${objectParticle(p.name)} 청년 명단으로 되돌렸어요`);
     }, next ? '환송하지 못했어요' : '되돌리지 못했어요'),
 
+    // 스티커·QR 출석으로 스스로 등록된 '확인 전' 사람(0128) — 마스터만 버튼이 보인다(RosterPanel canConfirm)
+    confirm: (p) => write(p.id, () => roster.confirmPending(p.id), () => {
+      patchPerson(p.id, { pending_via: null });
+      showToast(`${p.name}${objectParticle(p.name)} 새가족으로 확인했어요`);
+    }, '확인하지 못했어요'),
+    merge: (p, into) => write(p.id, () => roster.mergePending(p.id, into.id), () => {
+      editBook(prev => ({ ...prev, people: prev.people.filter(x => x.id !== p.id),
+        groupMembers: (prev.groupMembers || []).filter(m => m.person_id !== p.id) }));
+      showToast(`${p.name}${objectParticle(p.name)} ${into.name}에게 합쳤어요`);
+    }, '합치지 못했어요'),
+
     link: (p, profileId) => write(p.id, () => roster.linkProfile(p.id, profileId), () => {
       patchPerson(p.id, { profile_id: profileId || null });
       showToast(profileId ? '계정을 연결했어요' : '계정 연결을 해제했어요');
@@ -604,7 +615,7 @@ export function MembersView({ isAdmin, isMaster, onNavigate }) {
         <HandoverPanel onNavigate={onNavigate} onEditRoster={(y) => { setYear(y); setTab('roster'); }} />
       ) : tab === 'roster' ? (
         <RosterPanel {...(shownBook || {})} graduates={graduates} profiles={rows || []} profilesReady={rows !== null}
-          year={year} years={YEARS} busy={busy} loading={!shownBook && !bookError} on={rosterOn}
+          year={year} years={YEARS} busy={busy} loading={!shownBook && !bookError} on={rosterOn} canConfirm={isMaster}
           failed={bookError ? {
             title: '명단을 받지 못했어요', reason: errorReason(bookError),
             onRetry: () => { setBook(b => ({ ...b, error: null })); setBookRetry(n => n + 1); },

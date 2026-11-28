@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- 주일 출석(사용자 결정 2026-11-28) — NFC 스티커·QR이 여는 로그인 없는 페이지. 주소는 /checkin(vercel.json rewrite).
+         서버는 api/checkin.js, 화면은 src/checkinMain.jsx. 앱(index.html)과 다른 입구라 supabase를 싣지 않는다. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <title>더다붓 출석</title>
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f5f4" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#191919" />
+    <script>
+      // 첫 페인트 전에 테마 결정: 저장된 선택 > 시스템 설정
+      (function () {
+        var t = localStorage.getItem('theme');
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/checkinMain.jsx"></script>
+  </body>
+</html>

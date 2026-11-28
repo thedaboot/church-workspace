@@ -46,10 +46,15 @@
 
 ### 다음 할 일 (2026-11-01 · 여기부터 시작)
 
-- **[시작할 때 — 다른 PC]** `git pull` → `CLAUDE.md` → 이 줄. main 최신 · 마지막 마이그레이션 **0127(라이브)** · **다음 번호 0128** · 시안 브랜치 `mock/b5`는 남겨 둠.
+- **[시작할 때 — 다른 PC]** `git pull` → `CLAUDE.md` → 이 줄. main 최신 · 마지막 마이그레이션 **0128(라이브)** · **다음 번호 0129** · 시안 브랜치 `mock/b5`는 남겨 둠.
   PC마다 따로 맞출 것(git 밖 · §1-10): `.env` · psql 경로 · `.claude/settings.local.json`의 `Bash(psql:*)` ·
   **pstack 스킬**(2026-10-23 전체 감사에 썼다 · 이 PC에만 설치됨 — 그 PC에서 다시 쓰려면 `npx skills add backnotprop/pstack -g -y -a claude-code`) ·
   그 PC 다운로드 폴더에 검사 파일(`*.ics`·`순모임 가이드*.png`)이 쌓여 있으면 목록을 보여 주고 지운다(2026-10-22 사용자 요청 · 새로 쌓이지는 않는다).
+- **[2026-11-28 · main 반영 · 0128 라이브 · 스티커 주소 바꾸기 대기]** 주일 출석을 구글 시트(Netlify + Apps Script)에서 **우리 앱으로 완전 이전**(사용자 결정):
+  로그인 없는 `/checkin`(`checkin.html` · `src/checkinMain.jsx`) → `api/checkin.js`가 그날 발행된 주일 주보 출석에 넣는다 · 주일 09:00~16:30 · 동명이인은 순 이름 ·
+  명단에 없으면 "최근에 오셨나요?" → 새가족 + '확인 전'(`people.pending_via` · 마스터가 명단에서 확인/합치기 `merge_pending_person`) · 한 폰 한 사람(`checkin_devices`) · PITFALLS 81.
+  **남은 일 = 스티커·QR 주소 바꾸기(토요일이나 주일 · 다른 PC의 Claude Code가 맡는다) → `docs/CHECKIN_SWITCH.md`가 인계 문서다.**
+  시트 기록 11/15·11/22는 명단에 있는 4건만 넣었다 — 명단에 없는 6명은 사용자에게 물을 것(인계 문서 5번).
 - **[2026-11-09 · main 반영 · 마이그레이션 없음]** 2026-11-08 주일 16:14~17:15 KST 접속·Realtime 오류(사용자 문의) — 원인은 심장박동 판정 버그:
   profiles 배열 칸(`tab_order`·`notif_off`)을 `===`로 견줘 심장박동마다 접속자 전원이 워크스페이스 전체를 다시 읽었고(분당 최대 87번) Supabase
   연결 풀이 바닥났다(PGRST003 · 504 약 2,760 · 522 약 580). 보완 다섯: ① 배열·객체는 내용으로 견준다 ② 남의 탭 차례·끈 알림만 바뀌면 재조회 안 함
@@ -664,6 +669,8 @@ api/share.js                  공유 링크 OG 메타 — 조회 `error`를 반�
 api/service-view.js           주보 공개 보기 `/w/<id>/<sig>` — 서명(HMAC · SUPABASE_SECRET_KEY에서 가름) · 필요한 칸만 · OG · 404 짧은 페이지(§32-zj~zm)
 api/ics.js                    광고 한 건 → .ics(10분 서명 주소) · 이번 주 일정 모두 추가 POST {s, all} → `?all=1`(같은 서명 · 순번 자리 'all') · **내 달력 구독** POST {project, cards} upsert(owner, project_id) / GET `/cal/<feed>/<서명>.ics`(vercel.json 재작성 · 주인 승인 확인) · **행사 내 달력** POST {eventFeed, events} upsert(owner) · 같은 GET에서 `calev:` 서명이면 행사 갈래(0112)
 service-view.html             공개 보기 껍데기(두 번째 빌드 입구 · 테마 스크립트는 index.html과 한 글자도 다르지 않게 — CSP 해시)
+src/checkinMain.jsx           주일 출석 `/checkin`(checkin.html · 로그인 없음 · 스티커 ?tag=1 · 포스터 ?qr=1) — 판정·저장은 api/checkin.js · **supabase를 부르지 않는다** · PITFALLS 81
+api/checkin.js                주일 출석 서버 — 시간 창 · 그날 주일 주보 · 이름 맞추기·순 고르기 · 새가족 '확인 전' · 한 폰 한 사람(checkin_devices) · 0128
 src/serviceViewMain.jsx       공개 보기 화면 — worshipStory·paper 그대로 · **supabase를 부르는 모듈을 import하지 않는다**(logcheck가 따라간다)
 src/services/honorific.js     호칭 순수 모듈(people.js가 다시 내보낸다) — 서버·공개 보기도 같은 규칙
 api/yt.js                     유튜브 재생목록·제목 중계(ai.js와 같은 Bearer 인증)
@@ -753,7 +760,7 @@ tests/                        검증 스위트 + 러너 — 목록은 tests/READ
 | ↳ 업무 잠금(0099)과 헷갈리지 말 것 | **업무 잠금은 진짜 잠금이다**(0099 · 2026-10-13 사용자 결정) — 본문·댓글·첨부 행·같이 쓰기·임베딩을 서버가 막는다. 첨부 비밀번호 '화면 가림'(0023)과 다르다. 다만 드라이브 파일은 **링크를 전에 받은 사람에게 여전히 열린다**(드라이브 공유는 앱 밖) |
 | 본문 이미지·프로필 사진을 드라이브로 | 이미 줄여 저장하고, 본문 이미지는 주소가 글 안에 박혀 저장된다 |
 | 드라이브 파일명을 `업무_파일명`으로 | 업무별 폴더로 바꿨다 — 이름을 안 건드려서 앱 화면이 지저분해지지 않는다 |
-| 미등록 출석자를 청년 명단에 자동 등록 | 2026-09-07 — "청년 명단 등록은 마스터가 얘기할 때만". 손님은 `attendance_guests` |
+| 미등록 출석자를 청년 명단에 자동 등록 | 2026-09-07 — "청년 명단 등록은 마스터가 얘기할 때만". 손님은 `attendance_guests`. **예외(2026-11-28 사용자 결정)**: 스티커·QR 본인 출석(`/checkin`)만 '확인 전'으로 자동 등록하고 마스터가 확인한다 — 순장 출석 체크 화면은 그대로 손님 |
 | '내 순에 공유된 노트'에 내 비공개 노트를 잠금 표시로 | 2026-09-07에 뒤집혔다 — `shared_to_sun = true`만 |
 | 큐시트에 비밀번호 | 2026-09-08 — "큐시트는 비밀번호 안 걸어도 돼". 비밀번호는 첨부·참고 링크에만 |
 | Drive API 직접(서비스 계정·OAuth 위임)으로 Apps Script 대체 | 서비스 계정은 개인 드라이브에 파일을 소유할 수 없고 OAuth 위임은 구글 심사 대상 |

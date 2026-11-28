@@ -13,7 +13,7 @@ import { objectParticle } from '../services/errorText.js';
 import {
   ROLE_LABEL, PASTOR_LABEL, GENDERS, GENDER_LABEL, TEAM_LEAD_LABEL, teamLeadLabel,
   parseBirthday, searchPeople, accountLinkState, sunNames, rolesByPerson, personBadges, teamLeadOf,
-  NEWCOMER_LABEL, newcomerShown, kstToday,
+  NEWCOMER_LABEL, newcomerShown, kstToday, PENDING_LABEL, pendingLine,
 } from '../services/roster.js';
 
 import { Segmented } from './segmented.jsx';
@@ -464,11 +464,13 @@ function EditPanel({ person, linked, link, roleSet, team, year, busy, on }) {
 // 줄 등장은 앱의 관례대로 `.dc-row` + 순번 지연이고, **순번은 첫 마운트에만** 준다
 // (useEnterStagger 주석 — 검색으로 목록이 갈릴 때 뒤늦게 나타나는 줄이 생기면 안 된다).
 function PersonRow({ person, linked, sun, badges, open, busy, right, children, delay = 0, onOpen }) {
-  const meta = [];
-  const bday = birthdayLabel(person.birthday);
+  // 확인 전(0128) — 생일·소속 대신 '11월 23일 NFC 스티커로 출석 · 순 미정'
+  if (person.pending_via) sun = null;
+  const meta = person.pending_via ? [pendingLine(person)] : [];
+  const bday = person.pending_via ? '' : birthdayLabel(person.birthday);
   if (bday) meta.push(bday);
   // 생일 다음은 소속 한 줄(config.teamLine — 대표 소속 → 나머지 팀 → 순 이름 순장/순원 · 사용자 결정 2026-10-19)
-  const line = teamLine(person.teams, { sun });
+  const line = person.pending_via ? [] : teamLine(person.teams, { sun });
   const sunPart = sun ? line.pop() : null;
   meta.push(...line);
 
@@ -503,12 +505,43 @@ function PersonRow({ person, linked, sun, badges, open, busy, right, children, d
   );
 }
 
+// ── 확인 전 사람을 기존 사람에게 합치기(0128) ────────────────────────────────
+// 오타로 생긴 사람(김민쥰)을 원래 사람(김민준)에게 — 이름으로 찾아 고르면 확인 한 번 뒤 합친다(출석이 같이 옮겨 간다).
+function MergePicker({ person, people, busy, onPick, onClose }) {
+  const [q, setQ] = useState(person.name.slice(0, 1));
+  const [pick, setPick] = useState(null);
+  const list = searchPeople(people.filter(x => x.id !== person.id && !x.pending_via), q).slice(0, 6);
+  return (
+    <div className="mt-2.5 ml-[42px] flex flex-col gap-2" data-merge-picker="">
+      <NameSearch value={q} onChange={(v) => { setQ(v); setPick(null); }} className="w-full max-w-[18rem]" />
+      <div className="flex flex-wrap gap-1.5">
+        {list.map(x => (
+          <button key={x.id} type="button" onClick={() => setPick(x)} aria-pressed={pick?.id === x.id}
+            className={`px-2.5 py-1 rounded-md border text-[12px] font-semibold transition-colors ${pick?.id === x.id ? 'border-accent bg-accent-weak text-accent-text' : 'border-line bg-surface text-fg'}`}>
+            {x.name}
+          </button>
+        ))}
+      </div>
+      <div className="flex gap-1.5">
+        <button type="button" className={BTN_QUIET} onClick={onClose}><X size={13} /> 닫기</button>
+        <ConfirmPopover message={pick ? `${person.name}${objectParticle(person.name)} ${pick.name}에게 합칠까요? 출석도 같이 옮겨 가요.` : ''}
+          confirmLabel="합치기" onConfirm={() => pick && onPick(pick)}>
+          <button type="button" className={BTN} disabled={!pick || busy}>
+            {busy ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} 합치기
+          </button>
+        </ConfirmPopover>
+      </div>
+    </div>
+  );
+}
+
 // ── 명단 구역 전체 ──────────────────────────────────────────────────────────
 export function RosterPanel({
   people = [], roles = [], suns = [], groupMembers = [], profiles = [], profilesReady = true,
-  year, years = [], busy = {}, loading = false, on = {}, failed = null, graduates = null,
+  year, years = [], busy = {}, loading = false, on = {}, failed = null, graduates = null, canConfirm = false,
 }) {
   const [q, setQ] = useState('');
+  const [mergeFor, setMergeFor] = useState(null);   // '기존 사람과 합치기'를 연 확인 전 사람 id
   const [adding, setAdding] = useState(false);
   const [openId, setOpenId] = useState(null);
 
@@ -516,9 +549,9 @@ export function RosterPanel({
   const teamMap = useMemo(() => teamLeadOf(roles), [roles]);
   // 그 해 졸업으로 확정한 사람(인수인계 시안 · handoverStore) — 배지만 붙는다(앱은 그대로 쓴다)
   // 새신자 배지는 온 날부터 석 달만(services/roster.js newcomerShown) — 환송한 사람에게는 붙이지 않는다
-  const badgesOf = (p, roleSet) => personBadges(p, roleSet, {
+  const badgesOf = (p, roleSet) => [...(p.pending_via ? [PENDING_LABEL] : []), ...personBadges(p, roleSet, {
     team: teamMap.get(p.id), graduate: !!graduates?.has(p.id), newcomer: !p.removed_at && newcomerShown(p.newcomer_at),
-  });
+  })];
   const sunMap = useMemo(() => sunNames(suns, groupMembers), [suns, groupMembers]);
   const profileById = useMemo(() => new Map((profiles || []).map(p => [p.id, p])), [profiles]);
   const link = useMemo(
@@ -595,10 +628,24 @@ export function RosterPanel({
       ) : shown.map((p, i) => {
         const roleSet = roleMap.get(p.id) || new Set();
         const open = openId === p.id;
+        // 확인 전 + 마스터 — 수정하기 대신 [기존 사람과 합치기] [새가족으로 확인](시안 ⑥ · 0128)
+        const pendingRight = canConfirm && p.pending_via ? (
+          <div className="flex shrink-0 items-center gap-1.5" data-pending-actions="">
+            <button type="button" className={`${BTN_QUIET} shrink-0`} disabled={!!busy[p.id]} aria-expanded={mergeFor === p.id}
+              onClick={() => setMergeFor(mergeFor === p.id ? null : p.id)}>기존 사람과 합치기</button>
+            <button type="button" className={`${BTN} shrink-0`} disabled={!!busy[p.id]} onClick={() => on.confirm?.(p)}>
+              {busy[p.id] ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />} 새가족으로 확인
+            </button>
+          </div>
+        ) : undefined;
         return (
           <PersonRow key={p.id} person={p} linked={profileById.get(p.profile_id)}
-            sun={(sunMap.get(p.id) || []).join(', ')} badges={badgesOf(p, roleSet)}
+            sun={(sunMap.get(p.id) || []).join(', ')} badges={badgesOf(p, roleSet)} right={pendingRight}
             open={open} busy={!!busy[p.id]} delay={rowDelay(i, stagger)} onOpen={() => setOpenId(open ? null : p.id)}>
+            {mergeFor === p.id && (
+              <MergePicker person={p} people={here} busy={!!busy[p.id]} onClose={() => setMergeFor(null)}
+                onPick={async (into) => { await on.merge?.(p, into); setMergeFor(null); }} />
+            )}
             {open && (
               <EditPanel person={p} linked={profileById.get(p.profile_id)} link={link}
                 roleSet={roleSet} team={teamMap.get(p.id)} year={year} busy={!!busy[p.id]} on={handlers} />

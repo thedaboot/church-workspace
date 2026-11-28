@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { usePresence } from '../hooks/useExit.js';
+import { imeComposing } from '../utils.js';
 
 // ============================================================================
 // 삭제 확인 팝오버 (프로젝트·업무·댓글·첨부 공용)
@@ -184,8 +185,8 @@ function HoldButton({ label, className, onDone }) {
     <button type="button" data-hold-confirm=""
       onPointerDown={e => { if (e.button > 0) return; try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* 잡기 실패는 무시 */ } start(); }}
       onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop} onBlur={stop}
-      onKeyDown={e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } }}
-      onKeyUp={e => { if (e.key === ' ' || e.key === 'Enter') stop(); }}
+      onKeyDown={e => { if (imeComposing(e)) return; if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } }}
+      onKeyUp={e => { if (imeComposing(e)) return; if (e.key === ' ' || e.key === 'Enter') stop(); }}
       onContextMenu={e => e.preventDefault()}
       className={`relative overflow-hidden select-none touch-none [-webkit-touch-callout:none] ${className}`}>
       <span ref={fillRef} aria-hidden="true" className="absolute inset-0 bg-black/25 origin-left" style={{ transform: 'scaleX(0)' }} />

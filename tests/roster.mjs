@@ -170,11 +170,11 @@ check("'나'는 세션 uid와 남긴 계정 id 둘 다다(합친 계정 · isMyU
   /const isMe = \(id\) => isMyUid\(id, sessionUid\);/.test(viewCode)
   && /import \{[^}]*isMyUid[^}]*\} from '\.\.\/services\/supabaseClient\.js'/.test(viewCode));
 
-// 이름 찾기 칸은 한 벌이다(NameSearch · 19차 묶음 J) — 명단 탭 머리와 가입자 잇기 판이 같은 칸을 쓴다.
+// 이름 찾기 칸은 한 벌이다(NameSearch · 19차 묶음 J) — 명단 탭 머리 · 가입자 잇기 판 · 확인 전 합치기 판(0128)이 같은 칸을 쓴다.
 // 되돌리기 확인: 잇기 판의 칸을 손으로 다시 적으면 자리표가 두 번 나와 깨진다.
 const rosterUi = readFileSync(new URL('src/components/roster.jsx', ROOT), 'utf8');
-check('이름 찾기 칸은 roster.jsx에 한 벌(NameSearch)이고 두 자리가 그것을 쓴다',
-  rosterUi.split('placeholder="이름으로 찾기"').length === 2 && (rosterUi.match(/<NameSearch /g) || []).length === 2,
+check('이름 찾기 칸은 roster.jsx에 한 벌(NameSearch)이고 세 자리가 그것을 쓴다',
+  rosterUi.split('placeholder="이름으로 찾기"').length === 2 && (rosterUi.match(/<NameSearch /g) || []).length === 3,
   String(rosterUi.split('placeholder="이름으로 찾기"').length - 1));
 
 // ── 2. 브라우저 ─────────────────────────────────────────────────────────────
@@ -960,6 +960,39 @@ await send('Emulation.clearDeviceMetricsOverride');
   const seen1 = r1.filter(r => r.vis);
   check('M16 들어온 줄에는 흔적이 남지 않는다', seen1.length > 3 && seen1.every(r => !r.wait && r.op === '' && r.tf === ''), JSON.stringify(seen1.filter(r => r.wait || r.op).slice(0, 2)));
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+}
+
+// 확인 전(0128 · 스티커·QR 출석으로 스스로 등록) — '확인 전' 칩 · 들어온 길 줄 · 마스터의 [기존 사람과 합치기] [새가족으로 확인].
+// 게스트는 마스터 자리다. 되돌리기: badgesOf의 PENDING_LABEL을 빼면 첫 검사가, on.confirm이 pending_via를 안 걷으면 '확인'이,
+// MergePicker가 onPick을 안 부르면 '합치기'가 깨진다.
+{
+  const pseed = { ...seed, people: [...seed.people,
+    person('p8', '홍길동', { newcomer_at: '2026-11-29', pending_via: 'tag' }),
+    person('p9', '천진연', { newcomer_at: '2026-11-29', pending_via: 'qr' })] };
+  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await send('Page.navigate', { url: URL_BASE }); await wait('Page.loadEventFired');
+  await ev(`localStorage.setItem('church_roster_v1', ${JSON.stringify(JSON.stringify(pseed))})`);
+  await send('Page.navigate', { url: `${URL_BASE}/?p=members` }); await wait('Page.loadEventFired'); await sleep(1400);
+  await clickText('청년 명단'); await sleep(900);
+  const row = await ev(`(() => { const r = ${inRow('p8')}; if (!r) return null;
+    return { chip: !!r.querySelector('[data-badge="확인 전"]'), text: r.innerText, acts: [...r.querySelectorAll('[data-pending-actions] button')].map(b => b.textContent.trim()) }; })()`);
+  check("확인 전 줄: 칩 · '11월 29일 NFC 스티커로 출석 · 순 미정' · 버튼 둘", !!row && row.chip && row.text.includes('11월 29일 NFC 스티커로 출석 · 순 미정')
+    && row.acts.join() === '기존 사람과 합치기,새가족으로 확인', JSON.stringify(row));
+  check('QR로 들어온 사람은 QR로 출석', (await ev(`${inRow('p9')}?.innerText || ''`)).includes('11월 29일 QR로 출석 · 순 미정'));
+  check('새가족으로 확인', await clickText('새가족으로 확인', inRow('p8')));
+  await sleep(700);
+  const p8 = (await stored('people')).find(p => p.id === 'p8');
+  check('확인하면 pending_via가 걷히고 칩이 사라진다', p8 && p8.pending_via === null && !(await ev(`!!${inRow('p8')}?.querySelector('[data-badge="확인 전"]')`)), JSON.stringify(p8));
+  // 천진연(오타) → 천진영에게 합치기
+  check('기존 사람과 합치기 열기', await clickText('기존 사람과 합치기', inRow('p9')));
+  await sleep(300);
+  check('합칠 사람 고르기(천진영)', await ev(`(() => { const b = [...document.querySelectorAll('[data-merge-picker] button')].find(x => x.textContent.trim() === '천진영'); if (!b) return false; b.click(); return true; })()`));
+  await sleep(150);
+  check('합치기 누름', await clickText('합치기', `document.querySelector('[data-merge-picker]')`));
+  await sleep(300);
+  check('확인 팝오버의 합치기', await ev(`(() => { const b = [...document.querySelectorAll('.dc-pop button')].find(x => x.textContent.trim() === '합치기'); if (!b) return false; b.click(); return true; })()`));
+  await sleep(800);
+  check('합치면 확인 전 사람이 명단에서 빠진다', !(await stored('people')).some(p => p.id === 'p9') && !(await ev(`!!${inRow('p9')}`)));
 }
 
 check('콘솔 오류 0', logs.length === 0, logs.slice(0, 2).join(' | '));

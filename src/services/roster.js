@@ -27,7 +27,7 @@ import { seatsValid, seatYearApplies } from './handover.js';
 // 확인해야 한다 — HANDOFF §3-6.
 // ============================================================================
 
-const COLS = 'id, name, birthday, teams, gender, is_pastor, profile_id, note, removed_at, newcomer_at';
+const COLS = 'id, name, birthday, teams, gender, is_pastor, profile_id, note, removed_at, newcomer_at, pending_via';
 
 // 직분 — 사용자가 정한 여섯이다(2026-09-05): 교역자 · 부장 · 회장 · 총무 · 리더순장 ·
 // 리더팀장. 화면의 칩도 이 순서다. 교역자만 연도와 무관한 명단 속성(people.is_pastor)이고
@@ -164,6 +164,17 @@ export function personBadges(person, roleSet, { team, graduate = false, newcomer
   return out;
 }
 
+// ── 확인 전 (people.pending_via · 0128) ─────────────────────────────────────
+// 스티커·QR 출석(api/checkin.js)에서 명단에 없는 이름으로 스스로 등록된 사람. 마스터가 '새가족으로 확인'(pending_via → null)하거나
+// 오타였으면 '기존 사람과 합치기'(merge_pending_person — 출석까지 옮기고 지운다). 사용자 결정 2026-11-28.
+export const PENDING_LABEL = '확인 전';
+const VIA_LABEL = { tag: 'NFC 스티커로 출석', qr: 'QR로 출석', link: '출석' };
+// 줄 아래 설명 — '11월 23일 NFC 스티커로 출석 · 순 미정'(시안 그대로)
+export function pendingLine(person) {
+  const [, m, d] = String(person?.newcomer_at || '').split('-');
+  return `${m ? `${Number(m)}월 ${Number(d)}일 ` : ''}${VIA_LABEL[person?.pending_via] || VIA_LABEL.link} · 순 미정`;
+}
+
 // ── 게스트 저장 자리 ────────────────────────────────────────────────────────
 const cloudOn = () => !!supabase;
 const { rows: guestRows, set: guestSet } = guestStore('church_roster_v1');
@@ -229,6 +240,19 @@ export async function updatePerson(id, patch, { ledTeam = null } = {}) {
   if (!Object.keys(next).length) return null;
   if (!cloudOn()) return guestPatch(id, next);
   return one(supabase.from('people').update(next).eq('id', id).select(COLS).single());
+}
+
+// '확인 전'을 걷는다(새가족으로 확인)
+export async function confirmPending(id) {
+  const patch = { pending_via: null };
+  if (!cloudOn()) return guestPatch(id, patch);
+  return one(supabase.from('people').update(patch).eq('id', id).select(COLS).single());
+}
+// 오타로 생긴 '확인 전' 사람(src)을 기존 사람(dst)에게 합친다 — 출석·순·폰 기록이 dst로 가고 src는 지워진다(0128 · 마스터만)
+export async function mergePending(src, dst) {
+  if (!cloudOn()) { guestSet('people', guestRows('people').filter(p => p.id !== src)); return; }
+  const { error } = await supabase.rpc('merge_pending_person', { src, dst });
+  if (error) throw error;
 }
 
 // 환송·되돌리기. 행은 지우지 않는다(출석이 매달려 있다 — 파일 머리말).

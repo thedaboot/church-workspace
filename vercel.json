@@ -10,6 +10,10 @@
       "destination": "/api/service-view?id=:id&sig=:sig"
     },
     {
+      "source": "/checkin",
+      "destination": "/checkin.html"
+    },
+    {
       "source": "/cal/:f/:file",
       "destination": "/api/ics?f=:f&sig=:file"
     }

@@ -881,12 +881,13 @@ import { loadSource, readSplit, readSrc } from './_load.mjs';
   // ② 팝오버 껍데기 한 벌(hooks/usePopover.js) — 등장 모션은 훅이 붙인다(PITFALLS 17-b)
   const pop = read('hooks/usePopover.js');
   assert.ok(pop.includes("export const POP_MOTION = 'transition-none dc-pop';"), '훅의 모션에 transition-none이 있다 · 등장은 .dc-pop(2026-10-15)');
-  assert.ok(pop.includes("className: `${className} ${POP_MOTION}${leaving ? ' dc-out' : ''}`"), '판 클래스 끝에 그 모션을 붙인다(닫히는 동안 .dc-out)');
+  // D9(2026-10-28)부터 브라우저 기본 팝오버(native)는 dc-pop-native를 붙인다 — 나머지는 그대로
+  assert.ok(pop.includes("`${className} ${POP_MOTION}${leaving ? ' dc-out' : ''}`"), '판 클래스 끝에 그 모션을 붙인다(닫히는 동안 .dc-out)');
   assert.ok(/useDismiss\(open, \(\) => setOpen\(false\), \[rootRef, popRef\]\)/.test(pop), '포털로 나간 판도 바깥 누름의 안이다(17-d)');
   assert.ok(nav.layout.includes('usePopover(224, 200, { gap: 8, measure: true })') && nav.layout.includes('usePopover(224, 260)'), '프로필 메뉴 · 더보기');
   assert.ok(nav.navParts.includes('usePopover(footer ? 132 : 112, 40 + years.length * 34'), '연도 고르기(폰은 맨 아래 휴지통 줄만큼 넓고 길다 · 0104)');
   // 좁은 폰은 좌우 16px 거터 · 판의 실제 폭으로 가둔다(PITFALLS 49-f · 화면 잼은 tests/navsmoke)
-  assert.ok(nav.notificationBell.includes('usePopover(320, 240, { portal: false, gap: 16, measure: true })'), '알림 종(앵커 곁에 그린다)');
+  assert.ok(nav.notificationBell.includes('usePopover(320, 240, { portal: false, gap: 16, measure: true, native: true })'), '알림 종(앵커 곁에 그린다 · D9부터 브라우저 기본 팝오버)');
   for (const k of ['layout', 'navParts', 'notificationBell']) {
     assert.ok(!/useDismiss\(/.test(nav[k]), `${k}에 손으로 짠 팝오버 껍데기가 다시 생기지 않았다`);
   }
