@@ -1,5 +1,7 @@
 // 주일 출석 스티커·포스터 QR 그리기 (docs/checkin/*.svg)
 // 돌리기: node scripts/checkin-qr.mjs    주소를 바꿨으면 다시 돌려 SVG를 덮는다.
+// 인쇄용 PNG(1280x1424)는 크롬으로 굽는다 — SVG가 정본이고 PNG는 노드 없이 바로 쓰라고 같이 둔 것이다:
+//   chrome --headless=new --force-device-scale-factor=4 --window-size=320,356 //     --screenshot=docs/checkin/qr-sticker-tag.png docs/checkin/qr-sticker-tag.svg
 //
 // **종이는 언제나 희고 모듈은 언제나 진하다.** 어두운 종이에 밝은 모듈로 그리면 반전 코드가
 // 되어 못 읽는 리더가 많다 — components/ClubQr.jsx 머리말과 같은 판단이라 색도 거기서 가져왔다.
