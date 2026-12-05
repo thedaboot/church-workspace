@@ -695,8 +695,10 @@ export function TaskModalShell({ task, onClose, onSave, onContentSession, onAddC
       /* **`inset-0`이 아니라 `--app-vh`다**(2026-09-22 신고 — 댓글 칸이 키보드에 가린다).
          `fixed`는 **레이아웃 뷰포트**에 붙으므로, 키보드가 올라와 앱 뿌리가 줄어도
          이 창의 바닥은 그대로 화면 밖(키보드 밑)에 남는다. 뿌리와 같은 높이를 쓰면
-         댓글 입력칸과 아래 도구 줄이 키보드 바로 위에 선다(App.jsx의 --app-vh 주석). */
-      <div ref={winRef} data-task-window="" className={`fixed inset-x-0 top-0 h-[var(--app-vh,100dvh)] z-50 bg-surface flex flex-col dc-rise${out}`}>
+         댓글 입력칸과 아래 도구 줄이 키보드 바로 위에 선다(App.jsx의 --app-vh 주석).
+         **위끝도 뿌리를 따라간다(`--vv-top`)** — 아이폰이 보이는 창을 아래로 옮긴 채 두면(offsetTop) 뿌리는 그만큼 내려가는데
+         이 창만 `top-0`에 남아 머리줄이 화면 위로 잘리고 바닥 줄 아래로 뒤 화면(대시보드)이 비쳤다(사용자 신고 2026-12-05 · 다른 시트들과 같은 줄). */
+      <div ref={winRef} data-task-window="" className={`fixed inset-x-0 top-[var(--vv-top,0px)] h-[var(--app-vh,100dvh)] z-50 bg-surface flex flex-col dc-rise${out}`}>
         <div ref={grabRef} data-sheet-grab="" className="dc-sheet-grab shrink-0 px-4 py-3 border-b border-line flex justify-between items-center gap-2 bg-surface">{headerInner}</div>
         {!isNew && !closed && (
           <div className="flex border-b border-line bg-surface shrink-0">

@@ -104,7 +104,7 @@ await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 
 await sleep(80);
 await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 await sleep(800);
-// 모바일 업무 창은 inset-0이 아니라 `fixed inset-x-0 top-0 h-[var(--app-vh)] z-50`이다(886f889 —
+// 모바일 업무 창은 inset-0이 아니라 `fixed inset-x-0 top-[var(--vv-top)] h-[var(--app-vh)] z-50`이다(886f889 —
 // 키보드에 댓글 칸이 가리던 것). inset-0에 기대지 않고 .fixed.z-50만 본다.
 const tapped = await ev(`(() => ({ modal: !!document.querySelector('.fixed.z-50') }))()`);
 const s3 = await statusOf(g.title);

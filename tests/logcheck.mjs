@@ -272,8 +272,10 @@ import { loadSource, readSplit, readSrc } from './_load.mjs';
 {
   const modals = readFileSync(new URL('../src/modals/modals.jsx', import.meta.url), 'utf8');
   const mobileOpen = modals.slice(modals.indexOf('if (isMobile) {'));
-  assert.ok(/fixed inset-x-0 top-0 h-\[var\(--app-vh,100dvh\)\][^"]*z-50 bg-surface/.test(mobileOpen),
-    '모바일 업무 창은 앱 뿌리와 같은 높이를 쓴다(fixed inset-0이면 키보드 밑에 남는다)');
+  // 위끝도 뿌리와 같이 `--vv-top`을 따라간다(2026-12-05 신고 — top-0이면 아이폰이 보이는 창을 옮겼을 때 창 아래로 뒤 화면이 비친다).
+  // 되돌리기 검사: `top-[var(--vv-top,0px)]`를 `top-0`으로 되돌리면 이 단정이 깨진다.
+  assert.ok(/fixed inset-x-0 top-\[var\(--vv-top,0px\)\] h-\[var\(--app-vh,100dvh\)\][^"]*z-50 bg-surface/.test(mobileOpen),
+    '모바일 업무 창은 앱 뿌리와 같은 높이·같은 위끝을 쓴다(fixed inset-0이면 키보드 밑에 남고, top-0이면 뒤 화면이 비친다)');
   assert.ok(!/className="fixed inset-0 z-50 bg-surface/.test(modals),
     'inset-0으로 되돌아간 자리가 없다');
 
