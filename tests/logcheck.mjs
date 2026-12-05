@@ -933,30 +933,29 @@ import { loadSource, readSplit, readSrc } from './_load.mjs';
   const root = /<div id="root">([\s\S]*?)<\/div>\s*<script/.exec(html)?.[1] || '';
   assert.ok(/class="boot-splash"/.test(root), '#root 안에 첫 페인트 로고가 있다');
   // 2026-12-06: 그림 두 장 대신 **그려지는 로고**(벡터 한 장 · 글자색을 따라간다). 첫 화면 로고와 CloudSplash는 같은 글자여야 한다 —
-  // index.html은 번들 전에 그려야 해서 src/components/logoMark.js의 글자를 그대로 들고 있다.
-  // 되돌리기: index.html의 필기체 path를 한 글자라도 고치거나 logoMark.js의 SCRIPT를 고치면 깨진다.
+  // 첫 화면 로고는 canvas다 — public/logo-draw.js가 그린다(번들 전에 떠야 해서 번들 밖 · 인라인 스크립트 없이).
+  // 되돌리기: index.html의 canvas나 script 줄을 지우면, logo-draw.js의 되풀이(% T)·떼인 canvas 멈춤을 지우면, mask를 다시 넣으면 깨진다.
   {
-    const mark = readSrc('src/components/logoMark.js');
-    const val = (k) => new RegExp(`export const ${k} = '([^']+)'`).exec(mark)?.[1];
-    assert.ok(/class="logo-draw"/.test(root) && val('SCRIPT') && root.includes(`d="${val('SCRIPT')}"`) && root.includes(`d="${val('HANGUL')}"`), '첫 화면 로고 = logoMark.js의 글자(필기체·다붓)');
-    // 되돌리기: `infinite`를 지우면 한 번 쓰고 멈춘다(사용자 지적 2026-12-06) · mask를 다시 넣으면 깨진다(아이폰 사파리에서 로그인 화면이 멈췄다 — PITFALLS 55-g-a)
-    assert.ok(html.includes('.logo-draw, .logo-draw svg { animation: ld-loop 3.2s linear infinite both; animation-delay: var(--ld-t, 0s); }') && html.includes('@keyframes ld-loop { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }'), '로딩 내내 되풀이한다(흐려진 뒤 처음부터)');
-    assert.ok(!/<mask|pathLength|stroke-dashoffset/.test(html) && !/<mask|pathLength/.test(app), '써지는 로고에 SVG mask·획 애니메이션을 쓰지 않는다(clip-path·opacity·transform만)');
-    assert.ok(/prefers-reduced-motion: reduce\) \{ \.logo-draw, \.logo-draw svg \{ animation: none/.test(html), '움직임을 줄인 기기에서는 그리지 않고 바로 선다');
+    const draw = readSrc('public/logo-draw.js');
+    assert.ok(/<div class="boot-splash"><canvas class="logo-draw"/.test(root) && html.includes('<script src="/logo-draw.js"></script>'), '첫 화면 로고 = canvas + /logo-draw.js');
+    assert.ok(/T = 3200/.test(draw) && /\(now - start\) % T/.test(draw), '로딩 내내 되풀이한다(3.2초 한 바퀴 — 그리고 멈춰 있으면 안 된다)');
+    assert.ok(/if \(!canvas\.isConnected\) return;/.test(draw) && /window\.__logoT0 = performance\.now\(\)/.test(draw), '떼인 canvas는 멈춘다 · 첫 화면이 시작 시각을 남긴다');
+    assert.ok(/prefers-reduced-motion: reduce/.test(draw), '움직임을 줄인 기기에서는 그리지 않고 바로 선다');
+    assert.ok(!/<mask|pathLength|stroke-dashoffset/.test(html) && !/<mask|pathLength/.test(app), '로딩 로고에 SVG mask·획 애니메이션을 쓰지 않는다(아이폰 사파리 — PITFALLS 55-g-a)');
   }
   const light = /:root\s*\{[\s\S]*?--app-canvas:\s*(#[0-9a-f]+)/i.exec(css)?.[1];
   const dark = /\[data-theme='dark'\]\s*\{[\s\S]*?--app-canvas:\s*(#[0-9a-f]+)/i.exec(css)?.[1];
   assert.ok(light && html.includes(`.boot-splash { height: 100vh; height: 100dvh; display: flex; align-items: center; justify-content: center; background: ${light}; }`), `라이트 바탕 = --app-canvas(${light})`);
   assert.ok(dark && html.includes(`[data-theme='dark'] .boot-splash { background: ${dark}; }`), `다크 바탕 = --app-canvas(${dark})`);
   const splash = /function CloudSplash\(\) \{[\s\S]*?\n\}/.exec(app)?.[0] || '';
-  assert.ok(/h-dvh bg-canvas text-fg flex items-center justify-center/.test(splash) && /className="logo-draw"/.test(splash) && /className="ld-script"/.test(splash) && /className="ld-han"/.test(splash),
+  assert.ok(/h-dvh bg-canvas text-fg flex items-center justify-center/.test(splash) && /<canvas ref=\{ref\} className="logo-draw"/.test(splash),
     'CloudSplash는 h-dvh 가운데 · 같은 그려지는 로고(.logo-draw — 크기·모션은 index.html 한 곳)');
-  assert.ok(html.includes('.logo-draw { position: relative; height: 6rem; width: 6.862rem; }'), '첫 그림과 CloudSplash가 같은 크기(6rem)');
+  assert.ok(html.includes('.logo-draw { display: block; height: 6rem; width: 6.862rem; }'), '첫 그림과 CloudSplash가 같은 크기(6rem)');
   const gate = /function AuthGate\(\) \{[\s\S]*?\n\}/.exec(app)?.[0] || '';
   assert.ok(/if \(loading\) return <CloudSplash \/>;/.test(gate), '인증을 기다리는 동안도 로고');
   assert.ok(!/<div className="h-dvh bg-canvas" \/>/.test(gate), 'AuthGate에 빈 바탕이 남지 않았다');
-  // 되돌리기: CloudSplash의 `'--ld-t': splashElapsed()`를 지우면 깨진다(화면이 바뀔 때마다 처음부터 다시 쓴다)
-  assert.ok(/'--ld-t': splashElapsed\(\)/.test(splash) && /getAnimations/.test(app) && /animation-delay: var\(--ld-t, 0s\)/.test(html), '다시 마운트돼도 지나온 만큼을 이어받는다');
+  // 되돌리기: CloudSplash의 window.__logoT0를 지우면 깨진다(화면이 바뀔 때마다 처음부터 다시 쓴다)
+  assert.ok(/useEffect\(\(\) => window\.logoDraw\?\.\(ref\.current, window\.__logoT0\), \[\]\);/.test(splash), '다시 마운트돼도 지나온 만큼을 이어받는다 · 떠날 때 멈춘다');
   console.log('PASS  첫 페인트 로고 하나(index.html · AuthGate · 같은 바탕·크기·박자)');
 }
 
