@@ -932,19 +932,34 @@ import { loadSource, readSplit, readSrc } from './_load.mjs';
   const app = readSrc('src/App.jsx');
   const root = /<div id="root">([\s\S]*?)<\/div>\s*<script/.exec(html)?.[1] || '';
   assert.ok(/class="boot-splash"/.test(root), '#root 안에 첫 페인트 로고가 있다');
-  assert.ok(/src="\/src\/assets\/logo-light\.webp" alt="더다붓"/.test(root) && /src="\/src\/assets\/logo-dark\.webp" alt="더다붓"/.test(root), '라이트·다크 로고 둘(CloudSplash와 같은 그림)');
+  // 2026-12-06: 그림 두 장 대신 **그려지는 로고**(벡터 한 장 · 글자색을 따라간다). 첫 화면 로고와 CloudSplash는 같은 글자여야 한다 —
+  // index.html은 번들 전에 그려야 해서 src/components/logoMark.js의 글자를 그대로 들고 있다.
+  // 되돌리기: index.html의 필기체 path를 한 글자라도 고치거나 logoMark.js의 SCRIPT를 고치면 깨진다.
+  {
+    const mark = readSrc('src/components/logoMark.js');
+    const val = (k) => new RegExp(`export const ${k} = '([^']+)'`).exec(mark)?.[1];
+    assert.ok(/class="logo-draw"/.test(root) && val('SCRIPT') && root.includes(`d="${val('SCRIPT')}"`) && root.includes(`d="${val('HANGUL')}"`), '첫 화면 로고 = logoMark.js의 글자(필기체·다붓)');
+    const strokes = JSON.parse(/export const STROKES = (\[.*\]);/.exec(mark)[1]);
+    assert.ok(strokes.every(s => root.includes(`d="${s.d}" pathLength="1" stroke-width="${s.w}"/>`)), '첫 화면 로고의 마스크 획 = logoMark.js STROKES');
+    // 되돌리기: STROKES의 at·dur이나 index.html의 ld-s 박자를 고치면 깨진다 · `infinite`를 지우면 한 번 그리고 멈춘다(사용자 지적 2026-12-06)
+    const pc = (n) => +(n / 3.2 * 100).toFixed(2);
+    assert.ok(strokes.every((s, i) => html.includes(`@keyframes ld-s${i + 1} { 0%, ${pc(s.at)}% { stroke-dashoffset: 1; } ${pc(s.at + s.dur)}%, 100% { stroke-dashoffset: 0; } }`)), '획 박자 = STROKES(3.2초 한 바퀴)');
+    assert.ok(html.includes('animation: ld-loop 3.2s linear infinite both; animation-delay: var(--ld-t, 0s);') && html.includes('@keyframes ld-loop { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }'), '로딩 내내 되풀이한다(흐려진 뒤 처음부터)');
+    assert.ok(/prefers-reduced-motion: reduce\) \{ \.logo-draw \*/.test(html), '움직임을 줄인 기기에서는 그리지 않고 바로 선다');
+  }
   const light = /:root\s*\{[\s\S]*?--app-canvas:\s*(#[0-9a-f]+)/i.exec(css)?.[1];
   const dark = /\[data-theme='dark'\]\s*\{[\s\S]*?--app-canvas:\s*(#[0-9a-f]+)/i.exec(css)?.[1];
   assert.ok(light && html.includes(`.boot-splash { height: 100vh; height: 100dvh; display: flex; align-items: center; justify-content: center; background: ${light}; }`), `라이트 바탕 = --app-canvas(${light})`);
   assert.ok(dark && html.includes(`[data-theme='dark'] .boot-splash { background: ${dark}; }`), `다크 바탕 = --app-canvas(${dark})`);
   const splash = /function CloudSplash\(\) \{[\s\S]*?\n\}/.exec(app)?.[0] || '';
-  assert.ok(/h-dvh bg-canvas flex items-center justify-center/.test(splash) && (splash.match(/h-12 w-auto animate-pulse/g) || []).length === 2,
-    'CloudSplash는 h-dvh 가운데 · 로고 h-12(= 3rem) · animate-pulse');
-  assert.ok(html.includes('.boot-splash img { height: 3rem; width: auto; animation: boot-pulse 2s cubic-bezier(.4, 0, .6, 1) infinite; }'), '첫 그림도 3rem · 같은 숨쉬기(2s)');
+  assert.ok(/h-dvh bg-canvas text-fg flex items-center justify-center/.test(splash) && /className="logo-draw"/.test(splash) && /STROKES\.map/.test(splash),
+    'CloudSplash는 h-dvh 가운데 · 같은 그려지는 로고(.logo-draw — 크기·모션은 index.html 한 곳)');
+  assert.ok(html.includes('.logo-draw { height: 6rem; width: auto; display: block; }'), '첫 그림과 CloudSplash가 같은 크기(6rem)');
   const gate = /function AuthGate\(\) \{[\s\S]*?\n\}/.exec(app)?.[0] || '';
   assert.ok(/if \(loading\) return <CloudSplash \/>;/.test(gate), '인증을 기다리는 동안도 로고');
   assert.ok(!/<div className="h-dvh bg-canvas" \/>/.test(gate), 'AuthGate에 빈 바탕이 남지 않았다');
-  assert.ok(/animationDelay: splashDelay\(\)/.test(splash) && /getAnimations/.test(app), '다시 마운트돼도 숨쉬기 박자를 잇는다');
+  // 되돌리기: CloudSplash의 `'--ld-t': splashElapsed()`를 지우면 깨진다(화면이 바뀔 때마다 처음부터 다시 쓴다)
+  assert.ok(/'--ld-t': splashElapsed\(\)/.test(splash) && /getAnimations/.test(app) && /animation-delay: var\(--ld-t, 0s\)/.test(html), '다시 마운트돼도 지나온 만큼을 이어받는다');
   console.log('PASS  첫 페인트 로고 하나(index.html · AuthGate · 같은 바탕·크기·박자)');
 }
 

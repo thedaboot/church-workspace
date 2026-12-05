@@ -1078,9 +1078,9 @@ export function HomeView({ onNavigate, onTaskClick, onOpenLink }) {
           자바스크립트로 테마를 읽어 한 장만 고르면, 헤더의 토글로 테마를 바꿀 때
           이 그림만 다시 그려지지 않는다. */}
       <p className="home-mark mt-9 flex justify-center">
-        <img src={logoLight} width="328" height="240" alt="더다붓" decoding="async"
+        <img src={logoLight} width="412" height="360" alt="더다붓" decoding="async"
           className="home-mark-logo h-6 w-auto opacity-60 dark:hidden" />
-        <img src={logoDark} width="328" height="240" alt="더다붓" decoding="async"
+        <img src={logoDark} width="412" height="360" alt="더다붓" decoding="async"
           className="home-mark-logo h-6 w-auto opacity-60 hidden dark:block" />
       </p>
     </div>

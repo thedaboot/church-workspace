@@ -276,8 +276,8 @@ export const TopNav = React.memo(({
     <div className="hidden md:block shrink-0 border-b border-line/40 z-20" data-top-nav="">
       <div className="group/bar flex items-center gap-3 lg:gap-5 px-6 h-[52px]">
         <button onClick={() => setActiveMenu('home')} className="shrink-0 transition active:scale-95 [@media(hover:hover)]:opacity-80 group-hover/bar:opacity-100 focus-visible:opacity-100" title="홈으로" data-bar-logo="">
-          <img src={logoLight} alt="더다붓" className="h-7 w-auto dark:hidden" />
-          <img src={logoDark} alt="더다붓" className="h-7 w-auto hidden dark:block" />
+          <img src={logoLight} alt="더다붓" className="h-[34px] w-auto dark:hidden" />
+          <img src={logoDark} alt="더다붓" className="h-[34px] w-auto hidden dark:block" />
         </button>
         <div className="flex items-center gap-1 shrink-0">
           {gnavGroups.map((group, gi) => (

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
-import logoLight from '../assets/logo-light.webp';
+import logoLight from '../assets/logo-navy.webp';   // 흰 종이 위는 남색(사용자 결정 2026-12-06 · scripts/make_icons.py)
 import { submitNewcomer, formatPhone } from '../services/welcome.js';
 
 // ============================================================================
@@ -92,7 +92,7 @@ export function NewcomerCardPage() {
       <div className="absolute bottom-1/4 left-1/4 w-48 h-48 rounded-full bg-[#2a9d99]/12 blur-[90px]" />
 
       <main data-newcomer-card="" className="relative w-full max-w-sm my-auto animate-in fade-in zoom-in-95 duration-500">
-        <img ref={logoRef} src={logoLight} width="328" height="240" alt="더다붓" decoding="async"
+        <img ref={logoRef} src={logoLight} width="412" height="360" alt="더다붓" decoding="async"
           className="h-16 w-auto mx-auto mb-5 drop-shadow-[0_8px_28px_rgba(55,53,47,0.18)]" />
         {phase === 'done' ? (
           <section data-newcomer-done="" className="text-center"

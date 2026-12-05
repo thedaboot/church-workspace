@@ -1309,7 +1309,8 @@ online을 기다렸다 한 번 새로 고친다(`main.jsx` — 10초 고리 판�
 검사 함정 둘: 게스트 쓰기·다시 읽기는 **마이크로태스크 안에 끝나** setTimeout 뒤에 보면 이미 지나갔다 — MutationObserver로 지나간 모양을 모은다(`tests/groups` 5-a).
 게스트 저장(`people.guestStore`)은 읽기·쓰기 실패를 다 삼킨다(사파리 비공개 모드 — JSON.stringify도 try 안이다) — 실패를 흉내 내려면 누른 직후 **첫 읽기 한 번만** group_members를 배열이 아닌 값으로 돌려준다(addMember의 filter가 던진다 · 다시 읽기는 제 값). 일부러 낸 실패의 콘솔 줄은 '콘솔 오류 0'에서 뺀다.
 **55-g.** **첫 페인트 로고(`index.html` `.boot-splash`)는 Tailwind가 아니라 인라인 style 값이다** — 개발 서버는 CSS를 JS가 넣어서 번들 전에는 클래스가 안 먹는다. 값(바탕 = --app-canvas 라이트/다크 · 3rem · 2s 숨쉬기)을
-바꾸면 `CloudSplash`도 같이(logcheck가 대조한다). 새 인라인 `<script>`는 넣지 말 것 — CSP 테마 스크립트 해시(drivesync)가 깨진다. 박자는 React가 첫 그림의 애니메이션 시각을 읽어 잇는다(`splashDelay`).
+바꾸면 `CloudSplash`도 같이(logcheck가 대조한다). 새 인라인 `<script>`는 넣지 말 것 — CSP 테마 스크립트 해시(drivesync)가 깨진다. 박자는 React가 첫 그림의 애니메이션 시각을 읽어 잇는다(`splashElapsed`).
+**55-g-a.** **로고(2026-12-06 새 로고)는 원본 한 장(`scripts/brand/logo-source.png`)에서 `scripts/make_icons.py`가 자리마다의 색으로 굽는다** — 글자색(로그인·헤더·바탕) · 남색(흰 종이: 주보·순모임 가이드·새가족 카드) · 파스텔 바탕+검정(아이콘·파비콘·og). 손으로 그림을 바꾸지 말고 스크립트를 고쳐 다시 굽고, 아이콘이 바뀌면 `?v=`를 올린다. 로딩의 그려지는 로고는 벡터다 — `src/components/logoMark.js`와 `index.html`(글자·획·`ld-s` 박자)이 같아야 하고(logcheck), 3.2초 한 바퀴로 **되풀이한다**(멈춰 있으면 안 된다 — 사용자 지적).
 늦게 싣는 화면 미리 받기(`services/viewChunks.js`)는 App의 lazy와 **같은 import 주소**라 같은 조각이다 — App의 lazy 줄은 logcheck-v2·logcheck-wiki가 글자 그대로 단정하니 그대로 둔다.
 
 ### 모달·떠 있는 것 모션 (2026-10-15)

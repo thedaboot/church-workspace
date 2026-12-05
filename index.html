@@ -7,7 +7,7 @@
          설계된 칸들이 라벨보다 커지고 제목 입력은 도리어 24px에서 16px로 줄었다(§6-9-d).
          iOS 10부터 손가락으로 하는 확대는 이 값과 무관하게 계속 된다(접근성). -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/png" href="/favicon.png?v=3" />
     <!-- 로고를 문서 머리에서 미리 받는다(2026-09-06). 로고는 첫 화면(스플래시·로그인·헤더)
          모두에 있는데, 번들(1MB)이 다 와서 React가 그려야 그제서야 요청이 나간다. 카카오톡
          인앱 브라우저로 공유 링크를 열면 로그인 화면이 뜨자마자 카카오 로그인으로 떠나므로
@@ -20,7 +20,7 @@
 
     <!-- 홈 화면에 추가(PWA) — 안드로이드는 manifest, iOS는 apple-* 메타를 본다 -->
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="더다붓" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -37,8 +37,8 @@
     <meta property="og:site_name" content="더다붓 워크스페이스" />
     <meta property="og:locale" content="ko_KR" />
     <!-- ?v= 는 크롤러 이미지 캐시 갱신용. 이미지를 바꾸면 숫자를 올린다. -->
-    <meta property="og:image" content="https://church-workspace.vercel.app/og.png?v=2" />
-    <meta property="og:image:secure_url" content="https://church-workspace.vercel.app/og.png?v=2" />
+    <meta property="og:image" content="https://church-workspace.vercel.app/og.png?v=4" />
+    <meta property="og:image:secure_url" content="https://church-workspace.vercel.app/og.png?v=4" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -46,7 +46,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="더다붓 워크스페이스" />
     <meta name="twitter:description" content="함께 준비하고, 함께 섬기는 청년들의 공간" />
-    <meta name="twitter:image" content="https://church-workspace.vercel.app/og.png?v=2" />
+    <meta name="twitter:image" content="https://church-workspace.vercel.app/og.png?v=4" />
 
     <script>
       // 첫 페인트 전에 테마 결정: 저장된 선택 > 시스템 설정
@@ -58,22 +58,44 @@
         document.documentElement.dataset.theme = t;
       })();
     </script>
-    <!-- 첫 페인트의 로고(2026-10-15 · App.jsx CloudSplash와 같은 자리·크기·숨쉬기). 예전에는 빈 바탕 → 로고 → 앱으로
+    <!-- 첫 페인트의 로고(2026-10-15 · App.jsx CloudSplash와 같은 자리·크기 · 2026-12-06부터 숨쉬기 대신 그려지는 로고). 예전에는 빈 바탕 → 로고 → 앱으로
          두 번 바뀌었다. React가 #root를 처음 그릴 때 이 마크업을 걷고, 같은 자리에 CloudSplash가 같은 박자로 선다
-         (박자는 App.jsx splashDelay가 이 그림의 애니메이션 시각을 이어받는다). 값을 바꾸면 CloudSplash도 같이 —
+         (박자는 App.jsx splashElapsed가 이 그림의 애니메이션 시각을 이어받는다). 값을 바꾸면 CloudSplash도 같이 —
          번들 CSS가 오기 전(개발 서버)에도 같은 모양이어야 해서 Tailwind 클래스가 아니라 여기 값으로 둔다. -->
     <style>
       body { margin: 0; }
       .boot-splash { height: 100vh; height: 100dvh; display: flex; align-items: center; justify-content: center; background: #f6f5f2; }
       [data-theme='dark'] .boot-splash { background: #1b1a17; }
-      .boot-splash img { height: 3rem; width: auto; animation: boot-pulse 2s cubic-bezier(.4, 0, .6, 1) infinite; }
-      .boot-splash .boot-dark, [data-theme='dark'] .boot-splash .boot-light { display: none; }
-      [data-theme='dark'] .boot-splash .boot-dark { display: block; }
-      @keyframes boot-pulse { 50% { opacity: .5; } }
+      .boot-splash { color: #1a1815; }
+      [data-theme='dark'] .boot-splash { color: #eeedea; }
+      /* 그려지는 로고(2026-12-06 · 사용자 요청): 필기체 The는 마스크 획이 쓰는 순서대로 1.5초에 걸쳐 드러나고, 다붓이 뒤따라 올라온다.
+         잠깐 서 있다가 흐려지고 처음부터 다시 쓴다(3.2초 한 바퀴 · 로딩 내내 반복 — 사용자 지적: 그리고 멈춰 있으면 안 된다).
+         획마다의 박자(ld-s1…)는 src/components/logoMark.js STROKES에서 나온다(검사 logcheck). --ld-t는 이어 그리기(CloudSplash가 앞 화면이 지나온 만큼을 음수로 준다). */
+      .logo-draw { height: 6rem; width: auto; display: block; }
+      .logo-draw, .logo-draw mask path, .logo-draw .ld-all, .logo-draw .ld-han { animation: ld-loop 3.2s linear infinite both; animation-delay: var(--ld-t, 0s); }
+      .logo-draw mask path { stroke-dasharray: 1; }
+      .logo-draw mask path:nth-child(1) { animation-name: ld-s1; }
+      @keyframes ld-s1 { 0%, 0% { stroke-dashoffset: 1; } 13.66%, 100% { stroke-dashoffset: 0; } }
+      .logo-draw mask path:nth-child(2) { animation-name: ld-s2; }
+      @keyframes ld-s2 { 0%, 13.66% { stroke-dashoffset: 1; } 27.31%, 100% { stroke-dashoffset: 0; } }
+      .logo-draw mask path:nth-child(3) { animation-name: ld-s3; }
+      @keyframes ld-s3 { 0%, 27.31% { stroke-dashoffset: 1; } 29.59%, 100% { stroke-dashoffset: 0; } }
+      .logo-draw mask path:nth-child(4) { animation-name: ld-s4; }
+      @keyframes ld-s4 { 0%, 29.59% { stroke-dashoffset: 1; } 35.06%, 100% { stroke-dashoffset: 0; } }
+      .logo-draw mask path:nth-child(5) { animation-name: ld-s5; }
+      @keyframes ld-s5 { 0%, 35.06% { stroke-dashoffset: 1; } 40.53%, 100% { stroke-dashoffset: 0; } }
+      .logo-draw mask path:nth-child(6) { animation-name: ld-s6; }
+      @keyframes ld-s6 { 0%, 40.53% { stroke-dashoffset: 1; } 46.91%, 100% { stroke-dashoffset: 0; } }
+      .logo-draw .ld-all { animation-name: ld-in; }
+      .logo-draw .ld-han { animation-name: ld-han; }
+      @keyframes ld-loop { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }
+      @keyframes ld-in { 0%, 46.88% { opacity: 0; } 54.69%, 100% { opacity: 1; } }
+      @keyframes ld-han { 0%, 42.19% { opacity: 0; transform: translateY(60px); animation-timing-function: cubic-bezier(.2, .8, .2, 1); } 57.81%, 100% { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) { .logo-draw * { animation: none !important; opacity: 1 !important; stroke-dashoffset: 0 !important; transform: none !important; } }
     </style>
   </head>
   <body>
-    <div id="root"><div class="boot-splash"><img class="boot-light" src="/src/assets/logo-light.webp" alt="더다붓" /><img class="boot-dark" src="/src/assets/logo-dark.webp" alt="더다붓" /></div></div>
+    <div id="root"><div class="boot-splash"><svg class="logo-draw" viewBox="0 0 1345 1176" role="img" aria-label="더다붓"><mask id="ldm-boot" maskUnits="userSpaceOnUse" x="-60" y="-60" width="1465" height="1296"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M470 458C330 485 235 425 222 310C212 180 380 92 560 100C760 112 900 172 1050 180C1150 120 1235 28 1292 22C1335 40 1250 130 1100 182" pathLength="1" stroke-width="100"/><path d="M885 192C800 262 720 400 640 520C540 662 420 762 200 802C60 820 0 742 20 660C60 520 200 400 262 370C400 320 562 312 582 420C590 520 450 620 300 650C240 656 196 640 190 600" pathLength="1" stroke-width="135"/><path d="M690 335L862 335" pathLength="1" stroke-width="60"/><path d="M1085 200L640 725" pathLength="1" stroke-width="120"/><path d="M770 600C860 482 960 400 992 420C1030 450 960 540 900 630C850 700 832 745 872 740C940 720 1010 640 1070 552" pathLength="1" stroke-width="90"/><path d="M1270 480C1342 470 1345 392 1260 386C1170 386 1130 450 1150 510C1160 530 1190 535 1225 538C1120 560 1050 620 1046 690C1050 760 1110 760 1180 712C1240 670 1290 630 1340 580" pathLength="1" stroke-width="112"/></g><rect class="ld-all" x="-60" y="-60" width="1465" height="1296" fill="#fff"/></mask><path mask="url(#ldm-boot)" fill="currentColor" fill-rule="evenodd" d="M1256 1C1216 8 1178 33 1120 90C1098 113 1081 131 1062 154C1050 169 1051 168 1033 168C976 165 922 154 824 126C719 96 610 77 540 77C408 77 315 118 247 207C208 259 194 327 213 375C215 380 216 384 216 384C216 384 211 389 205 394C124 452 62 520 33 582C-17 687 -8 773 56 819C97 848 192 860 268 845C335 832 411 801 457 766C493 739 547 686 587 637C628 587 702 477 772 361L781 346 822 346C860 346 864 346 866 344C871 340 871 334 867 329L864 326 830 325L795 325 805 310C837 262 871 223 890 211C906 201 924 196 943 196C951 196 1016 200 1020 200C1021 200 974 264 913 345C854 424 770 536 727 595C684 653 643 708 637 716C625 733 624 734 626 737C632 745 679 728 703 710C721 698 727 691 807 586C900 465 907 458 932 438C969 408 1001 407 996 436C992 459 986 469 908 578C833 684 832 686 832 714C831 742 850 757 876 750C909 742 939 718 998 655C1019 633 1036 614 1037 614C1037 614 1036 619 1034 625C1020 685 1031 735 1063 751C1085 763 1125 763 1153 751C1182 739 1209 719 1250 678C1286 642 1341 580 1340 577C1339 575 1338 576 1328 585C1248 656 1171 703 1133 703C1102 703 1079 673 1087 642C1099 595 1148 554 1202 547C1222 545 1228 543 1229 539C1230 534 1226 530 1215 528C1190 523 1180 499 1188 465C1197 432 1233 405 1273 402C1302 401 1321 414 1321 436C1321 457 1303 473 1272 478C1264 479 1264 480 1272 482C1306 488 1332 475 1341 448C1356 405 1323 378 1263 383C1219 387 1186 401 1160 428C1124 464 1121 502 1151 524L1158 529 1147 532C1121 539 1098 550 1083 565C1078 570 1076 571 1076 569C1078 564 1077 548 1075 546C1072 543 1071 544 1057 561C995 640 932 699 888 721C869 730 868 730 875 720C930 643 1020 510 1024 502C1036 478 1040 456 1035 437C1025 400 980 387 940 409C937 411 935 412 935 412C935 411 965 370 1002 321C1039 271 1075 222 1083 212L1096 194 1108 191C1163 175 1219 150 1254 124C1329 68 1331 -11 1256 1ZM1258 27C1225 38 1171 89 1120 157L1118 161 1122 161C1186 151 1294 77 1294 43C1294 28 1276 20 1258 27ZM449 128C375 132 328 151 282 194C239 236 222 296 239 347C242 353 251 372 252 372C252 372 257 370 263 367C336 330 464 314 524 334C585 354 606 401 585 465C563 531 481 605 395 637C284 679 201 669 190 614C186 598 188 596 196 603C240 644 326 638 431 586C500 553 552 494 564 439C576 382 536 346 461 346C405 346 323 362 277 382C260 390 260 390 273 405C305 445 374 464 456 456C473 454 474 454 474 457C474 460 471 461 456 466C364 494 288 474 234 410L230 405 223 410C178 440 122 493 90 535C14 635 14 739 90 777C112 788 136 792 183 793C283 795 373 768 454 715C526 667 619 559 700 431C717 403 750 348 750 346C750 346 735 346 718 346C697 346 684 346 682 345C677 343 674 336 676 331C679 324 678 324 724 324L765 324 775 310C817 249 859 199 874 191L877 189 873 188C867 187 842 182 817 179C780 174 719 163 625 145C550 130 502 125 449 128Z"/><path class="ld-han" fill="currentColor" fill-rule="evenodd" d="M489 999L489 1176 561 1176L633 1176 633 1121L634 1066 648 1065L662 1065 662 993L662 921 648 921L633 921 633 872L633 822 561 822L489 822 489 999ZM686 904L686 982 766 982L846 982 846 973C846 962 846 963 852 964C875 968 940 976 977 980C1003 982 1077 982 1095 980C1135 976 1153 969 1160 955C1161 951 1162 946 1162 888L1162 826 1082 826L1002 826 1002 878C1002 929 1002 930 1000 932C994 937 979 938 932 938C892 937 848 935 846 933C846 933 846 908 846 879L846 826 766 826L686 826 686 904ZM393 834C365 847 315 863 281 870C250 877 226 879 192 879L166 878 166 907L166 935 240 935L314 936 241 947C201 954 168 960 167 960C166 960 166 981 166 1059L166 1157 314 1157L463 1157 470 1106C475 1078 479 1055 479 1054C479 1052 475 1052 399 1052L319 1052 318 993L318 935 391 935L465 935 465 882L465 830 433 830L401 830 393 834ZM891 844C866 856 876 887 914 916C924 924 924 924 936 914C970 887 979 863 961 847C951 838 935 839 927 849L924 852 919 848C911 840 901 839 891 844ZM672 1021L673 1048 757 1048L841 1048 841 1056L841 1064 795 1064L749 1064 731 1090C721 1104 702 1129 691 1145C679 1161 669 1175 669 1175C669 1176 714 1176 769 1176L868 1176 886 1140C895 1121 904 1102 905 1100L908 1096 924 1096L940 1096 959 1136L979 1176 1079 1176C1162 1176 1179 1176 1178 1175C1177 1173 1136 1116 1115 1088L1098 1065 1052 1064L1006 1064 1006 1056L1006 1048 1091 1048L1175 1048 1175 1021L1175 994 923 994L672 994 672 1021Z"/></svg></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
