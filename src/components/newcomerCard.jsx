@@ -85,7 +85,7 @@ export function NewcomerCardPage() {
   };
 
   return (
-    <div className="relative min-h-dvh flex justify-center px-4 py-10 overflow-hidden bg-[#f6f5f7]">
+    <div className="light-fixed relative min-h-dvh flex justify-center px-4 py-10 overflow-hidden bg-[#f6f5f7]">
       <div className="absolute -top-32 -left-24 w-[30rem] h-[30rem] rounded-full bg-[#62aef0]/25 blur-[130px]" />
       <div className="absolute -bottom-40 -right-24 w-[34rem] h-[34rem] rounded-full bg-[#d6b6f6]/35 blur-[140px]" />
       <div className="absolute top-1/4 right-1/4 w-56 h-56 rounded-full bg-[#ff64c8]/15 blur-[100px]" />

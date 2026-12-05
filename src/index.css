@@ -144,7 +144,7 @@
    식을 `:root`와 `.shadow-tint` **둘 다에** 적는다: 사용자 속성 안의 var()는 그 속성을 적은 요소에서 풀려
    자식에게 값으로 내려간다 — 뿌리에만 적으면 칸에서 `--app-shadow-tint`를 바꿔도 이미 풀린 그림자가 내려와 안 물든다.
    (Tailwind `shadow-soft`는 `var(--app-shadow-soft)`를 그 요소에서 읽으므로 이 다시 적기만으로 따라온다.) */
-:root, .shadow-tint {
+:root, .shadow-tint, .light-fixed {
   --app-shadow-soft: 0 0.2px 1px rgb(var(--app-shadow-tint) / .02), 0 0.8px 3px rgb(var(--app-shadow-tint) / .03), 0 2px 8px rgb(var(--app-shadow-tint) / .035), 0 6px 20px -4px rgb(var(--app-shadow-tint) / .07);
   --app-shadow-elevated: 0 0.6px 1.8px rgb(var(--app-shadow-tint) / .03), 0 2.3px 6.9px rgb(var(--app-shadow-tint) / .04), 0 5.4px 16.2px rgb(var(--app-shadow-tint) / .05), 0 11px 33px rgb(var(--app-shadow-tint) / .06), 0 23px 52px rgb(var(--app-shadow-tint) / .08);
 }
@@ -152,6 +152,9 @@
   --app-shadow-soft: 0 1px 2px rgb(var(--app-shadow-tint) / .28), 0 4px 14px -4px rgb(var(--app-shadow-tint) / .42);
   --app-shadow-elevated: 0 1px 3px rgb(var(--app-shadow-tint) / .32), 0 10px 30px -6px rgb(var(--app-shadow-tint) / .5), 0 24px 56px -12px rgb(var(--app-shadow-tint) / .45);
 }
+/* 라이트 고정 화면(로그인 · 새가족 카드 — 바탕·글자가 고정 hex)은 그림자도 라이트 값이다. 다크 기기에서 다크 그림자(.5)가 밝은 바탕에 앉아
+   상자 둘레가 시커멓게 보였다(사용자 신고 2026-12-06). 위 라이트 식을 이 요소에서 다시 풀고 색조만 라이트로 되돌린다. */
+.light-fixed { --app-shadow-tint: 55 42 28; }
 
 /* ── Tailwind 토큰 연결: 기존 클래스명 유지 + 신규 ── */
 @theme inline {

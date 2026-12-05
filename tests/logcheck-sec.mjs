@@ -67,6 +67,14 @@ import { loadSource, readSplit } from './_load.mjs';
     'preload는 **소스 경로**를 가리켜야 vite가 해시 붙은 /assets/… 로 바꿔 준다(손으로 적으면 다음 빌드에 죽은 preload가 된다)');
 
   const login = readFileSync(new URL('../src/components/LoginScreen.jsx', import.meta.url), 'utf8');
+  // 라이트 고정 화면은 그림자도 라이트(사용자 신고 2026-12-06 — 다크 기기에서 상자 둘레가 시커멓게 보였다).
+  // 되돌리기: LoginScreen 뿌리의 light-fixed를 지우거나 index.css의 `.light-fixed`를 라이트 식에서 빼면 깨진다.
+  {
+    const css = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
+    const card = readFileSync(new URL('../src/components/newcomerCard.jsx', import.meta.url), 'utf8');
+    assert.ok(/className="light-fixed relative min-h-dvh/.test(login) && /className="light-fixed relative min-h-dvh/.test(card), '로그인 · 새가족 카드 뿌리에 light-fixed');
+    assert.ok(css.includes(':root, .shadow-tint, .light-fixed {') && css.includes('.light-fixed { --app-shadow-tint: 55 42 28; }'), 'light-fixed는 라이트 그림자 식 + 라이트 색조');
+  }
   const img = /<img src=\{logoLight\}[^]*?\/>/.exec(login)?.[0] || '';
   assert.ok(/width="412" height="360"/.test(img),
     '로고 img에 원본 크기가 없다 — 안 들어온 동안 칸이 가로 전체로 벌어진다');
