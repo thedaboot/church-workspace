@@ -276,6 +276,11 @@ import { loadSource, readSplit, readSrc } from './_load.mjs';
   // 되돌리기 검사: `top-[var(--vv-top,0px)]`를 `top-0`으로 되돌리면 이 단정이 깨진다.
   assert.ok(/fixed inset-x-0 top-\[var\(--vv-top,0px\)\] h-\[var\(--app-vh,100dvh\)\][^"]*z-50 bg-surface/.test(mobileOpen),
     '모바일 업무 창은 앱 뿌리와 같은 높이·같은 위끝을 쓴다(fixed inset-0이면 키보드 밑에 남고, top-0이면 뒤 화면이 비친다)');
+  // 업무 본문은 읽기·쓰기 모두 줄을 끝까지 채운다(사용자 결정 2026-12-06 — 폰에서 줄 끝이 들쭉날쭉 비었다).
+  // 되돌리기: 본문 통이나 editorClass에서 wrap-fill을 지우면, index.css의 `.wrap-fill`을 지우면 깨진다.
+  assert.ok(/data-view-body="" className=\{`wrap-fill /.test(modals) && /const editorClass = 'wrap-fill /.test(modals)
+    && readFileSync(new URL('../src/index.css', import.meta.url), 'utf8').includes('.wrap-fill { word-break: normal; }'),
+    '업무 본문(읽기·쓰기)은 wrap-fill — 한글은 글자 사이에서 접는다');
   assert.ok(!/className="fixed inset-0 z-50 bg-surface/.test(modals),
     'inset-0으로 되돌아간 자리가 없다');
 

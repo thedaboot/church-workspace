@@ -206,6 +206,9 @@
      줄임말 `text-wrap`이 아니라 `text-wrap-style`만 준다 — 줄임말은 접기 여부(text-wrap-mode)까지 wrap으로 덮어
      부모의 nowrap(truncate)을 물려받던 제목이 두 줄로 접힌다. */
   :where(h1, h2, h3, h4, h5, h6):where(:not([contenteditable] *)) { text-wrap-style: balance; }
+  /* 업무 본문(읽기 · 쓰기 한 벌)은 줄을 끝까지 채운다(사용자 결정 2026-12-06 — 노션처럼): keep-all은 긴 낱말 하나가 통째로 넘어가
+     폰에서 줄 끝이 들쭉날쭉 빈다. 한글은 글자 사이에서 접고, 영어 낱말·숫자는 그대로 낱말째 넘어간다. */
+  .wrap-fill { word-break: normal; }
 
   /* 노션풍 얇은 스크롤바 (라이트/다크 토큰 연동) */
   * { scrollbar-width: thin; scrollbar-color: var(--app-line) transparent; }
