@@ -939,22 +939,19 @@ import { loadSource, readSplit, readSrc } from './_load.mjs';
     const mark = readSrc('src/components/logoMark.js');
     const val = (k) => new RegExp(`export const ${k} = '([^']+)'`).exec(mark)?.[1];
     assert.ok(/class="logo-draw"/.test(root) && val('SCRIPT') && root.includes(`d="${val('SCRIPT')}"`) && root.includes(`d="${val('HANGUL')}"`), '첫 화면 로고 = logoMark.js의 글자(필기체·다붓)');
-    const strokes = JSON.parse(/export const STROKES = (\[.*\]);/.exec(mark)[1]);
-    assert.ok(strokes.every(s => root.includes(`d="${s.d}" pathLength="1" stroke-width="${s.w}"/>`)), '첫 화면 로고의 마스크 획 = logoMark.js STROKES');
-    // 되돌리기: STROKES의 at·dur이나 index.html의 ld-s 박자를 고치면 깨진다 · `infinite`를 지우면 한 번 그리고 멈춘다(사용자 지적 2026-12-06)
-    const pc = (n) => +(n / 3.2 * 100).toFixed(2);
-    assert.ok(strokes.every((s, i) => html.includes(`@keyframes ld-s${i + 1} { 0%, ${pc(s.at)}% { stroke-dashoffset: 1; } ${pc(s.at + s.dur)}%, 100% { stroke-dashoffset: 0; } }`)), '획 박자 = STROKES(3.2초 한 바퀴)');
-    assert.ok(html.includes('animation: ld-loop 3.2s linear infinite both; animation-delay: var(--ld-t, 0s);') && html.includes('@keyframes ld-loop { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }'), '로딩 내내 되풀이한다(흐려진 뒤 처음부터)');
-    assert.ok(/prefers-reduced-motion: reduce\) \{ \.logo-draw \*/.test(html), '움직임을 줄인 기기에서는 그리지 않고 바로 선다');
+    // 되돌리기: `infinite`를 지우면 한 번 쓰고 멈춘다(사용자 지적 2026-12-06) · mask를 다시 넣으면 깨진다(아이폰 사파리에서 로그인 화면이 멈췄다 — PITFALLS 55-g-a)
+    assert.ok(html.includes('.logo-draw, .logo-draw svg { animation: ld-loop 3.2s linear infinite both; animation-delay: var(--ld-t, 0s); }') && html.includes('@keyframes ld-loop { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }'), '로딩 내내 되풀이한다(흐려진 뒤 처음부터)');
+    assert.ok(!/<mask|pathLength|stroke-dashoffset/.test(html) && !/<mask|pathLength/.test(app), '써지는 로고에 SVG mask·획 애니메이션을 쓰지 않는다(clip-path·opacity·transform만)');
+    assert.ok(/prefers-reduced-motion: reduce\) \{ \.logo-draw, \.logo-draw svg \{ animation: none/.test(html), '움직임을 줄인 기기에서는 그리지 않고 바로 선다');
   }
   const light = /:root\s*\{[\s\S]*?--app-canvas:\s*(#[0-9a-f]+)/i.exec(css)?.[1];
   const dark = /\[data-theme='dark'\]\s*\{[\s\S]*?--app-canvas:\s*(#[0-9a-f]+)/i.exec(css)?.[1];
   assert.ok(light && html.includes(`.boot-splash { height: 100vh; height: 100dvh; display: flex; align-items: center; justify-content: center; background: ${light}; }`), `라이트 바탕 = --app-canvas(${light})`);
   assert.ok(dark && html.includes(`[data-theme='dark'] .boot-splash { background: ${dark}; }`), `다크 바탕 = --app-canvas(${dark})`);
   const splash = /function CloudSplash\(\) \{[\s\S]*?\n\}/.exec(app)?.[0] || '';
-  assert.ok(/h-dvh bg-canvas text-fg flex items-center justify-center/.test(splash) && /className="logo-draw"/.test(splash) && /STROKES\.map/.test(splash),
+  assert.ok(/h-dvh bg-canvas text-fg flex items-center justify-center/.test(splash) && /className="logo-draw"/.test(splash) && /className="ld-script"/.test(splash) && /className="ld-han"/.test(splash),
     'CloudSplash는 h-dvh 가운데 · 같은 그려지는 로고(.logo-draw — 크기·모션은 index.html 한 곳)');
-  assert.ok(html.includes('.logo-draw { height: 6rem; width: auto; display: block; }'), '첫 그림과 CloudSplash가 같은 크기(6rem)');
+  assert.ok(html.includes('.logo-draw { position: relative; height: 6rem; width: 6.862rem; }'), '첫 그림과 CloudSplash가 같은 크기(6rem)');
   const gate = /function AuthGate\(\) \{[\s\S]*?\n\}/.exec(app)?.[0] || '';
   assert.ok(/if \(loading\) return <CloudSplash \/>;/.test(gate), '인증을 기다리는 동안도 로고');
   assert.ok(!/<div className="h-dvh bg-canvas" \/>/.test(gate), 'AuthGate에 빈 바탕이 남지 않았다');

@@ -153,7 +153,7 @@ import { refreshTabFront } from './services/tabFront.js';
 import { captureSeenBase, captureGuestSeenBase } from './services/sinceSeen.js';
 import logoLight from './assets/logo-light.webp';
 import logoDark from './assets/logo-dark.webp';
-import { LOGO_VIEWBOX, SCRIPT, HANGUL, STROKES } from './components/logoMark.js';
+import { LOGO_VIEWBOX, SCRIPT, HANGUL } from './components/logoMark.js';
 import { BTN_CONFIRM } from './components/buttons.js';
 import { errorReason } from './services/errorText.js';
 import { prefetchViewsIdle, loadView, loadedView } from './services/viewChunks.js';
@@ -181,7 +181,7 @@ const CHURCH_ORDER = CHURCH_MENUS;
 // 인증을 기다리는 동안·승인을 묻는 동안·첫 로드 동안 모두 이것을 그린다(예전에는 빈 바탕 → 로고 → 앱).
 // 마운트가 바뀔 때마다(index.html → AuthGate → WorkspaceShell) 숨쉬기가 처음부터 다시 돌면 투명도가 툭 뛴다 —
 // 첫 그림의 애니메이션 시각을 붙잡아 두고 모두 그 박자에 맞춘다(2s = animate-pulse 한 바퀴).
-// 2026-12-06부터 숨쉬기 대신 **그려지는 로고**다(사용자 요청 · 모양과 박자는 index.html `.logo-draw`). 3.2초 한 바퀴로 되풀이하고,
+// 2026-12-06부터 숨쉬기 대신 **써지는 로고**다(사용자 요청 · 모양과 박자는 index.html `.logo-draw`). 3.2초 한 바퀴로 되풀이하고,
 // 화면이 바뀌어도 **지나온 만큼을 이어받는다** — 첫 그림이 시작한 시각을 붙잡아 두고 지난 시간을 음수 지연(--ld-t)으로 준다.
 let splashT0 = null;
 function splashElapsed() {
@@ -194,16 +194,10 @@ function splashElapsed() {
 function CloudSplash() {
   return (
     <div className="h-dvh bg-canvas text-fg flex items-center justify-center">
-      <svg className="logo-draw" viewBox={LOGO_VIEWBOX} role="img" aria-label="더다붓" style={{ '--ld-t': splashElapsed() }}>
-        <mask id="ldm" maskUnits="userSpaceOnUse" x="-60" y="-60" width="1465" height="1296">
-          <g fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round">
-            {STROKES.map(s => <path key={s.at} d={s.d} pathLength="1" strokeWidth={s.w} />)}
-          </g>
-          <rect className="ld-all" x="-60" y="-60" width="1465" height="1296" fill="#fff" />
-        </mask>
-        <path mask="url(#ldm)" fill="currentColor" fillRule="evenodd" d={SCRIPT} />
-        <path className="ld-han" fill="currentColor" fillRule="evenodd" d={HANGUL} />
-      </svg>
+      <div className="logo-draw" role="img" aria-label="더다붓" style={{ '--ld-t': splashElapsed() }}>
+        <svg className="ld-script" viewBox={LOGO_VIEWBOX} aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d={SCRIPT} /></svg>
+        <svg className="ld-han" viewBox={LOGO_VIEWBOX} aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d={HANGUL} /></svg>
+      </div>
     </div>
   );
 }
