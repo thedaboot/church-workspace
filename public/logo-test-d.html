@@ -1,0 +1,6 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>logo test</title>
+<style>body{margin:0;font:16px system-ui;background:#f6f5f2;color:#1a1815;display:flex;flex-direction:column;align-items:center;gap:28px;padding:48px 16px}
+button{font:inherit;padding:14px 28px;border-radius:999px;border:1px solid #bbb;background:#fff}#n{font-size:28px;font-weight:700}
+.logo-draw{height:6rem;width:6.862rem;display:block}</style></head><body><div>D</div><canvas class="logo-draw"></canvas><script src="/logo-draw.js"></script><script>logoDraw(document.querySelector('canvas'))</script><button id="b">+1</button><div id="n">0</div><div id="f"></div>
+<script>var n=0;document.getElementById('b').onclick=function(){document.getElementById('n').textContent=++n};
+var c=0,l=performance.now();(function f(t){c++;if(t-l>=1000){document.getElementById('f').textContent=c+' fps';c=0;l=t}requestAnimationFrame(f)})(l);</script></body></html>
