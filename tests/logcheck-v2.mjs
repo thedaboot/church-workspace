@@ -905,6 +905,14 @@ import { loadSource, tmpDir, readSrc, readSplit } from './_load.mjs';
   {
     const raw = readFileSync(new URL('../src/services/groups.js', import.meta.url), 'utf8');
     const drv = readFileSync(new URL('../src/services/cloud/drive.js', import.meta.url), 'utf8');
+    // 투명 배경 그림의 썸네일은 512로 받는다(2026-12-06 — 구글이 작은 크기는 투명을 검정으로 칠한 JPEG로 준다 · 검은 로고가 까만 네모였다).
+    // 되돌리기 검사: driveImageUrl의 Math.max(size, 512)를 size로 되돌리면 첫 단정이 깨진다.
+    {
+      const body = /export const driveImageUrl = (\(fileId[^]*?\r?\n\};)/.exec(drv)?.[1];
+      const thumbUrl = new Function(`return ${body.replace(/;\s*$/, '')}`)();
+      assert.ok(thumbUrl('ID', 200, 'image/png').endsWith('/ID=w512-h512-c'), 'png 썸네일은 512(투명이 산다)');
+      assert.ok(thumbUrl('ID', 200, 'image/jpeg').endsWith('/ID=w200-h200-c') && thumbUrl('ID').endsWith('/ID=w200-h200-c'), '사진은 그대로 200');
+    }
     assert.match(raw, /const MEETING_COLS = '[^']*\bdrive_folder_id\b[^']*';/, '⑥-d 모임 행이 폴더 id를 싣는다(rememberFolder 선례)');
     assert.match(raw, /\.select\(`\$\{MEETING_COLS\}, files\(\$\{MEETING_FILE_COLS\}\)`\)/, '⑥-d 모임 조회 한 번에 보고서가 같이 온다(embed)');
     const fileCols = /const MEETING_FILE_COLS = '([^']*)';/.exec(raw)?.[1] || '';

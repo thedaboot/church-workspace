@@ -127,8 +127,13 @@ export async function uploadFeedbackShot(blob, name) {
 
 // 드라이브 파일의 그림 주소. 구글 이미지 CDN이 **줄여서** 내주므로 우리 대역폭이 0이다
 // (스크립트가 올릴 때 '링크를 아는 사람은 보기'로 열어 둔다 — 사용자 결정 2026-08-25).
-export const driveImageUrl = (fileId, size = 200) =>
-  `https://lh3.googleusercontent.com/d/${fileId}=w${size}-h${size}-c`;
+// **투명 배경이 있을 수 있는 그림(png·webp·gif)은 512로 받는다**(사용자 신고 2026-12-06 — 올린 로고가 까맣게 보였다).
+// 구글은 작은 크기(재 본 바 w400 이하)를 JPEG로 바꾸면서 투명한 자리를 **검정**으로 칠한다 — 검은 로고는 통째로 까만 네모가 된다.
+// 512부터는 투명을 살린 PNG로 준다(-rp로 PNG를 시켜도 작은 크기는 검정이었다). 한 장 16KB쯤이고 여전히 우리 대역폭은 0이다.
+export const driveImageUrl = (fileId, size = 200, mime = '') => {
+  const s = /png|webp|gif/i.test(mime) ? Math.max(size, 512) : size;
+  return `https://lh3.googleusercontent.com/d/${fileId}=w${s}-h${s}-c`;
+};
 // 미리보기용 — 자르지 않고(=s: 긴 변 기준) 크게. 주소가 고정이라 브라우저가 캐싱한다
 // (서명 URL은 발급마다 달라서 캐시가 통째로 빗나갔다 — Egress에서 겪은 함정).
 export const driveImageFullUrl = (fileId, size = 1600) =>

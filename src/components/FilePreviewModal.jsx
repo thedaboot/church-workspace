@@ -832,7 +832,8 @@ export function FilePreviewModal({ row, rows = null, initialSrc = null, onClose,
                  "확대되면 되는거지 다시 축소되는 현상"), 큰 그림도 층과 몇십 픽셀 어긋나
                  그만큼 빈자리가 스크롤 범위에 남는다. 층이 이미 그림 비율이라 `w-full h-full`
                  이면 `object-contain`은 딱 맞게 채운다. */
-              className="w-full h-full object-contain rounded-md"
+              /* bg-white: 투명 배경 그림(검은 로고)이 다크 화면에서 사라지지 않게(2026-12-06) — 불투명한 사진은 덮여서 안 보인다 */
+              className="w-full h-full object-contain rounded-md bg-white"
               skeletonClassName="w-72 h-72" loadingText="미리보기를 준비하고 있어요"
             />
             {/* 확대용 큰 그림 — 다 받은 뒤에만 서므로 깜빡이지 않는다. 같은 층·같은 object-contain이라

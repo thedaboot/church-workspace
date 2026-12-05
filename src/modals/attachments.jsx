@@ -448,7 +448,7 @@ const AttachmentRow = ({ row, meta, canDelete, thumb, thumbFailed, onOpen, onRem
   const src = row.source === 'local'
     ? row._url
     : row.source === 'drive'
-      ? (row.drive_file_id ? driveImageUrl(row.drive_file_id) : null)
+      ? (row.drive_file_id ? driveImageUrl(row.drive_file_id, 200, row.mime_type) : null)
       : thumb;
   const pending = row.source === 'local';
   // 올리는 중인 엑셀은 **미리보기·펼쳐보기를 주지 않는다**(사용자 결정 2026-08-30).
@@ -485,7 +485,7 @@ const AttachmentRow = ({ row, meta, canDelete, thumb, thumbFailed, onOpen, onRem
         <SmartImage
           src={src} alt={row.name} onClick={onOpen} title="미리보기" reveal
           wrapperClassName="h-20 w-20 shrink-0 inline-block"
-          className="h-20 w-20 object-cover rounded-md border border-line"
+          className="h-20 w-20 object-cover rounded-md border border-line bg-white"
         />
       )}
       {/* 종류 칩 + 이름이 곧 여는 자리다(2026-10-15) — 문서 줄은 14px 눈 아이콘으로만 열려서 손가락이
