@@ -199,13 +199,13 @@
   /* 모바일 주소창 바운스로 인한 이중 스크롤 억제 */
   html, body { overscroll-behavior-y: none; }
   body { background-color: var(--app-canvas); color: var(--app-ink); font-family: var(--font-sans); font-feature-settings: 'lnum', 'locl'; word-break: keep-all; overflow-wrap: break-word; transition: background-color .2s ease, color .2s ease; }
-  /* 줄바꿈(UI 다듬기 2차 D11 · PITFALLS 72-d) — 한국어는 위 keep-all로 낱말째 접고, 제목은 줄 길이를 고르게(balance),
-     본문은 마지막 줄에 한두 글자만 남지 않게(pretty). 글자 크기는 그대로다. :where라 어느 클래스든 덮어쓴다.
+  /* 줄바꿈(UI 다듬기 2차 D11 · PITFALLS 72-d) — 한국어는 위 keep-all로 낱말째 접고, 제목은 줄 길이를 고르게(balance).
+     **본문에는 pretty를 주지 않는다**(2026-12-06 사용자 신고) — 사파리는 pretty를 문단 전체의 줄 길이를 고르게 맞추는 것으로 그려서,
+     keep-all과 겹치면 줄마다 오른쪽이 크게 빈다(크롬은 마지막 줄만 손본다). 글자 크기는 그대로다. :where라 어느 클래스든 덮어쓴다.
      쓰는 칸(contenteditable) 안은 뺀다 — 치는 동안 앞 줄 낱말이 아래로 내려왔다 올라가며 흔들린다.
      줄임말 `text-wrap`이 아니라 `text-wrap-style`만 준다 — 줄임말은 접기 여부(text-wrap-mode)까지 wrap으로 덮어
      부모의 nowrap(truncate)을 물려받던 제목이 두 줄로 접힌다. */
   :where(h1, h2, h3, h4, h5, h6):where(:not([contenteditable] *)) { text-wrap-style: balance; }
-  :where(p, li, blockquote, figcaption):where(:not([contenteditable] *)) { text-wrap-style: pretty; }
 
   /* 노션풍 얇은 스크롤바 (라이트/다크 토큰 연동) */
   * { scrollbar-width: thin; scrollbar-color: var(--app-line) transparent; }

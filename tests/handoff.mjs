@@ -261,7 +261,7 @@ const dark = await ev(`(() => { document.documentElement.dataset.theme='dark';
 check('다크 파스텔도 따로 정의', dark === '#2f2d28', dark);
 await ev(`document.documentElement.dataset.theme='light'`);
 // UI 다듬기 2차 D6·D11(PITFALLS 72-b·72-d) — 빌드가 @supports·:where를 지나서도 살아 있나를 실제 계산값으로 본다.
-// D6 스위치 손잡이는 linear() 스프링 0.7초(지원 브라우저) · D11 제목은 balance · 본문은 pretty · 쓰는 칸 안은 둘 다 아님.
+// D6 스위치 손잡이는 linear() 스프링 0.7초(지원 브라우저) · D11 제목은 balance · 본문은 그대로(pretty 아님 — 사파리에서 줄마다 오른쪽이 빈다 · 2026-12-06) · 쓰는 칸 안은 둘 다 아님.
 // **되돌리기**: index.css의 '@supports (transition-timing-function: linear(0, 1))' 줄이나 :where(h1…) 줄을 지우면 깨진다.
 const d611 = await ev(`(() => {
   const box = document.createElement('div'); document.body.appendChild(box);
@@ -271,7 +271,7 @@ const d611 = await ev(`(() => {
   box.remove(); return r;
 })()`);
 check('다듬기 2차 D6: 스위치 손잡이는 스프링 곡선(linear()) 0.7초', /^linear\(0[ ,]/.test(d611.ease) && d611.dur === '0.7s', JSON.stringify(d611));
-check('다듬기 2차 D11: 제목 balance · 본문 pretty · 쓰는 칸 안은 그대로 · 접기 여부는 안 건드림', d611.h === 'balance' && d611.p === 'pretty' && d611.ce === 'auto' && d611.hMode === 'wrap', JSON.stringify(d611));
+check('다듬기 2차 D11: 제목 balance · 본문은 pretty가 아니다 · 쓰는 칸 안은 그대로 · 접기 여부는 안 건드림', d611.h === 'balance' && d611.p === 'auto' && d611.ce === 'auto' && d611.hMode === 'wrap', JSON.stringify(d611));
 
 // ── 1. 대시보드 ──
 const dash = await ev(`(() => {
@@ -519,7 +519,7 @@ await send('Emulation.setEmulatedMedia', { features: [] });
     await ev(bell, true);
     r.bell = await enter(`document.querySelector('#bell-host button[title="알림"]').click()`, bellPanel);
     await load({ width: 393, height: 852, deviceScaleFactor: 2, mobile: true }, '/?p=p1');
-    r.phoneTask = await enter(`document.querySelector('.board-card').click()`, `() => [...document.querySelectorAll('div.fixed.z-50')].find(d => d.classList.contains('top-0') && d.classList.contains('inset-x-0'))`);
+    r.phoneTask = await enter(`document.querySelector('.board-card').click()`, `() => [...document.querySelectorAll('div.fixed.z-50')].find(d => d.className.includes('top-[var(--vv-top') && d.classList.contains('inset-x-0'))`);
     return r;
   };
   const on = await run(false);
