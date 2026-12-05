@@ -51,7 +51,7 @@ def logo(height, color):
 
 def asset(name, color, height=360):
     im = logo(height, color)
-    im.save(f'src/assets/{name}.webp', quality=92, method=6)
+    im.save(f'src/assets/{name}.webp', lossless=True, method=6)   # 무손실(VP8L) — 손실+알파(VP8X·ALPH)로 구웠을 때 아이폰 사파리에서 로그인 로고가 안 떴다(2026-12-06)
     print(name, im.size)
 
 
