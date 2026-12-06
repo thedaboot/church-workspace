@@ -1112,7 +1112,7 @@ check('손가락 확대는 손짓 동안 리액트를 거치지 않는다', () =
   assert.match(preview, /setBoxSize\(\{ w: zoomBox\.offsetWidth, h: zoomBox\.offsetHeight \}\)/,
     '칸 크기를 transform 먹은 값으로 잰다 — 등장 애니메이션 중에는 95%다');
   // `<img>`에 폭·높이가 없으면 제 원래 크기까지만 커진다 — 작은 그림이 손을 떼는 순간 도로 줄었다
-  assert.match(preview, /className="w-full h-full object-contain rounded-md"/,
+  assert.match(preview, /className="w-full h-full object-contain rounded-md[" ]/,   // 뒤에 bg-white(투명 PNG · f1bab20)가 붙어도 된다
     '사진이 층을 채우지 않는다 — 원래 크기보다 못 커져서 손 떼면 도로 줄어든다');
   // 내용이 칸보다 작으면 격자가 가운데로 잡아 주는데, 손짓 중 transform은 층의 왼쪽 위에서
   // 자란다 — 그 여백이 줄어드는 만큼을 안 더하면 **배율 1에서 시작한 손짓이 또 미끄러진다**.

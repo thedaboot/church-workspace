@@ -1746,7 +1746,8 @@ const askSource = () => ['../api/_wikiAsk.js', '../api/_wiki/evidence.js'].map(f
   const OQ = '예배자학교 어디까지 했어?';
   const openAsk = { id: 'q1', question: OQ, norm: W.normQ(OQ), status: 'unknown', feedback: null, via: 'ask', created_at: old, answer: { sentences: [], files: [] } };
   try {
-    fakeGemini(() => ({ found: true, sentences: [{ text: '오늘은 10월이에요.', e: ['R1'] }] }));
+    // 월은 오늘에서 — R1이 오늘 줄이라 '10월'로 박아 두면 10월 밖에서는 검사가 문장을 버려 못 찾음이 됐다(2026-12-06)
+    fakeGemini(() => ({ found: true, sentences: [{ text: `오늘은 ${+today.slice(5, 7)}월이에요.`, e: ['R1'] }] }));
     ins = []; ups = [];
     const r = await A.reaskUnknown(fakeDb({ dabooti_questions: [{ ...openAsk }] }, { inserts: ins, updates: ups }), { key: 'k', today });
     assert.ok(r.tried === 1 && r.missed === 1 && r.resolved === 1, `20일 전 열린 질문도 본다: ${JSON.stringify(r)}`);

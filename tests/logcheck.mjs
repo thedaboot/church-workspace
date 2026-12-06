@@ -989,7 +989,7 @@ import { loadSource, readSplit, readSrc } from './_load.mjs';
   {
     const rt = readFileSync(new URL('../src/components/RichText.jsx', import.meta.url), 'utf8');
     const api = readFileSync(new URL('../api/link-title.js', import.meta.url), 'utf8');
-    assert.ok(/<LinkCards text=\{value\} \/>/.test(rt) && /ytCards && linkCardTakesLine\(value\) \? null : renderInline/.test(rt), '주소만 있는 줄은 링크 카드가 그 줄을 대신한다');
+    assert.ok(/<LinkCards text=\{text\} \/><\/>/.test(rt) && /ytCards \? <LineCards text=\{value\} \/>/.test(rt) && /ytCards && linkCardTakesLine\(value\) \? null : renderInline/.test(rt), '주소만 있는 줄은 링크 카드가 그 줄을 대신한다');
     assert.ok(/if \(!BARE_URL\.test\(url\) \|\| youtubeVideoId\(url\)\) return false;/.test(rt), '글 속 주소 · 유튜브는 링크 카드가 아니다');
     assert.ok(/authedPost\('\/api\/link-title', \{ url, meta: true \}/.test(rt) && /if \(meta && !isYoutube\(url\)\)/.test(api), '카드 재료는 link-title meta 갈래(같은 SSRF 길)');
   }
