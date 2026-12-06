@@ -239,7 +239,7 @@ function putPerson(row) {
 const daysAgo = (n) => new Date(new Date(`${today()}T00:00:00Z`).getTime() - n * 86400000).toISOString().slice(0, 10);
 
 // 시연 씨앗(미리보기 빌드만) — 단계마다 한두 장 · 등록한 카드는 명단에 사람이 있고, 배정·정착 카드는 그 해 순의 순원이다.
-// 그 해 순이 없으면 둘을 세운다(동아리 시연 씨앗 clubReport.ensureClubDemo의 사람으로 순장).
+// 그 해 순이 없으면 둘을 세운다(소모임 시연 씨앗 clubReport.ensureClubDemo의 사람으로 순장).
 function seed() {
   const year = Number(today().slice(0, 4));
   let suns = groupsGuest.rows('groups').filter(g => g.type === 'sun' && !g.removed_at && g.year === year);

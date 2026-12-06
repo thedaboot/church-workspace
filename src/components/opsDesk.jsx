@@ -387,7 +387,7 @@ function SpeedTab() {
 
 // ── 연말 보고(사용자 승인 시안 mock/b4 · 문구 확정 2026-10-21) ─────────────────────────────────────
 // 표 이름 옆 수 — 줄이 아니라 그 표가 세는 것의 단위로(사용자 지적 2026-10-21 — '3줄' 같은 말을 쓰지 않는다)
-const YEAR_UNIT = { 프로젝트: '개', '예배 출석': '번', 동아리: '곳', '명단 변화': '명' };
+const YEAR_UNIT = { 프로젝트: '개', '예배 출석': '번', 소모임: '곳', '명단 변화': '명' };
 const countText = (sh, skip = 0) => `${Math.max(0, sh.rows.length - 1 - skip)}${YEAR_UNIT[sh.name] || '개'}`;
 // 연도를 골라 표 다섯 장을 미리 보고 한 파일로 받는다(services/yearReport · services/xlsxWrite.buildWorkbook).
 const FIRST_YEAR = 2026;
@@ -437,7 +437,7 @@ function YearTab() {
         <div className="mt-3 md:hidden rounded-md border border-line divide-y divide-line" data-year-tiles-m="">
           {[['업무', `${sum.tasks ?? 0}건`, `완료 ${sum.done ?? 0}건 · 프로젝트 ${sum.projects ?? 0}개`],
             ['예배 평균 출석 인원', `${sum.avg ?? 0}명`, `예배 ${sum.services ?? 0}번`],
-            ['동아리 지원금', `${(sum.support ?? 0).toLocaleString('ko-KR')}원`, `지급 완료 ${(sum.paid ?? 0).toLocaleString('ko-KR')}원`]].map(([l, v, sub]) => (
+            ['소모임 지원금', `${(sum.support ?? 0).toLocaleString('ko-KR')}원`, `지급 완료 ${(sum.paid ?? 0).toLocaleString('ko-KR')}원`]].map(([l, v, sub]) => (
             <div key={l} className="flex items-center gap-3 px-3 py-2.5">
               <span className="flex-1 min-w-0">
                 <span className="block text-[12px] text-fg-muted">{l}</span>
@@ -450,7 +450,7 @@ function YearTab() {
         <div className="mt-3 hidden md:grid grid-cols-3 gap-2" data-year-tiles="">
           <Tile label="업무" value={`${sum.tasks ?? 0}건`} sub={`완료 ${sum.done ?? 0}건 · 프로젝트 ${sum.projects ?? 0}개`} />
           <Tile label="예배 평균 출석 인원" value={`${sum.avg ?? 0}명`} sub={`예배 ${sum.services ?? 0}번`} />
-          <Tile label="동아리 지원금" value={`${(sum.support ?? 0).toLocaleString('ko-KR')}원`} sub={`지급 완료 ${(sum.paid ?? 0).toLocaleString('ko-KR')}원`} />
+          <Tile label="소모임 지원금" value={`${(sum.support ?? 0).toLocaleString('ko-KR')}원`} sub={`지급 완료 ${(sum.paid ?? 0).toLocaleString('ko-KR')}원`} />
         </div>
         {sheets.slice(1).map(sh => (
           <section key={sh.name} className="mt-5" data-year-sheet={sh.name}>

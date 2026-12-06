@@ -76,7 +76,7 @@ const results=[]; const check=(n,p,d='')=>results.push(`${p?'PASS':'FAIL'}  ${n}
     const bp = readFileSync(new URL('../src/components/bibleParts.jsx', import.meta.url), 'utf8');
     check('다듬기: 형광펜은 글자색을 바꾸지 않는다(펜 자국)', /color:\s*'inherit'/.test(bp) && !/tag-(red|blue|yellow|green)-fg/.test(bp.slice(bp.indexOf('const HL_TOKEN'), bp.indexOf('export const hlColor'))), '');
     // ⑨ 2차(2026-10-27): 스위치 손잡이는 transform + 탄성 곡선(D3) · 대시보드 숫자는 바뀔 때만 굴러옴(M3) · 진행 막대·다붓이 입구는
-    //    바탕 빛 그라데이션(D1) · 동아리·예배 카드는 마우스가 있는 기기에서만 떠오름(S1). **되돌리기**: ShareSwitch를 left 전환으로 되돌리면 깨진다.
+    //    바탕 빛 그라데이션(D1) · 소모임·예배 카드는 마우스가 있는 기기에서만 떠오름(S1). **되돌리기**: ShareSwitch를 left 전환으로 되돌리면 깨진다.
     const bpx = readFileSync(new URL('../src/components/bibleParts.jsx', import.meta.url), 'utf8');
     const dp = readFileSync(new URL('../src/views/dashboardParts.jsx', import.meta.url), 'utf8');
     check('다듬기 2차: 스위치 손잡이는 transform으로 · 탄성 곡선', /dc-spring/.test(bpx) && !/transition-\[left\]/.test(bpx) && /\.dc-spring\s*\{\s*transition: transform [^;]*cubic-bezier\(\.34, 1\.56/.test(css), '');

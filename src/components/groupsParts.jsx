@@ -11,7 +11,7 @@ import { BTN } from './buttons.js';
 // ============================================================================
 // 모임 화면의 공용 부품 — 사람 동그라미 · 명단에서 고르기 · 짧은 목록 고르기 · 카드 껍데기
 // ----------------------------------------------------------------------------
-// 순·동아리·순 편성 세 구역이 같은 모양을 세 번 들고 있지 않도록 여기 모은다.
+// 순·소모임·순 편성 세 구역이 같은 모양을 세 번 들고 있지 않도록 여기 모은다.
 // 전부 **props로 받은 것만 그린다** — 통신은 views/groupsView.jsx가 한다.
 // ============================================================================
 
@@ -58,7 +58,7 @@ export function useSettled(key, loading) {
 export const CARD = 'rounded-lg shadow-soft';
 export const CARD_STYLE = { background: 'var(--app-surface)', border: '1px solid var(--app-line)' };
 
-// 사람 칸 격자 — 순 편성의 순원 칸 · 동아리 상세의 구성원 칸(이름 + 그 사람의 조작이 한 칸 안에 붙는 자리).
+// 사람 칸 격자 — 순 편성의 순원 칸 · 소모임 상세의 구성원 칸(이름 + 그 사람의 조작이 한 칸 안에 붙는 자리).
 // 1024 밑(폰·아이패드 세로)은 예전 그대로 폭을 나눠 쓰고(한 열이면 100%), **1024부터는 칸 폭을 260px로 묶는다**
 // (시안 Assign.dc · 사용자 승인 2026-10-14) — 1920에서 칸이 370px까지 늘어 이름과 '순 옮기기'·휴지통이 200px 넘게
 // 떨어졌다. 남는 자리는 줄 끝에 둔다. **화면 폭은 건드리지 않는다**(대시보드 폭 · 2026-09-01 사용자 결정 — max-w 금지).
@@ -68,7 +68,7 @@ export const PEOPLE_GRID = 'grid gap-x-3 gap-y-1.5 [grid-template-columns:repeat
 // 생성기의 칸은 **모두 같은 높이**다(34px = FIELD 한 칸의 높이). 라벨이 칸 위에 앉는
 // 짜임이라 칸 높이가 다르면 아래를 맞춘 만큼 라벨 줄이 어긋나 계단처럼 보인다
 // (세그먼트 37 · 날짜 30 · 입력칸 34로 두었을 때 1440에서 라벨이 3~4px씩 엇갈렸다).
-// 예배 만들기(worshipView)와 동아리 모임 만들기(groupsClub)가 이 한 벌을 쓴다 — 두 생성기는 한 식구로 읽혀야 한다.
+// 예배 만들기(worshipView)와 소모임 일정 만들기(groupsClub)가 이 한 벌을 쓴다 — 두 생성기는 한 식구로 읽혀야 한다.
 // 날짜 픽커는 공용이라 손대지 않고 트리거 모양만 넘긴다(DatePicker의 triggerClassName).
 export const NEW_H = 'h-[34px]';
 export const DATE_TRIGGER = `inline-flex items-center gap-1.5 ${NEW_H} border border-line rounded-xs bg-surface px-2 text-xs text-fg hover:bg-surface-hover focus:border-accent focus:shadow-soft outline-none transition-all`;
@@ -80,14 +80,14 @@ export const FIELD = 'text-[13px] px-2 py-1.5 bg-surface border border-line roun
 
 // **아이콘이 든 버튼은 이 두 개만 쓴다.** 아이콘 하나뿐인 버튼에 flex를 안 주면 svg가
 // 글자 baseline에 앉아 아래 descender 몫(약 2px)만큼 위로 뜬 채 선다. 그리고 아이콘과
-// 글자를 나란히 둘 때 JSX에 `<Plus /> 새 동아리`라고 쓰면 **글자 앞 공백이 그대로 남아**
+// 글자를 나란히 둘 때 JSX에 `<Plus /> 새 소모임`라고 쓰면 **글자 앞 공백이 그대로 남아**
 // gap 위에 3~4px이 더 붙는다 — 버튼마다 사이가 6.2~8.7px로 제각각이었다(실측).
 // 그래서 글자는 언제나 <span>으로 감싸 공백을 없애고 간격은 gap 하나로만 준다.
 // 누르는 자리는 before로 2px 넓힌다(모양은 그대로) — 이웃과의 틈이 4px(PersonTag의 gap-1)이라 그 절반.
 export const ICON_BTN = 'relative before:absolute before:-inset-0.5 inline-flex items-center justify-center p-1 rounded text-fg-faint hover:text-fg hover:bg-surface-hover transition active:scale-95';
 export const WITH_ICON = 'inline-flex items-center gap-1.5';
 
-// 라벨이 붙은 칸 한 자리 — 만들기 카드에서 쓴다(새 동아리). 프로젝트 만들기 창의
+// 라벨이 붙은 칸 한 자리 — 만들기 카드에서 쓴다(새 소모임). 프로젝트 만들기 창의
 // `라벨 + 칸` 짜임을 그대로 옮긴 것이다(modals/settings.jsx). **label 태그가 아니라
 // div다** — 안에 PersonPick처럼 버튼이 든 부품이 오면 라벨 누름이 그 버튼까지
 // 흔든다. 칸들은 이미 aria-label을 들고 있어서 읽는 순서는 그대로다.
@@ -108,7 +108,7 @@ function PersonFace({ person, className = 'w-7 h-7 text-[11px]' }) {
     className={`flex ${className}`} />;
 }
 
-// 아바타 + 이름 한 줄. badge는 '순장'·'동아리장'처럼 **그 사람의 자리**(파랑),
+// 아바타 + 이름 한 줄. badge는 '순장'·'소모임장'처럼 **그 사람의 자리**(파랑),
 // tag는 '출석'처럼 **그 예배에서의 사실**(초록), right는 조작 버튼.
 // 둘을 한 prop으로 묶지 않는 이유: 자리는 언제나 먼저 서고, 사실은 화면이 보는 예배가
 // 바뀌면 같이 바뀐다 — 뜻이 다른 값이 한 자리에서 섞이면 순서가 흔들린다.
@@ -151,7 +151,7 @@ export function PersonTag({ person, badge, tag, right, className = '' }) {
 // ── 터치·좁은 화면에서는 포털이 아니라 **그냥 아래에 붙여 그린다** ──────────
 // 아이폰에서 키보드가 올라온 채로 목록이 칸에서 떨어져 뜬다는 보고가 두 번 왔다
 // (2026-09-08 멤버 추가·순장 지정 → visualViewport + rAF 추적으로 고친 §6-9-an,
-// 2026-09-09 "동아리 멤버 추가 쪽도 키보드 상태 피커 쪽 봐줘야해 — 순장이랑 똑같은
+// 2026-09-09 "소모임 멤버 추가 쪽도 키보드 상태 피커 쪽 봐줘야해 — 순장이랑 똑같은
 // 문제야"). 좌표를 아무리 정확히 셈해도 iOS 사파리는 키보드가 떠 있는 동안
 // `position: fixed`를 제자리에 그려 주지 않는다 — 우리가 못 재는 것이 아니라 **fixed를
 // 쓰는 것 자체가 원인**이다. 그래서 터치·좁은 화면에서는 fixed를 아예 안 쓴다:
@@ -189,7 +189,7 @@ const MENU_FLOW = `mt-1 ${MENU_LOOK}`;
 // 굴려 찾아야 했다. 여기서는 글자를 치면 좁혀지고 ↑↓·Enter로 고른다.
 //
 // 고른 뒤 원래 자리로 돌아오는 쓰임(순원·멤버 추가)에서는 부모가 value를 ''로 준다.
-// 고른 사람이 있는 쓰임(순장·동아리장 지정)에서는 그 이름이 칸에 남고, 칸을 누르면
+// 고른 사람이 있는 쓰임(순장·소모임장 지정)에서는 그 이름이 칸에 남고, 칸을 누르면
 // 다시 처음부터 찾는다 — 지금 누구인지가 언제나 보인다.
 export function PersonPick({
   people = [], value = '', onChange, label, placeholder = '명단에서 고르기',
@@ -436,7 +436,7 @@ export function MeetMark() {
 // 빈 자리 — 마크와 문구가 **남는 공간의 세로·가로 정가운데**에 선다(§8 · 대시보드
 // 마감 목록·그래프의 빈 화면과 같은 판단). 위쪽에 붙여 두면 아래가 통째로 비어 보인다.
 // minH는 그 구역이 실제로 차지할 만한 높이다 — 화면 한 판을 다 쓰는 빈 자리는 기본값,
-// 카드 아래에 딸린 작은 구역(동아리 상세의 모임)은 호출부가 줄여 준다.
+// 카드 아래에 딸린 작은 구역(소모임 상세의 모임)은 호출부가 줄여 준다.
 // 캐릭터 컷 갈래(cut)는 없다 — 회차 8에서 '홈 말고는 캐릭터 없음'으로 정해서 부르는 곳
 // 여덟 자리가 모두 mark만 넘긴다. 홈은 자기 <img>로 직접 그린다(homeView의 HERO_CUT·타일).
 export function Empty({ mark, title, hint, minH = '46vh', className = '', children }) {

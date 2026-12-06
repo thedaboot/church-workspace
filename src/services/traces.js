@@ -6,7 +6,7 @@
 //
 //   · 최근 활동: 카드별로 묶기(groupFeed) · 업무 밖 움직임 줄(extraFeedRows) · 시간순 섞기(mixFeed)
 //   · 지난 방문 이후 남이 움직인 곳(isFreshMove · freshProjectIds) — 기준 시각은 sinceSeen.js가 쥔다
-//   · 동아리 모임 나누기(splitMeetings)
+//   · 소모임 일정 나누기(splitMeetings)
 // ============================================================================
 import { notifLine } from './notifyText.js';
 
@@ -62,7 +62,7 @@ export function groupFeed(feed, base = null) {
 //   meetings: [{ id, group_id, meeting_date, title, created_at, created_by }]
 //   qts:      [{ id, profile_id, qt_date, title, updated_at }] — **나눈 것(shared)만** 넘긴다
 //   nameOf(id) → 표시 이름('' 이면 그 줄을 세우지 않는다 — 누가 했는지 모르는 줄은 거짓 문장이 된다)
-//   groupName(id) → 동아리 이름('' 이면 세우지 않는다 — 지워진 동아리)
+//   groupName(id) → 소모임 이름('' 이면 세우지 않는다 — 지워진 소모임)
 //   passageOf(date) → 그 날 QT 본문(없으면 '')
 export const QT_SHARED_TEXT = '오늘 QT 묵상을 나눴어요';
 const shortDate = (iso) => {
@@ -115,7 +115,7 @@ export function mixFeed(grouped, extras, base = null) {
 export const FEED_FIRST = 5;
 export const FEED_STEP = 10;
 
-// ── 동아리 모임 ──────────────────────────────────────────────────────────────
+// ── 소모임 일정 ──────────────────────────────────────────────────────────────
 // 다가오는 모임 = 오늘 포함 앞으로(가까운 날부터) · 지난 모임 = 어제까지(최근부터).
 // today는 'YYYY-MM-DD'(KST — 모임 날짜가 한국 날짜다).
 export const PAST_MEETINGS_SHOWN = 3;

@@ -239,7 +239,7 @@ export function createPendingFields() {
 export const pendingCardFields = createPendingFields();
 
 // ── 목록 하나를 통째로 쓰는 토글을 줄 세우기 (UX 감사 2026-10-27 · PITFALLS 70-b) ─────────────────────────
-// 동아리 모임 출석은 칩 하나를 눌러도 출석 배열 **전체**를 쓴다(groups.saveMeetingAttendance). 빨리 여러 번 누르면 쓰기가 겹쳐
+// 소모임 일정 출석은 칩 하나를 눌러도 출석 배열 **전체**를 쓴다(groups.saveMeetingAttendance). 빨리 여러 번 누르면 쓰기가 겹쳐
 // 늦게 닿은 옛 배열이 새 배열을 덮었고, 앞 쓰기가 실패하면 그 '이전 배열'로 되돌려서 뒤에 누른 것까지 지웠다.
 // 열쇠(모임)마다 쓰기를 한 줄로 세우고, 쓰기는 **보낼 때의 지금 배열**(get)을 보낸다. 실패하면 **그 한 번 누른 것만** 되돌린다 —
 // 그 사람의 칸이 아직 내가 누른 값일 때만(그 사이 다시 눌렀으면 둔다). 되돌린 배열은 줄의 다음 쓰기가 실어 간다.

@@ -25,8 +25,8 @@ export const NOTIF_GROUPS = [
     { key: 'note', label: '노트 공유', kinds: ['note_shared'] },
   ] },
   { key: 'group', label: '모임', items: [
-    { key: 'apply', label: '동아리 신청', kinds: ['club_apply'] },
-    { key: 'accepted', label: '동아리 수락', kinds: ['club_accepted'] },
+    { key: 'apply', label: '소모임 신청', kinds: ['club_apply'] },
+    { key: 'accepted', label: '소모임 수락', kinds: ['club_accepted'] },
     { key: 'new', label: '새로운 모임', kinds: ['meeting_new'] },
     { key: 'tomorrow', label: '내일 모임', kinds: ['meeting_tomorrow'] },
     { key: 'guide', label: '순모임 가이드 고정', kinds: ['guide_pinned'] },

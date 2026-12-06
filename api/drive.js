@@ -67,8 +67,8 @@ async function editorsFor(supabase, user) {
 // 화면은 이미 그렇게 막는데(attachments.jsx `canEditCopy`) 서버가 안 봐서, 로그인한 누구나
 // 아무 파일 id로 자기를 편집자로 붙일 수 있었다. 사본은 `files.preview_file_id`로 앱이 안다.
 // 올린 사람은 **두 id를 다 내 것으로 본다**(합친 계정 · §6-34-i · DB의 files_delete와 같은 규칙).
-// **모임 활동 보고서(0093)는 그 동아리장도 붙는다** — 보고서를 고치는 자격이 DB의 can_edit_meeting(관리자 ·
-// 그 동아리장 · 0122부터 총무)이라, 관리자가 올린 보고서를 동아리장이 못 고치면 화면의 '편집'이 거짓말이 된다.
+// **모임 활동 보고서(0093)는 그 소모임장도 붙는다** — 보고서를 고치는 자격이 DB의 can_edit_meeting(관리자 ·
+// 그 소모임장 · 0122부터 총무)이라, 관리자가 올린 보고서를 소모임장이 못 고치면 화면의 '편집'이 거짓말이 된다.
 // col — convert는 원본(drive_file_id)으로 본다(사본을 새로 만들어 부르는 사람을 편집자로 붙이는 길이라 같은 자격 · 보안 감사 2026-10-23)
 export async function mayGrantEditors(supabase, user, fileId, col = 'preview_file_id') {
   if (!fileId) return false;
@@ -109,7 +109,7 @@ export async function mayTouchDrive(supabase, user, action, body, asUser) {
   return !!data?.length;
 }
 
-// 올해 총무인가(0122 can_edit_meeting — 총무는 모든 동아리 보고서를 고친다 · 0035 has_role('treasurer')와 같은 줄)
+// 올해 총무인가(0122 can_edit_meeting — 총무는 모든 소모임 보고서를 고친다 · 0035 has_role('treasurer')와 같은 줄)
 async function isTreasurer(supabase, mine) {
   const { data: ps } = await supabase.from('people').select('id').in('profile_id', [...mine]).is('removed_at', null);
   if (!ps?.length) return false;
@@ -119,7 +119,7 @@ async function isTreasurer(supabase, mine) {
   return !!r?.length;
 }
 
-// 이 모임이 달린 동아리의 동아리장이 나인가(0035 group_meetings_write의 leader_person_id = my_person_id()와 같은 줄)
+// 이 모임이 달린 소모임의 소모임장이 나인가(0035 group_meetings_write의 leader_person_id = my_person_id()와 같은 줄)
 async function leadsClubOf(supabase, mine, meetingId) {
   const { data: m } = await supabase.from('group_meetings').select('group_id').eq('id', meetingId).maybeSingle();
   if (!m?.group_id) return false;

@@ -648,8 +648,8 @@ check('초기 로드가 주보 송폼까지 끌어오지 않는다', () => {
   assert.match(sync, /if \(row\.service_id(?: \|\| row\.meeting_id)?\) return;/, 'files 실시간이 주보 갈래를 안 가른다');
 });
 
-// ── 동아리 모임 활동 보고서 (0093 · 20차 묶음 ④) ─────────────────────────────
-// 세 번째 갈래도 **같은 업로드 한 벌**이다 — 주인 칸(meeting_id)·폴더 자리(모임/<동아리>/<날짜>)·폴더 id 칸만 다르다.
+// ── 소모임 일정 활동 보고서 (0093 · 20차 묶음 ④) ─────────────────────────────
+// 세 번째 갈래도 **같은 업로드 한 벌**이다 — 주인 칸(meeting_id)·폴더 자리(모임/<소모임>/<날짜>)·폴더 id 칸만 다르다.
 // 되돌리기 검사: uploadMeetingFile의 `return uploadOwnedFile(`을 다른 길(uploadToStorageOnly)로 바꾸면 첫 단정이,
 // groupsView sendReports의 prepare(폴더 확보)를 지우면 '폴더가 먼저'가 깨진다.
 check('모임 보고서도 업무 첨부와 같은 업로드 한 벌을 지나고 폴더가 파일보다 먼저다 (0093)', () => {
@@ -660,7 +660,7 @@ check('모임 보고서도 업무 첨부와 같은 업로드 한 벌을 지나�
     '스크립트가 판 폴더 id를 모임에 안 적는다 — 다음 업로드가 같은 이름 폴더를 또 만든다');
   assert.match(cloud, /export const MEETING_DRIVE_ROOT = '모임'/, '드라이브 뿌리 이름이 상수가 아니다');
   assert.match(cloud, /meetingFolderPath = \(clubName, meetingDate\) =>\s*\n?\s*\[MEETING_DRIVE_ROOT, String\(clubName/,
-    'path가 [모임, 동아리, 날짜] 세 겹이 아니다 — 스크립트(v7 folderFor)가 멱등하게 파는 path 배열이어야 한다');
+    'path가 [모임, 소모임, 날짜] 세 겹이 아니다 — 스크립트(v7 folderFor)가 멱등하게 파는 path 배열이어야 한다');
   assert.match(cloud, /from\('files'\)\.select\('\*'\)\.is\('service_id', null\)\.is\('meeting_id', null\)/,
     '초기 로드(listAllFiles)가 모임 보고서까지 워크스페이스 스토어로 끌어온다');
   const groups = read('src/services/groups.js');
@@ -1411,7 +1411,7 @@ check('첫 화면 벤더 칸이 lazy 무거운 것을 삼키지 않는다', () =
     });
   }
 
-  // 모임 활동 보고서(0093)는 **그 동아리장도** — DB의 can_edit_meeting과 같은 경계(관리자가 올린 보고서를 동아리장이 고친다).
+  // 모임 활동 보고서(0093)는 **그 소모임장도** — DB의 can_edit_meeting과 같은 경계(관리자가 올린 보고서를 소모임장이 고친다).
   // 되돌리기 검사: mayGrantEditors의 `leadsClubOf(…)` 갈래를 `false`로 바꾸면 첫 줄이 깨진다.
   const THIS_YEAR = Number(new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }).slice(0, 4));
   const mdb = mockDb({
@@ -1428,13 +1428,13 @@ check('첫 화면 벤더 칸이 lazy 무거운 것을 삼키지 않는다', () =
   const mmay = async (id, fileId) => drive.mayGrantEditors(mdb, { id, email: `${id.toLowerCase()}@x.com` }, fileId);
   const mgrant = { leader: await mmay('L', 'COPY_M'), member: await mmay('C', 'COPY_M'), otherLeader: await mmay('X', 'COPY_M'), leaderOnCard: await mmay('L', 'COPY_CARD'),
     treasurer: await mmay('T', 'COPY_M'), oldTreasurer: await mmay('O', 'COPY_M'), treasurerOnCard: await mmay('T', 'COPY_CARD') };
-  check('모임 보고서 사본은 그 동아리장도 편집자로 붙는다 — 다른 동아리장·구성원·업무 첨부는 아니다 (0093)', () => {
-    assert.strictEqual(mgrant.leader, true, '그 동아리장');
+  check('모임 보고서 사본은 그 소모임장도 편집자로 붙는다 — 다른 소모임장·구성원·업무 첨부는 아니다 (0093)', () => {
+    assert.strictEqual(mgrant.leader, true, '그 소모임장');
     assert.strictEqual(mgrant.member, false, '구성원');
-    assert.strictEqual(mgrant.otherLeader, false, '다른 동아리의 동아리장');
-    assert.strictEqual(mgrant.leaderOnCard, false, '동아리장이라고 업무 첨부 사본까지 붙지는 않는다');
+    assert.strictEqual(mgrant.otherLeader, false, '다른 소모임의 소모임장');
+    assert.strictEqual(mgrant.leaderOnCard, false, '소모임장이라고 업무 첨부 사본까지 붙지는 않는다');
   });
-  // 0122 — 올해 총무는 모든 동아리 보고서(사용자 결정 2026-10-22). 되돌리기 검사: isTreasurer 갈래를 빼면 첫 줄이 깨진다.
+  // 0122 — 올해 총무는 모든 소모임 보고서(사용자 결정 2026-10-22). 되돌리기 검사: isTreasurer 갈래를 빼면 첫 줄이 깨진다.
   check('모임 보고서 사본은 올해 총무도 편집자로 붙는다 — 지난해 총무·업무 첨부는 아니다 (0122)', () => {
     assert.strictEqual(mgrant.treasurer, true, '올해 총무');
     assert.strictEqual(mgrant.oldTreasurer, false, '지난해 총무');

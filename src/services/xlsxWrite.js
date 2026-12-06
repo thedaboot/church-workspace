@@ -4,7 +4,7 @@ import { zipStore } from './zipWrite.js';
 // ============================================================================
 // xlsx 쓰기 (v5 3묶음 · 시안 mock/b4) — 두 갈래
 // ----------------------------------------------------------------------------
-//   fillClubReport(template, form)  동아리 활동 보고서 **양식 그대로** 칸을 채운다(src/assets/club-report-template.xlsx ·
+//   fillClubReport(template, form)  소모임 활동 보고서 **양식 그대로** 칸을 채운다(src/assets/club-report-template.xlsx ·
 //                                    사용자 양식 `동아리_활동보고서.xlsx`). 양식의 글꼴·테두리·칸 폭은 손대지 않고 값 칸만
 //                                    바꾼다 — 양식 칸 자리(B3 · D3 · B4~B7 · B8 · C8)는 아래 CELLS 한 곳. 사진·영수증은
 //                                    '활동결과물 및 지원비영수증 첨부'(9행) 아래에 두 장씩 놓는다(양식에 이미 이어진 빈 그림판 drawing1).

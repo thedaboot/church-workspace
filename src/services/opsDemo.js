@@ -78,7 +78,7 @@ const seedFeedback = () => [
   { id: nid('fb'), at: ago(40 * MIN), user: '김은지', status: 'new', route: '/?p=worship', screenName: '예배', ua: UA.iphoneKakao, size: '390×844', build: 'b3·7f2c1a0',
     text: '카톡으로 들어와서 주보 PDF 저장을 누르면 아무 반응이 없어요. 사파리에서는 잘 돼요.', shot: mockShot('#4f5bd5', 6) },
   { id: nid('fb'), at: ago(5 * HOUR), user: '박지훈', status: 'new', route: '/?p=groups', screenName: '모임', ua: UA.galaxy, size: '384×832', build: 'b3·7f2c1a0',
-    text: '동아리 모임 날짜를 고를 때 달력이 키보드에 반쯤 가려져요.', shot: mockShot('#2f9e6e', 4) },
+    text: '소모임 일정 날짜를 고를 때 달력이 키보드에 반쯤 가려져요.', shot: mockShot('#2f9e6e', 4) },
   { id: nid('fb'), at: ago(1 * DAY + 3 * HOUR), user: '이수빈', status: 'checking', statusAt: ago(20 * HOUR), route: '/?p=dashboard', screenName: '업무 대시보드', ua: UA.win, size: '1536×864', build: 'b3·6d91e4b',
     text: '대시보드에서 팀별 남은 업무 숫자랑 보드에 있는 숫자가 하나 달라요. 보류 중인 업무 때문인 것 같아요.', shot: mockShot('#4f5bd5', 5) },
   { id: nid('fb'), at: ago(3 * DAY), user: '최다은', status: 'resolved', statusAt: ago(2 * DAY), notified: true, route: '/?p=word', screenName: '말씀', ua: UA.iphone, size: '393×852', build: 'b3·5a03c77',
@@ -153,7 +153,7 @@ export function captureErrors(build = 'dev') {
 
 // ── 다붓이 답변 속도(씨앗만 — 사람 칸 없음) ───────────────────────────────────
 const QUESTIONS = ['이번 주 예배 위원이 누구야?', '수련회 회비 얼마였지?', '지난달 미디어팀 회의에서 정한 거 알려줘', '새가족 환영 선물 업무 누가 맡았어?',
-  '다음 주 순모임 가이드 나왔어?', '찬양팀 콘티 어디 있어?', '2025년 여름 수련회 장소가 어디였지?', '주보 광고에 넣을 행사 정리해줘', '대림절 예배는 언제부터야?', '동아리 지원비 신청 방법 알려줘'];
+  '다음 주 순모임 가이드 나왔어?', '찬양팀 콘티 어디 있어?', '2025년 여름 수련회 장소가 어디였지?', '주보 광고에 넣을 행사 정리해줘', '대림절 예배는 언제부터야?', '소모임 지원비 신청 방법 알려줘'];
 let speedSeed = null;
 export function speedSamples() {
   if (speedSeed) return speedSeed;
@@ -197,10 +197,10 @@ const seedNotifs = () => [
   { id: nid('nt'), kind: 'mention', actor_name: '김은지', preview: '@홍길동 포스터에 장소 넣어 주세요', created_at: ago(12 * MIN), read: false },
   { id: nid('nt'), kind: 'worship_today', actor_name: null, preview: '주일 4부 청년 예배', created_at: ago(55 * MIN), read: false },
   { id: nid('nt'), kind: 'assignee_comment', actor_name: '임성빈', preview: '시안 두 개 올려 두었어요', created_at: ago(2 * HOUR), read: false },
-  { id: nid('nt'), kind: 'meeting_tomorrow', actor_name: '보드게임 동아리', preview: '10월 정기 모임', created_at: ago(5 * HOUR), read: true },
+  { id: nid('nt'), kind: 'meeting_tomorrow', actor_name: '보드게임 소모임', preview: '10월 정기 모임', created_at: ago(5 * HOUR), read: true },
   { id: nid('nt'), kind: 'service_published', actor_name: '오세진', preview: '10월 셋째 주 주보', created_at: ago(1 * DAY), read: true },
   { id: nid('nt'), kind: 'due_soon', actor_name: null, preview: '수련회 포스터 디자인', created_at: ago(1 * DAY + 2 * HOUR), read: true },
-  { id: nid('nt'), kind: 'club_apply', actor_name: '윤다은', preview: '사진 동아리', created_at: ago(2 * DAY), read: true },
+  { id: nid('nt'), kind: 'club_apply', actor_name: '윤다은', preview: '사진 소모임', created_at: ago(2 * DAY), read: true },
   { id: nid('nt'), kind: 'approval', actor_name: '문서연', preview: null, created_at: ago(3 * DAY), read: true },
   { id: nid('nt'), kind: 'guide_pinned', actor_name: null, preview: '10월 셋째 주', created_at: ago(4 * DAY), read: true },
 ];

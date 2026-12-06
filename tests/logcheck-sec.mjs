@@ -373,7 +373,7 @@ import { loadSource, readSplit } from './_load.mjs';
 // 앞을 지운다). 그 대신 모임 갈래 permissive 둘 + **restrictive 셋**: 지금 업무 갈래 조건(`service_id is null`)이 모임 행도
 // 통과시키므로, restrictive가 없으면 승인된 누구나 남의 모임에 보고서를 붙이거나 업무 첨부를 모임으로 옮길 수 있다.
 // psql 리허설(ROLLBACK · 2026-10-12): 남의 모임에 넣기 42501 · 업무 첨부를 모임으로 옮기기 42501 · 업무 첨부 넣기 그대로 ·
-// 동아리장 자기 모임 넣기/고치기 · 다른 동아리 막힘 · 구성원 읽기 1 · 고치기·지우기 0행 · 관리자 넣기·지우기 · 모임 지우면 cascade.
+// 소모임장 자기 모임 넣기/고치기 · 다른 소모임 막힘 · 구성원 읽기 1 · 고치기·지우기 0행 · 관리자 넣기·지우기 · 모임 지우면 cascade.
 // 되돌리기 검사: guard 셋 중 하나의 `as restrictive`를 지우면 '모임 행 쓰기는 restrictive' 단정이 깨진다.
 {
   const raw = readFileSync(new URL('../supabase/migrations/0093_meeting_files.sql', import.meta.url), 'utf8');
@@ -384,7 +384,7 @@ import { loadSource, readSplit } from './_load.mjs';
   assert.ok(/alter table public\.group_meetings add column if not exists drive_folder_id text;/.test(m), 'group_meetings.drive_folder_id(폴더 기억)');
   assert.ok(!/(alter|drop) policy (if exists )?files_(select|insert|update|delete) /.test(m), '기존 files 정책 넷은 건드리지 않는다');
   assert.ok(/create or replace function public\.can_edit_meeting\(p_meeting uuid\)[\s\S]*?security definer set search_path = public, pg_temp[\s\S]*?public\.is_admin\(\) or exists[\s\S]*?g\.leader_person_id = public\.my_person_id\(\)/.test(m),
-    '모임 판정은 0035 group_meetings_write와 같은 식(관리자 또는 그 동아리장)');
+    '모임 판정은 0035 group_meetings_write와 같은 식(관리자 또는 그 소모임장)');
   assert.ok(/create policy files_meeting_select on public\.files\s+for select using \(\s*files\.meeting_id is not null\s+and public\.is_approved\(\)/.test(m),
     '보고서 읽기는 승인된 사람(group_meetings_select와 같다)');
   assert.ok(/create policy files_meeting_write on public\.files\s+for all using \(\s*files\.meeting_id is not null[\s\S]*?can_edit_meeting\(files\.meeting_id\)\s*\) with check \(\s*files\.meeting_id is not null[\s\S]*?can_edit_meeting\(files\.meeting_id\)/.test(m),

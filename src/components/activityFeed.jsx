@@ -27,7 +27,7 @@ import { Card } from '../views/dashboardParts.jsx';
 // '더보기'(사용자 결정 2026-09-25 · 목업 mockup-traces 4 권장안): 다섯 줄 아래 한 줄, 누르면 창을 띄우지
 // 않고 **그 자리에서 열 줄씩** 편다. 편 뒤에는 '접기'. 펴고 접는 높이는 grid-template-rows 0fr↔1fr
 // (TopNav 탭 줄과 같은 기법 · 240ms · reduced-motion이면 없다 · index.css `.dc-feed-*`).
-// **업무 밖 움직임도 섞는다** — 주보 발행 · 동아리 모임 일정 · 더다붓에 나눈 QT 묵상. 같은 줄 모양
+// **업무 밖 움직임도 섞는다** — 주보 발행 · 소모임 일정 · 더다붓에 나눈 QT 묵상. 같은 줄 모양
 // (얼굴 · 무엇 · 누가 무엇을 · 언제)이고 문장은 알림 문구다(services/traces.extraFeedRows · feedExtras).
 // **지난 방문 이후 남이 움직인 줄**에는 왼쪽에 옅은 점(traces.isFreshMove · 기준 시각은 sinceSeen) —
 // 다음에 앱을 열 때까지 둔다. 카드별로 묶는 규칙(groupFeed)도 traces.js로 옮겼다(점 판정과 한 벌).

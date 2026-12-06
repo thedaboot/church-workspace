@@ -10,14 +10,14 @@ import { fetchReportBoard, setSupportPaid } from '../services/clubReport.js';
 import { staggerMs } from '../hooks/stagger.js';
 
 // ============================================================================
-// 동아리 보고서 제출 현황 + 지원비 지급 체크(v5 3묶음 · 사용자 승인 시안 mock/b4 · 문구 확정 2026-10-21 · 0117)
+// 소모임 보고서 제출 현황 + 지원비 지급 체크(v5 3묶음 · 사용자 승인 시안 mock/b4 · 문구 확정 2026-10-21 · 0117)
 // ----------------------------------------------------------------------------
-// 자리: 모임 > 동아리 탭 머리줄의 '보고서 현황'(마스터 · 총무만 · 사용자 결정 2026-10-21).
+// 자리: 모임 > 소모임 탭 머리줄의 '보고서 현황'(마스터 · 총무만 · 사용자 결정 2026-10-21).
 // 그 해의 지난 모임 전부 — 위에 상태 셋의 수와 '지급할 지원금'(제출 완료인데 아직 지급 전) 합계, 아래에 모임마다 한 줄:
-//   동아리 · 모임 날짜·제목 · 참석 · 지원금(참석자 × 5,000원) · 보고서 상태 · 지급 체크.
+//   소모임 · 모임 날짜·제목 · 참석 · 지원금(참석자 × 5,000원) · 보고서 상태 · 지급 체크.
 // 지급 체크는 **제출 완료한 모임만** 있다(보고서를 보고 지급한다 · 지급할 수 없는 줄에는 버튼을 두지 않는다 — 폰에서 흐린 버튼이 줄마다 자리를 차지했다).
 // 폰은 오른쪽에 상태 칩 → 지급 버튼 두 줄, 왼쪽 글 묶음은 두 줄 가운데(위에 떠 보였다 · 사용자 요청 2026-10-22) · 지급하면 버튼 글자가 '지급한 사람 · 날'(줄 높이가 그대로 · 사용자 승인 시안 B-2) · 데스크톱은 끝 열.
-// 줄을 누르면 그 동아리 상세로 간다(보고서를 열어 본다). 지급 체크는 먼저 바꾸고 실패하면 되돌린다(set_support_paid · 마스터·총무만).
+// 줄을 누르면 그 소모임 상세로 간다(보고서를 열어 본다). 지급 체크는 먼저 바꾸고 실패하면 되돌린다(set_support_paid · 마스터·총무만).
 // 읽기 실패는 그 자리 실패 묶음(FailLeft · 다시 시도) · 처음 읽는 동안은 줄 모양 스켈레톤.
 // ============================================================================
 
@@ -105,9 +105,9 @@ export function ClubReportBoard({ year, me = '', people = [], onOpenClub, onBack
       </div>
 
       <div key={filter} className={`${CARD} overflow-hidden`} style={CARD_STYLE}>
-        {/* 데스크톱 머리 — 동아리 | 모임 | 참석 | 지원금 | 보고서 | 지급 */}
+        {/* 데스크톱 머리 — 소모임 | 모임 | 참석 | 지원금 | 보고서 | 지급 */}
         <div className="hidden md:grid grid-cols-[9rem_minmax(0,1fr)_3.5rem_5.5rem_5rem_6.5rem] gap-3 px-4 py-2 text-[11px] font-semibold text-fg-muted border-b border-line">
-          <span>동아리</span><span>모임</span><span className="text-right">참석</span><span className="text-right">지원금</span><span>보고서</span><span>지급</span>
+          <span>소모임</span><span>모임</span><span className="text-right">참석</span><span className="text-right">지원금</span><span>보고서</span><span>지급</span>
         </div>
         {shown.length === 0 && <p className="dc-row px-4 py-6 text-[12.5px] text-fg-muted">해당하는 모임 없음</p>}
         {shown.map((r, i) => {

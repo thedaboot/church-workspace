@@ -1,7 +1,7 @@
 // 흔적과 움직임 (2026-09-25 · 목업 mockup-traces 3·4·5 · front-nudge N1 · mockup-grace 4)
 //   node tests/traces.mjs http://localhost:4598
 // (앞 칸 넛지는 탭 줄이 사람마다의 차례로 바뀌며 걷었다 — 시안 2026-10-16 · 탭 차례는 tests/navsmoke) · 지난 방문 이후 남이
-// 움직인 탭·활동 줄의 옅은 점 · 최근 활동 '더보기'(열 줄씩)·'접기'와 업무 밖 움직임(주보 발행·동아리 모임) ·
+// 움직인 탭·활동 줄의 옅은 점 · 최근 활동 '더보기'(열 줄씩)·'접기'와 업무 밖 움직임(주보 발행·소모임 일정) ·
 // 내 업무·팀 보드의 '완료한 업무(최근 7일)' · 완료 손맛(마감 목록 완료 원 · 하위 업무 체크).
 // 게스트의 '지난 방문'은 브라우저 한 칸(seen_base_v1)이다 — 앱을 열 때마다 지금으로 바뀌므로 **이동할
 // 때마다 다시 심는다**(go). 순수 규칙은 logcheck('흔적과 움직임')가 본다.
@@ -149,13 +149,13 @@ check('활동 줄의 점 — 지난 방문 이후 남이 움직인 카드만(내
 await ev(`document.querySelector('[data-feed-more]').click()`); await sleep(120);
 const feed2 = await ev(`(() => ({
   n: ${feedRows}.length, anim: getComputedStyle(document.querySelector('.dc-feed-chunk')).animationName,
-  meet: ${feedRows}.map(r => r.innerText.replace(/\\n+/g, ' | ')).find(t => t.includes('동아리 모임')) || '',
+  meet: ${feedRows}.map(r => r.innerText.replace(/\\n+/g, ' | ')).find(t => t.includes('소모임 일정')) || '',
   more: !!document.querySelector('[data-feed-more]'), fold: !!document.querySelector('[data-feed-fold]'),
 }))()`);
 check('더보기를 누르면 그 자리에서 열 줄 더(창 없음)', feed2.n === 15 && feed2.fold && feed2.more, JSON.stringify(feed2));
 check('펴는 줄은 높이 애니메이션으로 들어온다', feed2.anim === 'dc-feed-open', feed2.anim);
-check('동아리 모임 일정 줄(알림 문구 · 동아리 이름과 날짜)',
-  feed2.meet.includes('통통 · 26. 9. 27.') && feed2.meet.includes('노준석님이 동아리 모임 일정을 잡았어요'), feed2.meet);
+check('소모임 일정 줄(알림 문구 · 소모임 이름과 날짜)',
+  feed2.meet.includes('통통 · 26. 9. 27.') && feed2.meet.includes('노준석님이 소모임 일정을 잡았어요'), feed2.meet);
 await ev(`document.querySelector('[data-feed-more]').click()`); await sleep(300);
 const feed3 = await ev(`({ n: ${feedRows}.length, more: !!document.querySelector('[data-feed-more]'), fold: !!document.querySelector('[data-feed-fold]') })`);
 check('끝까지 펴면 더보기는 없고 접기만', feed3.n === 22 && !feed3.more && feed3.fold, JSON.stringify(feed3));

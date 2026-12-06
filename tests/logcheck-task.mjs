@@ -892,7 +892,7 @@ console.log('활동 기록 로직 자체검증 통과 (22 asserts)');
   console.log('PASS  못 올린 첨부 — 빨간 줄로 남고 다시 시도로 올라간다 12가지');
 }
 
-// ── 동아리 모임 활동 보고서도 같은 큐를 탄다 (0093 · 20차 묶음 ④ · modals/uploadQueue.js) ──
+// ── 소모임 일정 활동 보고서도 같은 큐를 탄다 (0093 · 20차 묶음 ④ · modals/uploadQueue.js) ──
 // 열쇠는 `meeting:<모임 id>` — 업무 카드 id와 섞이지 않는다. 올리는 동안 탭 닫기 경고가 걸리고 끝나면 풀린다.
 // 드라이브로 가는 자리는 groupsView의 sendReports 하나다(§6-29-u — 두 번째 업로드 길 금지).
 // 되돌리기 검사: groupsView sendReports의 `cardId: meetingQueueKey(meeting.id)`를 `cardId: meeting.id`로 바꾸면 둘째 단정이 깨진다.
@@ -1236,7 +1236,7 @@ console.log('활동 기록 로직 자체검증 통과 (22 asserts)');
   assert.deepStrictEqual(parseAppLink('/s/p/p-9/', here), { projectId: 'p-9', taskId: null, share: true }, '② 공유 프로젝트 주소(상대 · 끝 빗금)');
   assert.deepStrictEqual(parseAppLink('https://app.example.org/?p=p1&t=t1', here), { projectId: 'p1', taskId: 't1', share: false }, '③ 옛 모양 그대로');
   assert.strictEqual(parseAppLink('https://other.example.org/s/t/abc', here), null, '④ 다른 origin은 평범한 링크');
-  assert.strictEqual(parseAppLink('https://app.example.org/s/c/club1?apply=1', here), null, '⑤ 동아리 QR(/s/c)은 api/share가 받는다');
+  assert.strictEqual(parseAppLink('https://app.example.org/s/c/club1?apply=1', here), null, '⑤ 소모임 QR(/s/c)은 api/share가 받는다');
   assert.strictEqual(parseAppLink('https://app.example.org/s/t/', here), null, '⑤ id 없는 공유 주소');
   assert.strictEqual(parseAppLink('not a url ::', 'nope'), null, '⑤ 잘못된 기준 주소');
   const rich = readFileSync(new URL('../src/components/RichText.jsx', import.meta.url), 'utf8');
@@ -1278,7 +1278,7 @@ console.log('활동 기록 로직 자체검증 통과 (22 asserts)');
   console.log('PASS  쓰는 중인 칸은 재조회가 덮지 않는다(pendingCardFields) 10가지');
 }
 
-// ── 동아리 모임 출석 — 한 줄로 쓰고 실패한 한 번만 되돌린다(UX 감사 2026-10-27 · PITFALLS 70-b · services/optimistic.createSerialToggles) ─────
+// ── 소모임 일정 출석 — 한 줄로 쓰고 실패한 한 번만 되돌린다(UX 감사 2026-10-27 · PITFALLS 70-b · services/optimistic.createSerialToggles) ─────
 // 칩 하나에 배열 전체를 쓴다 — 겹쳐 쓰면 늦게 닿은 옛 배열이 이기고, 앞 쓰기의 실패가 '이전 배열'로 되돌려 뒤에 누른 것까지 지웠다.
 // **되돌리기**: createSerialToggles의 `(chains.get(key) || Promise.resolve())`를 `Promise.resolve()`로 바꾸면 ①(동시에 둘)이,
 // 실패 갈래의 `now.includes(item) === on` 조건을 빼고 앞 배열로 되돌리면 ②가, groupsView의 `attendance.toggle(meeting.id, personId)`를 빼면 ③이 깨진다.
@@ -1309,7 +1309,7 @@ console.log('활동 기록 로직 자체검증 통과 (22 asserts)');
   assert.strictEqual(T.busy('m'), false, '다 끝나면 줄이 빈다');
   const gv = readFileSync(new URL('../src/views/groupsView.jsx', import.meta.url), 'utf8');
   assert.ok(/attendance\.toggle\(meeting\.id, personId\)/.test(gv) && !/saveMeetingAttendance\(meeting\.id, next\)/.test(gv), '③ 모임 출석이 줄 세운 토글을 쓴다');
-  console.log('PASS  동아리 모임 출석 — 한 줄로 · 실패한 한 번만 되돌린다(createSerialToggles) 8가지');
+  console.log('PASS  소모임 일정 출석 — 한 줄로 · 실패한 한 번만 되돌린다(createSerialToggles) 8가지');
 }
 
 // ── 댓글 고치기·지우기 실패 → 되돌린다(UX 감사 2026-10-27 · PITFALLS 70-c · services/optimistic.restoreComments) ─────────

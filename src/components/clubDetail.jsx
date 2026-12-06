@@ -19,7 +19,7 @@ import { splitMeetings, PAST_MEETINGS_SHOWN } from '../services/traces.js';
 const ClubQrModal = lazy(() => import('./ClubQr.jsx').then(m => ({ default: m.ClubQrModal })));
 
 // ============================================================================
-// 동아리 상세 — 구성원 · 멤버 추가 · 가입 신청 · 모임과 출석 · 지난 모임의 활동 보고서(meetingReport.jsx · 0093)
+// 소모임 상세 — 구성원 · 멤버 추가 · 가입 신청 · 모임과 출석 · 지난 모임의 활동 보고서(meetingReport.jsx · 0093)
 // (groupsClub.jsx에서 갈라 왔다 · 19차)
 // ----------------------------------------------------------------------------
 // 목록·끌어서 순서·방향 전환 겉껍데기(ClubsPanel)는 groupsClub.jsx에 있고, 권한 표도 그 파일 머리말이다.
@@ -44,11 +44,11 @@ export function ClubDetail({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({ name: '', note: '' });
   const [qrOpen, setQrOpen] = useState(false);
-  // 다른 동아리로 옮겨 가면 그 동아리에서 열어 둔 칸을 전부 닫는다 — 앞 동아리의 편집
-  // 칸·QR·모임 만들기가 다음 동아리의 머리줄에 남으면 안 된다.
+  // 다른 소모임으로 옮겨 가면 그 소모임에서 열어 둔 칸을 전부 닫는다 — 앞 소모임의 편집
+  // 칸·QR·모임 만들기가 다음 소모임의 머리줄에 남으면 안 된다.
   // **지금은 대개 돌지 않는다**: 2026-09-08에 붙인 방향 전환 겉껍데기(ClubsPanel의
   // `key={club:<id>}`)가 상세를 통째로 다시 마운트하므로 상태가 스스로 초기값으로 돌아간다.
-  // 남겨 두는 것은 그 key가 바뀌면(같은 자리에서 동아리만 갈아 끼우게 되면) 되살아나는
+  // 남겨 두는 것은 그 key가 바뀌면(같은 자리에서 소모임만 갈아 끼우게 되면) 되살아나는
   // 함정이라서다 — 그때 셋 중 하나만 빠져 있으면 그 칸만 남는다.
   useEffect(() => { setEditing(false); setQrOpen(false); setAdding(false); setPastOpen(false); }, [club.id]);
 
@@ -56,7 +56,7 @@ export function ClubDetail({
   const byId = useMemo(() => new Map(people.map(p => [p.id, p])), [people]);
   const manage = canManageClub(perms, club.id);
   const meet = canMeetClub(perms, club.id);   // 모임·보고서 — 총무도(0122)
-  // 신청 수락·거절만 아직 **마스터 + 그 동아리장**이다(0035 club_applications_update).
+  // 신청 수락·거절만 아직 **마스터 + 그 소모임장**이다(0035 club_applications_update).
   // 0045는 멤버 추가·제거(group_members_write)와 모임(group_meetings_write)만 관리자까지
   // 열었으므로 이 자리는 따로 잰다 — 자격이 없는데 버튼이 보이면 눌렀을 때 RLS가 막는다.
   const manageApps = !!perms.isMaster || (perms.ledClubIds || []).includes(club.id);
@@ -115,8 +115,8 @@ export function ClubDetail({
             <button type="button" onClick={() => onCancelApply(myApp)} className={`club-cancel ${BTN_QUIET}`}>신청 취소</button>
           </>
         )}
-        {/* 신청 QR — 동아리를 고칠 수 있는 사람만(canEdit · 0039 groups_update).
-            찍으면 로그인 → 이 동아리의 신청 목록까지 한 번에 간다(components/ClubQr.jsx).
+        {/* 신청 QR — 소모임을 고칠 수 있는 사람만(canEdit · 0039 groups_update).
+            찍으면 로그인 → 이 소모임의 신청 목록까지 한 번에 간다(components/ClubQr.jsx).
             무채색 테두리 버튼이다: 누르면 창이 뜨는 도구이지 저장이 아니고(§8 색 규칙),
             같은 줄의 '가입 신청'(진한 accent)과 뜻이 갈려 보여야 한다. */}
         {canEdit && (
@@ -136,10 +136,10 @@ export function ClubDetail({
         {editing ? (
           <div className="club-edit-form flex flex-wrap items-center gap-1.5">
             <input value={draft.name} onChange={e => setDraft(d => ({ ...d, name: e.target.value }))}
-              aria-label="동아리 이름 고치기" placeholder="예: 통통"
+              aria-label="소모임 이름 수정" placeholder="예: 통통"
               className={`${FIELD} font-bold w-full sm:w-40`} />
             <input value={draft.note} onChange={e => setDraft(d => ({ ...d, note: e.target.value }))}
-              aria-label="동아리 설명 고치기" placeholder="예: 통기타 동아리"
+              aria-label="소모임 설명 수정" placeholder="예: 통기타 소모임"
               onKeyDown={e => { if (imeComposing(e)) return; if (e.key === 'Enter') submitEdit(); }}
               className={`${FIELD} flex-1 min-w-[8rem] sm:max-w-[26rem]`} />
             <button type="button" onClick={submitEdit} disabled={!draft.name.trim()}
@@ -167,7 +167,7 @@ export function ClubDetail({
           <div className={`club-people ${PEOPLE_GRID}`}>
             {list.map(p => (
               <PersonTag key={p.id} person={p} className="club-member"
-                badge={p.id === club.leader_person_id ? '동아리장' : null}
+                badge={p.id === club.leader_person_id ? '소모임장' : null}
                 right={manage && p.id !== club.leader_person_id ? (
                   <ConfirmPopover message={`${p.name}님을 ${club.name}에서 내보낼까요?`} confirmLabel="내보내기"
                     onConfirm={() => onRemoveMember(club, p)}>
@@ -178,7 +178,7 @@ export function ClubDetail({
                 ) : null} />
             ))}
           </div>
-          {/* 명단 채우기는 그 동아리장(또는 마스터)의 일이다 — 가입 신청을 기다리지
+          {/* 명단 채우기는 그 소모임장(또는 마스터)의 일이다 — 가입 신청을 기다리지
               않고 여기서 바로 넣는다. 구성원 수는 넣고 빼는 대로 같이 움직인다. */}
           {manage && (
             <PersonPick label={`${club.name} 멤버 추가`} people={candidates} value=""
@@ -188,13 +188,13 @@ export function ClubDetail({
         </div>
       </div>
 
-      {/* 리더 도구 — 그 동아리장 또는 관리자에게만(0045 group_members_write) */}
+      {/* 리더 도구 — 그 소모임장 또는 관리자에게만(0045 group_members_write) */}
       {manage && (
         <div className="club-leader-tools mt-6">
           {/* 가입 신청 — **대기가 없어도 구역은 남긴다**(사용자 결정 2026-09-03 캐릭터 컷).
-              동아리장이 '신청이 오면 어디에 뜨는지'를 알 수 있어야 하고, 그 자리가
+              소모임장이 '신청이 오면 어디에 뜨는지'를 알 수 있어야 하고, 그 자리가
               비어 있다는 것도 정보다. 높이는 카드에 딸린 구역만큼만 잡는다.
-              수락·거절 자격만 아직 마스터 + 그 동아리장이라(위 manageApps) 이 구역은
+              수락·거절 자격만 아직 마스터 + 그 소모임장이라(위 manageApps) 이 구역은
               관리자에게 서지 않는다. */}
           {manageApps && (
           <div className="mb-6">
@@ -273,7 +273,7 @@ export function ClubDetail({
                   <DatePicker value={date} onChange={setDate} triggerClassName={DATE_TRIGGER} />
                 </div>
               </LabeledField>
-              {/* 확정 왼쪽 / 나가기 오른쪽(§8) — 새 주보·새 동아리·새 순과 같은 자리다.
+              {/* 확정 왼쪽 / 나가기 오른쪽(§8) — 새 주보·새 소모임·새 순과 같은 자리다.
                   두 모드에서 자리가 같아야 손가락 밑의 버튼이 뜻을 바꾸지 않는다. */}
               <button type="button" onClick={submitMeeting} disabled={!date}
                 className={`club-meet-make order-3 shrink-0 ${BTN}`}>만들기</button>
@@ -355,7 +355,7 @@ export function ClubDetail({
 
 // 모임 한 줄 — 날짜·제목과 사람 칩. 칩은 눌러서 출석을 켜고 끄고, 그 자리에서 저장된다.
 //
-// **삭제는 만들 수 있는 사람의 것이다**(사용자 요청 2026-09-14 — 작성자·마스터·동아리장·
+// **삭제는 만들 수 있는 사람의 것이다**(사용자 요청 2026-09-14 — 작성자·마스터·소모임장·
 // 관리자). manage가 곧 그 경계고 0035 group_meetings_write와 같은 줄이다(services/groups
 // deleteMeeting 주석). 확인은 ConfirmPopover 한 벌(§8), 자리는 줄 오른쪽 끝 — **늘 보인다**.
 // hover에서만 나타나게 하면 터치 기기에서는 기능이 없는 것처럼 보인다(§8).

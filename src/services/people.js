@@ -43,7 +43,7 @@ export async function fetchPeople({ includeRemoved = false, withBirthYear = fals
 
 // 계정이 이어진 사람은 **계정 표시명**으로 부른다(사용자 결정 2026-09-03 — 명단의 '임재훈'은
 // 앱 안에서 '말감이'다). 명단에 적힌 이름은 roster_name으로 남겨 명단 관리가 볼 수 있게 한다.
-// 순장·동아리장·출석 칩·홈 등 사람 이름을 그리는 자리는 전부 fetchPeople을 거치므로 여기 한 곳이면 된다.
+// 순장·소모임장·출석 칩·홈 등 사람 이름을 그리는 자리는 전부 fetchPeople을 거치므로 여기 한 곳이면 된다.
 function withDisplayName(p) {
   const { profiles, ...rest } = p;
   const shown = profiles?.display_name?.trim();

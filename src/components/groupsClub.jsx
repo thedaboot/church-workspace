@@ -12,20 +12,20 @@ import { groupPeople, myGroupIds, meetingDateShort } from '../services/groups.js
 import { reorderIds, imeComposing } from '../utils.js';
 
 // ============================================================================
-// 동아리 — 목록(끌어서 순서 조정) · 상세는 clubDetail.jsx(구성원 · 멤버 추가 · 가입 신청 · 모임과 출석)
+// 소모임 — 목록(끌어서 순서 조정) · 상세는 clubDetail.jsx(구성원 · 멤버 추가 · 가입 신청 · 모임과 출석)
 // ----------------------------------------------------------------------------
 // 그리는 일만 한다. 통신은 views/groupsView.jsx가 한다.
 //
 // 권한(docs/V2.md 권한 표 · 0035·0039·0045 RLS):
-//   · 동아리 개설·동아리장 지정 = **마스터만**         → '새 동아리'는 마스터에게만
-//   · 명단·모임 = 관리자 또는 그 동아리장              → 리더 도구가 그때만 선다
-//   · 이름·설명 고치기 = 관리자 또는 그 동아리장       → 머리줄의 연필이 그때만 선다
-//   · 신청 수락·거절 = **마스터** 또는 그 동아리장     → 그 구역만 따로 잰다(manageApps)
+//   · 소모임 개설·소모임장 지정 = **마스터만**         → '새 소모임'는 마스터에게만
+//   · 명단·모임 = 관리자 또는 그 소모임장              → 리더 도구가 그때만 선다
+//   · 이름·설명 고치기 = 관리자 또는 그 소모임장       → 머리줄의 연필이 그때만 선다
+//   · 신청 수락·거절 = **마스터** 또는 그 소모임장     → 그 구역만 따로 잰다(manageApps)
 //   · 가입 신청·취소 = 본인                            → 명단에 이어진 계정만
 // 화면은 이 경계를 비추기만 한다. 어긋나면 DB가 이긴다.
 // **명단과 신청 수락은 자격이 다르다**(0045 group_members_write vs 0035
 // club_applications_update) — 관리자는 사람을 넣고 뺄 수 있지만 신청 수락은 마스터·
-// 동아리장의 일이다. 이름·설명은 0039부터 관리자까지 열려 있다.
+// 소모임장의 일이다. 이름·설명은 0039부터 관리자까지 열려 있다.
 //
 // **카드 순서만 예외로 누구나 바꾼다** — 프로젝트 탭·칸반과 같은 '공유 순서'라서,
 // 0038이 position만 만지는 definer 함수를 승인 멤버 전체에게 열어 두었다.
@@ -36,7 +36,7 @@ import { reorderIds, imeComposing } from '../utils.js';
 // 놓을 곳은 "손가락/커서가 있는 곳" 기준(보드와 같은 판단 — §6-11 · dropCollision.js 한 벌).
 
 // 목록 ↔ 상세는 **교회 화면 사이 이동과 같은 결로** 미끄러진다(사용자 요청 2026-09-08 —
-// "동아리 상세 들어갈 때에도 애니메이션 추가되도록").
+// "소모임 상세 들어갈 때에도 애니메이션 추가되도록").
 //
 // 상세에 `dc-screen`이 있는데도 아무 움직임이 없어 보인 이유: 이 화면을 감싼 App의
 // 껍데기가 `dc-nav dc-nav-fwd`를 **계속 달고 있다**(App.jsx navRef는 activeMenu가 바뀔
@@ -60,7 +60,7 @@ export function ClubsPanel({
   const openId = openClub?.id || null;
   const navRef = useRef({ id: openId, cls: '' });
   if (navRef.current.id !== openId) navRef.current = { id: openId, cls: openId ? NAV_IN : NAV_BACK };
-  // 동아리 목록 → 상세 → 목록에서 목록 자리를 지킨다 · 상세는 맨 위에서(hooks/useScrollMemory · 56-h)
+  // 소모임 목록 → 상세 → 목록에서 목록 자리를 지킨다 · 상세는 맨 위에서(hooks/useScrollMemory · 56-h)
   useScrollMemory(!!openId);
 
   // key가 바뀌어야 CSS 애니메이션이 처음부터 다시 돈다 — 같은 자리에 다른 내용을
@@ -124,7 +124,7 @@ function ClubList({ clubs, people, members, apps, perms, nextMeet = {}, creating
 
   return (
     <div className="club-list dc-screen pb-8">
-      {/* 만들기 카드 — 채울 것이 셋(이름·동아리장·설명)이라 한 줄에 담기지 않는다.
+      {/* 만들기 카드 — 채울 것이 셋(이름·소모임장·설명)이라 한 줄에 담기지 않는다.
           그래서 **줄을 쌓는 대신 짜임을 준다**(사용자 지적 2026-09-03 "+ 새 동아리가
           별로 좋지 않다"): 프로젝트 만들기 창처럼 칸마다 라벨을 얹고, 꼭 채워야 하는
           둘을 한 행에 나란히, 선택인 설명을 그 아래 한 행에 둔다. 이름에 포커스가
@@ -135,20 +135,20 @@ function ClubList({ clubs, people, members, apps, perms, nextMeet = {}, creating
               자리가 690px이 되어 '빈 칸'처럼 보인다. 카드 자체는 아래 목록과 같은
               폭에 그대로 서고(왼쪽 선이 맞는다), 칸만 사람이 쓸 만한 너비다. */}
           <div className="grid gap-2.5 sm:grid-cols-2 sm:max-w-[46rem]">
-            <LabeledField label="동아리 이름" className="club-new-name">
-              <input value={name} onChange={e => setName(e.target.value)} aria-label="동아리 이름"
+            <LabeledField label="소모임 이름" className="club-new-name">
+              <input value={name} onChange={e => setName(e.target.value)} aria-label="소모임 이름"
                 placeholder="예: 통통" autoFocus
                 onKeyDown={submitOnEnter}
                 className={`${FIELD} w-full`} />
             </LabeledField>
-            <LabeledField label="동아리장" className="club-new-leader">
-              <PersonPick label="동아리장" people={people} value={leaderId} onChange={setLeaderId}
+            <LabeledField label="소모임장" className="club-new-leader">
+              <PersonPick label="소모임장" people={people} value={leaderId} onChange={setLeaderId}
                 placeholder="명단에서 고르기" allowClear className="w-full" />
             </LabeledField>
           </div>
           <LabeledField label="설명 (선택)" className="club-new-note mt-2.5 sm:max-w-[46rem]">
-            <input value={note} onChange={e => setNote(e.target.value)} aria-label="동아리 설명"
-              placeholder="예: 통기타 동아리"
+            <input value={note} onChange={e => setNote(e.target.value)} aria-label="소모임 설명"
+              placeholder="예: 통기타 소모임"
               onKeyDown={submitOnEnter}
               className={`${FIELD} w-full`} />
           </LabeledField>
@@ -191,14 +191,14 @@ function ClubList({ clubs, people, members, apps, perms, nextMeet = {}, creating
         )}
       </DndContext>
       {!clubs.length && (
-        <Empty className="club-empty" mark={<PeopleMark />} title="아직 만들어진 동아리가 없어요" />
+        <Empty className="club-empty" mark={<PeopleMark />} title="아직 만들어진 소모임이 없어요" />
       )}
     </div>
   );
 }
 
 // 카드 속 내용 — 실제 카드와 끌고 있는 미리보기가 같이 쓴다.
-// next — 다음 동아리 모임 날짜('YYYY-MM-DD' · groups.fetchNextMeetings). 없으면 그 줄이 서지 않는다.
+// next — 다음 소모임 일정 날짜('YYYY-MM-DD' · groups.fetchNextMeetings). 없으면 그 줄이 서지 않는다.
 function ClubCardInner({ club, people, members, joined, pending, next = '' }) {
   const list = groupPeople({ people, group: club, members });
   const leaderName = people.find(p => p.id === club.leader_person_id)?.name || '';
@@ -215,10 +215,10 @@ function ClubCardInner({ club, people, members, joined, pending, next = '' }) {
       </div>
       {club.note && <p className="mt-1 text-[12px] text-fg-secondary break-words">{club.note}</p>}
       <p className="mt-1 text-[11.5px] text-fg-muted">
-        {[leaderName ? `동아리장 ${leaderName}` : '', `${list.length}명`].filter(Boolean).join(' · ')}
+        {[leaderName ? `소모임장 ${leaderName}` : '', `${list.length}명`].filter(Boolean).join(' · ')}
       </p>
       {!!next && (
-        <p className="club-next-meet mt-0.5 text-[11.5px] text-fg-muted tabular-nums">다음 동아리 모임 {meetingDateShort(next)}</p>
+        <p className="club-next-meet mt-0.5 text-[11.5px] text-fg-muted tabular-nums">다음 소모임 일정 {meetingDateShort(next)}</p>
       )}
     </>
   );

@@ -1286,7 +1286,7 @@ html[data-kb] [data-viewers-sheet]:has([data-viewer-search]:focus) [data-viewers
   .dc-spring { transition: none; }
   .dc-react-pop, .dc-num-roll, .dc-breathe, .dc-squish { animation: none !important; }
 }
-/* 눌러서 여는 카드(동아리 · 예배)는 마우스를 올리면 한 겹 떠오른다(UI 다듬기 2차 S1 · 홈 카드와 같은 값).
+/* 눌러서 여는 카드(소모임 · 예배)는 마우스를 올리면 한 겹 떠오른다(UI 다듬기 2차 S1 · 홈 카드와 같은 값).
    마우스가 있는 기기만 — 폰에서는 누른 뒤 떠 있는 채로 남는다. 업무 보드 줄은 상자가 아니라 줄이라 걸지 않는다. */
 @media (hover: hover) {
   .dc-lift { transition: translate .2s var(--ease-out-quint), box-shadow .2s var(--ease-out-quint); }

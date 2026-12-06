@@ -1,4 +1,4 @@
-// 대시보드 '최근 활동'에 섞는 업무 밖 움직임 — 주보 발행 · 동아리 모임 일정 · 더다붓에 나눈 QT 묵상
+// 대시보드 '최근 활동'에 섞는 업무 밖 움직임 — 주보 발행 · 소모임 일정 · 더다붓에 나눈 QT 묵상
 // (사용자 결정 2026-09-25 · 목업 mockup-traces 4). 줄 모양·문장은 traces.extraFeedRows(순수)가 만든다.
 //
 // **승인된 전원이 읽을 수 있는 것만 읽는다** — 조회에서 직접 거른다(RLS에만 기대지 않는다):
@@ -46,7 +46,7 @@ export async function loadFeedExtras({ force = false, guestName = '' } = {}) {
         .select('id, title, published_at, published_by')
         .eq('status', 'published').not('published_at', 'is', null)
         .order('published_at', { ascending: false }).limit(LIMIT))),
-      part('동아리 모임', () => rowsOf(supabase.from('group_meetings')
+      part('소모임 일정', () => rowsOf(supabase.from('group_meetings')
         .select('id, group_id, meeting_date, title, created_at, created_by, groups(name, type, removed_at)')
         .order('created_at', { ascending: false }).limit(LIMIT))),
       part('나눈 묵상', () => rowsOf(supabase.from('qt_entries')

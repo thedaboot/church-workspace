@@ -4,10 +4,10 @@ import { isTrashed } from './_trash.js';
 
 // ============================================================================
 // /s/:type/:id → 크롤러용 OG 메타 HTML + 사람은 앱으로 리디렉션
-//   type: 'p'(프로젝트) | 't'(카드) | 'c'(동아리 — 가입 신청 QR).
+//   type: 'p'(프로젝트) | 't'(카드) | 'c'(소모임 — 가입 신청 QR).
 //   SUPABASE_SECRET_KEY로 RLS 우회 조회(읽기 전용).
 //
-// 'c'는 동아리 가입 신청 QR이 가리키는 자리다(2026-09-07). `?apply=1`이 붙어 오면
+// 'c'는 소모임 가입 신청 QR이 가리키는 자리다(2026-09-07). `?apply=1`이 붙어 오면
 // 앱 주소에도 그대로 얹어 `/?p=groups&g=<id>&apply=1`로 보낸다 — 모임 화면이 그
 // 값을 보고 신청까지 한다(services/entryQuery.js의 딥링크 약속). vercel.json의
 // rewrite(`/s/:type/:id`)는 나머지 쿼리를 그대로 넘긴다.
@@ -38,7 +38,7 @@ export default async function handler(req, res) {
         // `note`다) 설명 문구는 아래처럼 못 박은 한 줄이라 읽을 것이 없다. 없는 칸을
         // 고르면 42703으로 조용히 비는 자리가 또 생긴다(아래 projects 주석의 그 함정).
         const { data, error } = await supabase.from('groups').select('name').eq('id', id).maybeSingle();
-        if (error) console.error('[share] 동아리 조회 실패:', error);
+        if (error) console.error('[share] 소모임 조회 실패:', error);
         if (data) {
           title = `더다붓 · ${data.name}`;
           description = '가입 신청은 이 링크에서 할 수 있어요.';

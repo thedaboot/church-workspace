@@ -21,13 +21,13 @@ export const REPORT_STATUS = {
 const FilePreviewModal = lazy(() => import('./FilePreviewModal.jsx').then(m => ({ default: m.FilePreviewModal })));
 
 // ============================================================================
-// 동아리 모임의 활동 보고서 칸 (0093 · 사용자 결정 2026-10-12 · 시안 4-C)
+// 소모임 일정의 활동 보고서 칸 (0093 · 사용자 결정 2026-10-12 · 시안 4-C)
 // ----------------------------------------------------------------------------
 // **지난 모임**(오늘 KST 앞)의 출석 칩 아래에 가는 선 + `활동 보고서` 한 칸. 그리는 일만 한다 —
 // 통신·큐는 views/groupsView.jsx가 하고(services/groups.js · modals/uploadQueue.js), 여기는 큐의 줄을 구독해
 // 올리는 중(`드라이브에 올리는 중` — 주보 파일 줄과 같은 말)·못 올린 줄(빨간 줄 + 다시 시도)을 세운다.
 //
-//   manage(마스터·관리자·동아리장 = canManageClub · 0093 can_edit_meeting) — 파일 줄 + `편집` + 지우기 X ·
+//   manage(마스터·관리자·소모임장 = canManageClub · 0093 can_edit_meeting) — 파일 줄 + `편집` + 지우기 X ·
 //     `파일 올리기`(보고서가 없으면 진한 accent, 있으면 연한) · '지난 보고서 가져오기'는 뺐다(사용자 결정 2026-10-22 —
 //     작성 화면과 엑셀 올리기로 충분하고, 가져오면 그날의 활동 내용·참석자가 따라와 어차피 고쳐야 했다)
 //   구성원 — 보고서가 있는 모임만 파일 줄(버튼·X 없음), 없으면 칸 자체가 없다
@@ -47,7 +47,7 @@ const dayOf = (iso) => {
 export function MeetingReport({ club = null, meeting, manage, people = [], onPick, onRetry, onRemove, onGrantEdit = null, onSaveForm = null }) {
   const key = meetingQueueKey(meeting.id);
   const [pending, setPending] = useState(() => [...(uploadingByCard.get(key) || [])]);
-  // 큐는 모듈 레벨이다 — 동아리를 나갔다 와도(이 칸이 다시 마운트돼도) 올리는 중인 줄이 그대로 선다(§6-29-r)
+  // 큐는 모듈 레벨이다 — 소모임을 나갔다 와도(이 칸이 다시 마운트돼도) 올리는 중인 줄이 그대로 선다(§6-29-r)
   useEffect(() => {
     const sync = () => setPending([...(uploadingByCard.get(key) || [])]);
     uploadWatchers.add(sync);

@@ -30,7 +30,7 @@ import { FadeRow } from '../hooks/useEdgeFade.js';
 const ONGOING = CONFIG.STATUS_ONGOING;
 const ONGOING_DROP = 'ongoing-row';   // 줄의 드롭 id — 컬럼(상태 이름)·'card:'·'chip:'과 겹치지 않게
 
-// 놓을 곳은 "손가락/커서가 있는 곳" 기준으로 판단한다(dropCollision.js — 동아리·모바일 탭과 한 벌).
+// 놓을 곳은 "손가락/커서가 있는 곳" 기준으로 판단한다(dropCollision.js — 소모임·모바일 탭과 한 벌).
 // 남은 날 → 라벨. 완료·보류 중은 날짜만(회색), 지난 건은 "N일 지남"으로 눈에 걸리게.
 // 보류 중은 멈춘 일이라 지연이 아니다(taskCounts.isOverdue · 2026-09-25 셈 감사) — 예전에는
 // 보류 카드의 지난 마감이 빨간 'N일 지남'으로 서서 대시보드 KPI의 지연과 다른 말을 했다.

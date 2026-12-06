@@ -843,7 +843,7 @@ import { loadSource, tmpDir, readSrc, readSplit } from './_load.mjs';
 }
 
 // ── 2026-09-25 묶음: 모임·홈·성경 검색·달력의 순수 로직 ─────────────────────
-// ① 동아리 카드 '다음 동아리 모임 26. 9. 28.' — 날짜 모양(YY. M. D.)과 동아리마다 가장 이른 앞날(오늘 포함)
+// ① 소모임 카드 '다음 소모임 일정 26. 9. 28.' — 날짜 모양(YY. M. D.)과 소모임마다 가장 이른 앞날(오늘 포함)
 // ② 홈 내 순 카드의 '공유된 노트 N'은 주보별 개수에서 그 주보 것만(countByService)
 // ③ 노트 공유 알림 링크는 그 주보를 싣는다(note= · s가 아니다 — 예배 화면이 s를 먼저 집는다)
 // ④ 성경 낱말 검색은 띄어쓰기를 지우고 견주고, 칠할 자리는 원문 자리로 돌려준다(matchRanges)
@@ -858,7 +858,7 @@ import { loadSource, tmpDir, readSrc, readSplit } from './_load.mjs';
       + " const SUNDAY_KIND = 'sunday'; const generateId = () => 'id'; const insertNotifications = async () => 0;"
       + " const fetchMyNote = async () => null; const saveMyNote = async () => null; const byName = () => 0;"
       + " const guestStore = () => ({ all: () => ({}), rows: () => [], set: () => {} });"
-      // 동아리 보고서(0117 · services/clubReport) — 모듈 머리에서 부르는 씨앗 · 모임에 붙이는 작성 내용
+      // 소모임 보고서(0117 · services/clubReport) — 모듈 머리에서 부르는 씨앗 · 모임에 붙이는 작성 내용
       + " const ensureClubDemo = () => {}; const renderReportFile = async () => null; const attachReports = async (x) => x; const demoOn = () => false;\n");
   const G = await loadSource('src/services/groups.js', { src: gsrc });
   assert.strictEqual(G.meetingDateShort('2026-09-28'), '26. 9. 28.', '사용자 문구의 날짜 모양 그대로');
@@ -870,7 +870,7 @@ import { loadSource, tmpDir, readSrc, readSplit } from './_load.mjs';
     { group_id: 'c', meeting_date: '2026-09-25' },                       // 오늘은 '다음'에 든다
     { group_id: '', meeting_date: '2026-09-30' }, { group_id: 'd', meeting_date: 'bad' },
   ], '2026-09-25');
-  assert.deepStrictEqual(next, { a: '2026-09-28', c: '2026-09-25' }, '동아리마다 가장 이른 앞날 · 지난 것과 깨진 행은 버린다');
+  assert.deepStrictEqual(next, { a: '2026-09-28', c: '2026-09-25' }, '소모임마다 가장 이른 앞날 · 지난 것과 깨진 행은 버린다');
 
   assert.deepStrictEqual(G.countByService([
     { service_id: 's1' }, { service_id: 's1' }, { service_id: 's2' }, { service_id: null },
@@ -896,7 +896,7 @@ import { loadSource, tmpDir, readSrc, readSplit } from './_load.mjs';
   assert.strictEqual(G.meetingQueueKey('m9'), 'meeting:m9', '⑥-c 업로드 큐 열쇠');
   // ⑥-e 보고서 이름의 가운데 말줄임(2026-10-14 반응형 점검) — 꼬리는 확장자 앞 다섯 글자 + 확장자다. 끝을 자르면
   // 작은 폰에서 `(10월).xlsx`가 통째로 사라졌다. 되돌리기 확인: keep을 0으로 바꾸면 첫 줄이 깨진다.
-  assert.deepStrictEqual(G.splitNameTail('서부버튼_동아리 활동보고서(10월).xlsx'), ['서부버튼_동아리 활동보고서', '(10월).xlsx'], '⑥-e 달·확장자가 꼬리에 남는다');
+  assert.deepStrictEqual(G.splitNameTail('서부버튼_소모임 활동보고서(10월).xlsx'), ['서부버튼_소모임 활동보고서', '(10월).xlsx'], '⑥-e 달·확장자가 꼬리에 남는다');
   assert.deepStrictEqual(G.splitNameTail('짧음.pdf'), ['', '짧음.pdf'], '⑥-e 짧은 이름은 통째로 꼬리');
   assert.deepStrictEqual(G.splitNameTail('README'), ['R', 'EADME'], '⑥-e 확장자가 없으면 끝 다섯 글자');
   assert.deepStrictEqual(G.splitNameTail('보고서.backup1234'), ['보고서.backu', 'p1234'], '⑥-e 여덟 글자 넘는 꼬리는 확장자로 보지 않는다');
@@ -970,7 +970,7 @@ import { loadSource, tmpDir, readSrc, readSplit } from './_load.mjs';
   assert.deepStrictEqual(C.clampMonth({ y: 2028, m: 0 }, b27), { y: 2028, m: 0 });
   assert.deepStrictEqual(C.clampMonth({ y: 2028, m: 12 }, b27), { y: 2028, m: 11 }, '위(내년 12월)로도 가둔다');
   assert.ok(!/CAL_MAX_YEAR|= 2030/.test(cal), '2030 상한이 박혀 있지 않다');
-  console.log('PASS  9월 25일 묶음(다음 동아리 모임 · 주보별 공유 노트 · 노트 알림 링크 · 성경 띄어쓰기 · 달력 연도) · 모임 활동 보고서(0093 · 이름 · 지난 보고서 고르기 · 저장 모양)');
+  console.log('PASS  9월 25일 묶음(다음 소모임 일정 · 주보별 공유 노트 · 노트 알림 링크 · 성경 띄어쓰기 · 달력 연도) · 모임 활동 보고서(0093 · 이름 · 지난 보고서 고르기 · 저장 모양)');
 }
 
 // ── 교회력 · 광고 → 내 달력 · 주보를 보여 주는 규칙 (2026-09-25 사용자 결정) ────────────
@@ -1768,9 +1768,9 @@ import { loadSource, tmpDir, readSrc, readSplit } from './_load.mjs';
   const { zipEntries, readEntry } = await loadSource('src/services/ooxml.js', { dir, as: 'ooxml-read.mjs' });
   const buf = (u8) => u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength);
   // 왕복 — 쓴 zip을 읽기 쪽(ooxml.zipEntries)이 그대로 연다
-  const wb = xw.buildWorkbook([{ name: '요약', rows: [['항목', '값'], ['업무', '3건']], align: ['left', 'right'] }, { name: '동아리', rows: [['이름', '모임'], ['더다북', 4]] }]);
+  const wb = xw.buildWorkbook([{ name: '요약', rows: [['항목', '값'], ['업무', '3건']], align: ['left', 'right'] }, { name: '소모임', rows: [['이름', '모임'], ['더다북', 4]] }]);
   const back = await parseXlsx(buf(wb));
-  assert.deepStrictEqual(back.sheets.map(s => s.name), ['요약', '동아리'], '새 통합 문서: 시트 둘 · 이름 그대로');
+  assert.deepStrictEqual(back.sheets.map(s => s.name), ['요약', '소모임'], '새 통합 문서: 시트 둘 · 이름 그대로');
   assert.strictEqual(back.sheets[1].rows[1][1].text, '4', '숫자 칸은 숫자로');
   const sheet1 = await readEntry(zipEntries(buf(wb)), 'xl/worksheets/sheet1.xml');
   assert.ok(/<c r="B1" s="4"/.test(sheet1) && /<c r="B2" s="5"/.test(sheet1) && /<c r="A1" s="1"/.test(sheet1), "정렬: 'right' 칸은 머리(4)·값(5) 모두 오른쪽, 나머지는 기본");
@@ -1781,8 +1781,8 @@ import { loadSource, tmpDir, readSrc, readSplit } from './_load.mjs';
     usage: '간식', amount: 10000, account: '카카오뱅크 0000', photos: [{ bytes: png, ext: 'png', w: 800, h: 600 }], receipts: [] });
   const rows = (await parseXlsx(buf(filled))).sheets[0].rows.map(r => r.map(c => c.text));
   const at = (label) => rows.find(r => r[0] === label) || [];
-  assert.strictEqual(rows[0][0], '다붓 동아리 활동 보고서', '양식 제목 그대로');
-  assert.ok(at('동아리명')[1] === '더다북' && at('참석자')[1] === '2명 / 김승찬, 노준석' && at('활동 내용')[1] === '로마서 8장', '양식 칸: 동아리명 · 참석자 · 활동 내용');
+  assert.strictEqual(rows[0][0], '다붓 소모임 활동 보고서', '양식 제목 그대로');
+  assert.ok(at('소모임명')[1] === '더다북' && at('참석자')[1] === '2명 / 김승찬, 노준석' && at('활동 내용')[1] === '로마서 8장', '양식 칸: 소모임명 · 참석자 · 활동 내용');
   assert.ok(at('지원금액 및 계좌번호')[1] === '10,000원 (5,000원/1인)' && at('지원금액 및 계좌번호')[2] === '카카오뱅크 0000', '지원금액 · 계좌');
   const ents = zipEntries(buf(filled));
   assert.ok(ents.has('xl/media/image1.jpg') || ents.has('xl/media/image1.png'), '사진은 media로 들어간다');
@@ -1840,15 +1840,15 @@ import { loadSource, tmpDir, readSrc, readSplit } from './_load.mjs';
   const { sheets, summary } = Y.buildYearSheets(2026, data);
   const S = Object.fromEntries(sheets.map(s => [s.name, s]));
   const sum = Object.fromEntries(S['요약'].rows.slice(1));
-  assert.deepStrictEqual(sheets.map(s => s.name), ['요약', '프로젝트', '예배 출석', '동아리', '명단 변화'], '표 다섯 장 · 차례');
+  assert.deepStrictEqual(sheets.map(s => s.name), ['요약', '프로젝트', '예배 출석', '소모임', '명단 변화'], '표 다섯 장 · 차례');
   assert.deepStrictEqual(S['명단 변화'].rows.slice(1).map(r => [r[0], r[1]]), [['새 사람', '새신자'], ['떠난 사람', '환송']],
     '새신자는 newcomer_at이 그해인 사람만(명단에 늦게 든 사람 · 지난해 새신자는 아니다 · 0119) · 환송은 센다');
-  assert.ok(sum['새신자'] === '1명' && sum['업무'] === '2건' && sum['예배 평균 출석 인원'] === '30명' && sum['동아리 지원금'] === '20,000원'
+  assert.ok(sum['새신자'] === '1명' && sum['업무'] === '2건' && sum['예배 평균 출석 인원'] === '30명' && sum['소모임 지원금'] === '20,000원'
     && sum['지원금 지급 완료'] === '15,000원', '요약 값은 단위까지');
   assert.deepStrictEqual(S['예배 출석'].rows[0], ['날짜', '예배', '명단 출석', '명단 외 출석', '전체 출석'], "예배 출석 칸 이름('손님' 아님)");
   assert.deepStrictEqual(S['예배 출석'].rows[1], ['2026-10-04', '주일 예배', 28, 0, 28], '예배는 날짜 차례');
-  assert.deepStrictEqual(S['동아리'].rows[1], ['더다북', '노준석', 6, 2, 4, '1/2', 20000, 15000], '동아리 줄');
-  assert.ok(S['동아리'].align.slice(2).every(a => a === 'right') && S['프로젝트'].align[0] === 'left', '숫자 칸은 머리·값 모두 오른쪽');
+  assert.deepStrictEqual(S['소모임'].rows[1], ['더다북', '노준석', 6, 2, 4, '1/2', 20000, 15000], '소모임 줄');
+  assert.ok(S['소모임'].align.slice(2).every(a => a === 'right') && S['프로젝트'].align[0] === 'left', '숫자 칸은 머리·값 모두 오른쪽');
   assert.strictEqual(summary.avg, 30, '화면 숫자판도 같은 값');
   assert.ok(!/['"`]\$\{[^}]*\}줄/.test(readSrc('src/components/opsDesk.jsx')), "연말 보고 화면에 'N줄' 표현이 없다(사용자 지적 2026-10-21)");
   console.log('PASS  연말 정산(zip 왕복 · 정렬 · 보고서 양식 칸·사진 · 연말 보고 표 다섯 장 · 새신자 = newcomer_at(0119) · 단위)');

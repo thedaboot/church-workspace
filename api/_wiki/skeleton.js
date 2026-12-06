@@ -229,10 +229,10 @@ export function skeletons(D) {
         days: D.qt.filter(r => r.qt_date.startsWith(mo)).map(r => ({ date: r.qt_date, ref: r.passage_ref, label: r.label || '' })) })) });
   }
 
-  // 모임 — 동아리 · 순 편성
+  // 모임 — 소모임 · 순 편성
   const clubs = D.groups.filter(g => g.type === 'club').sort((a, b) => (a.position ?? 99) - (b.position ?? 99));
   if (clubs.length) {
-    pages.push({ id: 'clubs', grp: '모임', title: '동아리', kind: 'auto', position: 0, source: '모임', source_count: clubs.length,
+    pages.push({ id: 'clubs', grp: '모임', title: '소모임', kind: 'auto', position: 0, source: '모임', source_count: clubs.length,
       blocks: clubs.map(g => {
         const ms = D.meetings.filter(m => m.group_id === g.id);
         const items = [];

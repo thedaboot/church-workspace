@@ -23,7 +23,7 @@ import { trashedIds, goneCard, purgeTrash, sweepStrayUploads } from './_trash.js
 //                           → 그 **뒤에** 업무·댓글·첨부 임베딩 증분(doc_vec · 0074 · 시간 예산 안에서만)
 //                           → 위키(0088) → 다붓이 미리 답하기(v5 2묶음 · 0115 warm) → 다붓이가 모르는 질문이 있으면 마스터에게 푸시 한 통(notifyMasterUnknown)
 //           job=worship     오늘(KST) 발행된 주보가 있으면 승인 멤버 전원에게 worship_today
-//                           → 이어서 내일(KST) 동아리 모임이 있으면 그 구성원에게 meeting_tomorrow(0078)
+//                           → 이어서 내일(KST) 소모임 일정이 있으면 그 구성원에게 meeting_tomorrow(0078)
 //           job=embed       임베딩 증분만(손으로 부르는 길 · 크론에는 없다 — 자리가 둘뿐이다)
 //
 // 왜 pg_cron이 아니라 Vercel Cron인가: DB에서 푸시를 보내려면 pg_net으로 HTTP를
@@ -385,22 +385,22 @@ async function handleDueSoon(req, res) {
   res.status(200).json({ cards: cards.length, notified: fresh.length, sent, skipped: wanted.length - fresh.length });
 }
 
-// ── GET ?job=worship의 두 번째 갈래: 동아리 모임 전날 (0078) ─────────────────
-// 모임 날짜가 **내일(KST)**인 동아리 모임이 있으면 그 동아리 구성원에게 앱 안 알림 + 푸시 한 통.
+// ── GET ?job=worship의 두 번째 갈래: 소모임 일정 전날 (0078) ─────────────────
+// 모임 날짜가 **내일(KST)**인 소모임 일정이 있으면 그 소모임 구성원에게 앱 안 알림 + 푸시 한 통.
 // 당일 알림은 없다(사용자 결정 2026-09-25).
 //
 // 왜 11:30 배치에 얹었나: 크론 자리는 둘뿐이고(08:00 마감 임박 · 11:30 예배 당일) 전날 저녁이
 // 가장 좋지만 없다. 08:00은 이르고(7시를 8시로 옮긴 이유 그대로) 그 뒤에 임베딩이 60초 예산을
 // 나눠 쓴다. 11:30은 둘 중 늦은 시각이고, 같은 결(예배·모임 · 링크 축 중복 방지)의 시스템 알림 배치다.
 //
-// 받는 사람: 그 동아리의 group_members + 동아리장(앱의 meeting_new가 쓰는 groupPeople과 같은 집합)
+// 받는 사람: 그 소모임의 group_members + 소모임장(앱의 meeting_new가 쓰는 groupPeople과 같은 집합)
 // 중 명단에서 환송되지 않았고 계정이 이어진 사람 → 승인·미환송 프로필. 합친 계정은 남긴 계정으로
 // 보낸다(알림 읽기 정책이 effective_uid다). **모임을 만든 사람도 받는다** — 보내는 사람이 없는 알림이다.
-// 한 동아리에 내일 모임이 둘이면 한 통(열쇠가 동아리 링크다).
+// 한 소모임에 내일 모임이 둘이면 한 통(열쇠가 소모임 링크다).
 //
-// 문구는 notifyText meeting_tomorrow(`내일 {동아리 이름} 모임이 있어요`) — 동아리 이름은 actor_name
-// 칸에 싣는다. preview는 모임 제목(없으면 비운다 — '내일'이 이미 날짜다). 링크는 앱의 동아리 알림과
-// 같은 `/?p=groups&g=<동아리>`(services/groups.js clubLink — 브라우저 모듈이라 import하지 않는다).
+// 문구는 notifyText meeting_tomorrow(`내일 {소모임 이름} 모임이 있어요`) — 소모임 이름은 actor_name
+// 칸에 싣는다. preview는 모임 제목(없으면 비운다 — '내일'이 이미 날짜다). 링크는 앱의 소모임 알림과
+// 같은 `/?p=groups&g=<소모임>`(services/groups.js clubLink — 브라우저 모듈이라 import하지 않는다).
 export const clubLink = (groupId) => (groupId ? `/?p=groups&g=${groupId}` : '/?p=groups');
 
 // 순수 — 질의 결과를 받아 넣을 알림을 고른다(tests/push.mjs가 직접 부른다).
@@ -442,14 +442,14 @@ async function handleMeetingEve(req, res) {
     .from('group_meetings')
     .select('id, group_id, title, meeting_date, groups!inner(id, name, type, removed_at, leader_person_id, group_members(person_id))')
     .eq('meeting_date', tomorrow).eq('groups.type', 'club').is('groups.removed_at', null);
-  if (error) { console.error('[push] 내일 동아리 모임 조회 실패:', error); res.status(502).json({ error: 'DB 조회 실패' }); return; }
+  if (error) { console.error('[push] 내일 소모임 일정 조회 실패:', error); res.status(502).json({ error: 'DB 조회 실패' }); return; }
   if (!meetings?.length) { res.status(200).json({ meetings: 0, notified: 0, sent: 0 }); return; }
 
   // 명단 → 계정. 계정이 없는 사람(profile_id null)은 받을 자리가 없다.
   const personIds = [...new Set(meetings.flatMap(m => [m.groups?.leader_person_id, ...(m.groups?.group_members || []).map(x => x.person_id)]).filter(Boolean))];
   const { data: people, error: pErr } = await db
     .from('people').select('id, profile_id').in('id', personIds).is('removed_at', null).not('profile_id', 'is', null);
-  if (pErr) { console.error('[push] 동아리 구성원 조회 실패:', pErr); res.status(502).json({ error: 'DB 조회 실패' }); return; }
+  if (pErr) { console.error('[push] 소모임 구성원 조회 실패:', pErr); res.status(502).json({ error: 'DB 조회 실패' }); return; }
   const { data: profs, error: prErr } = await db
     .from('profiles').select('id, merged_into').in('id', [...new Set((people || []).map(p => p.profile_id))])
     .eq('approved', true).is('removed_at', null);
@@ -478,7 +478,7 @@ async function handleMeetingEve(req, res) {
   })));
   if (insErr) { console.error('[push] meeting_tomorrow 생성 실패:', insErr); res.status(502).json({ error: '알림 생성 실패' }); return; }
 
-  // 구독·안 읽은 수는 루프 밖에서 한 번만(N+1 없음) · 동아리 단위로 보낸다(문구가 동아리마다 다르다)
+  // 구독·안 읽은 수는 루프 밖에서 한 번만(N+1 없음) · 소모임 단위로 보낸다(문구가 소모임마다 다르다)
   let sent = 0;
   if (pushReady()) {
     const targets = await loadTargets(db, wanted.map(w => w.recipientId), 'meeting_tomorrow');
@@ -754,7 +754,7 @@ async function notifyMasterUnknown(db, now = Date.now()) {
   return { unknown: n, told, sent };
 }
 
-// GET ?job=worship(11:30 크론) — 예배 당일 → 동아리 모임 전날. 한쪽이 DB 오류로 죽어도 다른 쪽은 돈다.
+// GET ?job=worship(11:30 크론) — 예배 당일 → 소모임 일정 전날. 한쪽이 DB 오류로 죽어도 다른 쪽은 돈다.
 async function handleWorshipThenMeetings(req, res) {
   const w = heldResponse();
   try { await handleWorshipToday(req, w); } catch (e) { console.error('[push] 예배 당일 알림이 던졌다:', e?.message || e); w.status(500).json({ error: '예배 당일 알림 실패' }); }

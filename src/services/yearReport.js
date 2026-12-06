@@ -10,11 +10,11 @@ import { reportStatus, supportAmountOf, attachReports } from './clubReport.js';
 // ============================================================================
 // 연말 보고 내보내기(v5 3묶음 · 사용자 승인 시안 mock/b4 · 문구 확정 2026-10-21 · 관리자 메뉴 '연말 보고' · 마스터만)
 // ----------------------------------------------------------------------------
-// 엑셀 한 파일에 표 다섯 장(사용자 결정 2026-10-16: 요약·프로젝트·예배 출석·동아리·명단 변화 · **개인별 출석은 넣지 않는다**).
+// 엑셀 한 파일에 표 다섯 장(사용자 결정 2026-10-16: 요약·프로젝트·예배 출석·소모임·명단 변화 · **개인별 출석은 넣지 않는다**).
 //   요약       항목 | 값                                    (값은 단위까지 — '3'만 두지 않는다 · 사용자 지적 2026-10-21)
 //   프로젝트   프로젝트 | 업무 | 완료 | 진행 중 | 마감 지난 업무
 //   예배 출석  날짜 | 예배 | 명단 출석 | 명단 외 출석 | 전체 출석   (주보마다 수만 — 누가 왔는지는 없다 · 명단 외 = attendance_guests)
-//   동아리     동아리 | 동아리장 | 구성원 | 모임 | 참석 연인원 | 보고서 제출 | 지원금 | 지급 완료
+//   소모임     소모임 | 소모임장 | 구성원 | 모임 | 참석 연인원 | 보고서 제출 | 지원금 | 지급 완료
 //   명단 변화  이름 | 상태 | 날짜                        (새신자 · 환송)
 // **새신자 = people.newcomer_at이 그해인 사람**(0119 · 사용자 결정 2026-10-21). 처음에는 '그해 명단에 새로 추가된 사람
 // (첫 이관 날 제외)'으로 셌는데, 첫 이관(2026-09-01) 뒤에 들어온 셋 중 문진우·김우한은 새신자가 아니었다 — 들어온 날로는
@@ -134,9 +134,9 @@ export function buildYearSheets(year, d) {
     ['완료한 업무', `${summary.done}건`],
     ['예배', `${summary.services}번`],
     ['예배 평균 출석 인원', `${avg}명`],
-    ['동아리', `${clubRows.length}곳`],
-    ['동아리 모임', `${sum(clubRows, 3)}번`],
-    ['동아리 지원금', won(summary.support)],
+    ['소모임', `${clubRows.length}곳`],
+    ['소모임 일정', `${sum(clubRows, 3)}번`],
+    ['소모임 지원금', won(summary.support)],
     ['지원금 지급 완료', won(summary.paid)],
     ['새신자', `${changeRows.filter(r => r[1] === '새신자').length}명`],
     ['환송', `${changeRows.filter(r => r[1] === '환송').length}명`],
@@ -145,7 +145,7 @@ export function buildYearSheets(year, d) {
     { name: '요약', rows: [['항목', '값'], ...summaryRows], widths: [22, 16], align: ['left', 'right'] },
     { name: '프로젝트', rows: [['프로젝트', '업무', '완료', '진행 중', '마감 지난 업무'], ...projRows], widths: [30, 8, 8, 9, 14], align: ['left', 'right', 'right', 'right', 'right'] },
     { name: '예배 출석', rows: [['날짜', '예배', '명단 출석', '명단 외 출석', '전체 출석'], ...worshipRows], widths: [12, 14, 11, 13, 11], align: ['left', 'left', 'right', 'right', 'right'] },
-    { name: '동아리', rows: [['동아리', '동아리장', '구성원', '모임', '참석 연인원', '보고서 제출', '지원금', '지급 완료'], ...clubRows], widths: [20, 10, 8, 8, 12, 12, 12, 12], align: ['left', 'left', 'right', 'right', 'right', 'right', 'right', 'right'] },
+    { name: '소모임', rows: [['소모임', '소모임장', '구성원', '모임', '참석 연인원', '보고서 제출', '지원금', '지급 완료'], ...clubRows], widths: [20, 10, 8, 8, 12, 12, 12, 12], align: ['left', 'left', 'right', 'right', 'right', 'right', 'right', 'right'] },
     { name: '명단 변화', rows: [['이름', '상태', '날짜'], ...changeRows], widths: [12, 12, 12] },
   ];
   return { sheets, summary };

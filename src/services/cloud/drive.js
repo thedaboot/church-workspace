@@ -541,14 +541,14 @@ export async function uploadServiceFile(file, { serviceId, serviceDate, serviceF
   }, net);
 }
 
-// ── 동아리 모임에 붙는 파일 — 활동 보고서 (0093) ─────────────────────────────
-// 주보 파일과 **같은 모양**이다: 드라이브 자리는 `더다붓 워크스페이스/모임/<동아리>/<YYYY-MM-DD>/`이고
+// ── 소모임 일정에 붙는 파일 — 활동 보고서 (0093) ─────────────────────────────
+// 주보 파일과 **같은 모양**이다: 드라이브 자리는 `더다붓 워크스페이스/모임/<소모임>/<YYYY-MM-DD>/`이고
 // (Apps Script는 고칠 것이 없다 — folderFor가 path 배열로 멱등하게 판다) 두 번째부터는
-// group_meetings.drive_folder_id로 곧장 간다. 동아리 이름을 바꾸면 그 뒤 모임만 새 이름 폴더로
+// group_meetings.drive_folder_id로 곧장 간다. 소모임 이름을 바꾸면 그 뒤 모임만 새 이름 폴더로
 // 간다 — 지난 모임은 적어 둔 id가 그대로라 파일이 두 폴더로 갈리지 않는다.
 export const MEETING_DRIVE_ROOT = '모임';
 export const meetingFolderPath = (clubName, meetingDate) =>
-  [MEETING_DRIVE_ROOT, String(clubName || '동아리'), String(meetingDate || '날짜 미정')];
+  [MEETING_DRIVE_ROOT, String(clubName || '소모임'), String(meetingDate || '날짜 미정')];
 
 // 모임 폴더 id만 적는다 — 한 칸만 update(setServiceFolder와 같은 이유).
 export async function setMeetingFolder(meetingId, folderId) {

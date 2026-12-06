@@ -8,7 +8,7 @@ import { generateId } from '../utils.js';
 import templateUrl from '../assets/club-report-template.xlsx?url';
 
 // ============================================================================
-// 동아리 활동 보고서 작성 · 제출 현황 · 지원비 (v5 3묶음 첫 묶음 · 사용자 승인 시안 mock/b4 · 0117)
+// 소모임 활동 보고서 작성 · 제출 현황 · 지원비 (v5 3묶음 첫 묶음 · 사용자 승인 시안 mock/b4 · 0117)
 // ----------------------------------------------------------------------------
 // 사용자 결정 2026-10-21:
 //   · 보고서의 원본은 **앱 안 작성 화면**이다(구글 편집 사본은 아이폰 사파리·카카오 인앱에서 앱 안 편집이 막혀 있고 · PITFALLS 34-h,
@@ -16,7 +16,7 @@ import templateUrl from '../assets/club-report-template.xlsx?url';
 //     그 모임의 보고서 칸(files · 0093)에 올리고 그 id를 적는다(club_reports.file_id) — 다음 저장 때 갈아 끼운다.
 //     엑셀을 직접 올리는 '파일 올리기'는 그대로 둔다.
 //   · 지원비는 **모임마다** 참석자 × 5,000원(양식의 '5,000원/1인') · 지급 체크도 모임마다 · 마스터 · 총무만(set_support_paid).
-//   · 현황은 모임 > 동아리 탭 안(마스터 · 총무) · 상태 셋: 미제출(보고서 없음) · 작성 중(저장만) · 제출 완료('제출'을 누름).
+//   · 현황은 모임 > 소모임 탭 안(마스터 · 총무) · 상태 셋: 미제출(보고서 없음) · 작성 중(저장만) · 제출 완료('제출'을 누름).
 // 저장 자리
 //   클라우드(0117): club_reports(글 칸 넷 · 계좌 · 사진 경로 두 묶음 · file_id · saved/submitted) · club_support_payments ·
 //     사진은 비공개 버킷 club-reports `<meeting_id>/<uuid>.jpg`. 작성 내용은 그 모임을 고칠 수 있는 사람 · 마스터 · 총무만 읽는다
@@ -119,7 +119,7 @@ const template = async () => {
 };
 export const reportFileName = (club, meeting) => {
   const m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(meeting?.meeting_date || ''));
-  return `${String(club?.name || '동아리').trim()} 활동보고서(${m ? `${+m[1]}월 ${+m[2]}일` : ''}).xlsx`;
+  return `${String(club?.name || '소모임').trim()} 활동보고서(${m ? `${+m[1]}월 ${+m[2]}일` : ''}).xlsx`;
 };
 export async function renderReportFile(club, meeting, people, form) {
   const nameOf = new Map((people || []).map(p => [p.id, p.name]));
@@ -236,7 +236,7 @@ export async function fetchReportBoard(year = Number(kstNow().slice(0, 4))) {
 
 
 // ── 시연 씨앗(미리보기 빌드 · 처음 여는 브라우저) ──────────────────────────────
-// 동아리 셋 · 사람 열넷 · 모임마다 출석. 상태가 셋 다 보이게: 제출 완료(지급 완료 · 미지급) · 작성 중 · 미제출.
+// 소모임 셋 · 사람 열넷 · 모임마다 출석. 상태가 셋 다 보이게: 제출 완료(지급 완료 · 미지급) · 작성 중 · 미제출.
 const day = (offset) => {
   const t = new Date(`${kstNow().slice(0, 10)}T00:00:00Z`).getTime() + offset * 86400000;
   return new Date(t).toISOString().slice(0, 10);
@@ -256,7 +256,7 @@ export function ensureClubDemo() {
   const clubs = [
     { id: 'cd-c1', type: 'club', name: '더다북 📖', year: null, leader_person_id: pid(0), note: '한 달에 두 번 함께 책을 읽어요', position: 0, removed_at: null },
     { id: 'cd-c2', type: 'club', name: '더다붓 러닝', year: null, leader_person_id: pid(3), note: '토요일 아침 한강 5km', position: 1, removed_at: null },
-    { id: 'cd-c3', type: 'club', name: '사진 동아리', year: null, leader_person_id: pid(4), note: '', position: 2, removed_at: null },
+    { id: 'cd-c3', type: 'club', name: '사진 소모임', year: null, leader_person_id: pid(4), note: '', position: 2, removed_at: null },
   ];
   const memberOf = { 'cd-c1': [0, 1, 2, 5, 6, 7], 'cd-c2': [3, 8, 9, 10, 11], 'cd-c3': [4, 12, 13, 1] };
   const group_members = Object.entries(memberOf).flatMap(([g, ids]) => ids.map(i => ({ group_id: g, person_id: pid(i) })));

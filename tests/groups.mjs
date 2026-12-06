@@ -1,9 +1,9 @@
-// 모임 줄기 — 내 순(구성원·예배 출석·공유된 노트) · 동아리(목록·가입 신청·리더 도구·
+// 모임 줄기 — 내 순(구성원·예배 출석·공유된 노트) · 소모임(목록·가입 신청·리더 도구·
 // 모임 출석) · 순 편성(자격 분기·순원 추가/이동/빼기·새 순)
 //
 // 게스트 모드에는 클라우드가 없어서 화면이 비어 있는 것이 정상이다. 그래서 모임 서비스
 // 계층(services/groups.js)이 게스트에서 보는 자리(localStorage 'church_groups_v1')에
-// 가짜 순·동아리·신청을 심고, 화면을 실제로 눌러 본다. 자격(일반·동아리장·마스터·
+// 가짜 순·소모임·신청을 심고, 화면을 실제로 눌러 본다. 자격(일반·소모임장·마스터·
 // 리더순장)은 시드의 me가 말한다 — 클라우드에서는 RLS가 같은 경계를 긋는다(0035).
 //
 // 예배 출석은 **예배 줄기의 저장 자리**를 그대로 본다(services/worship.js의
@@ -44,7 +44,7 @@ const check = (n, p, d = '') => {
 };
 
 // ── 0) 공유 카드 · 딥링크 (api/share.js type 'c') ────────────────────────────
-// 동아리 가입 신청 QR이 가리키는 자리다. 크롤러가 읽는 OG 메타이자 **사람이 실제로
+// 소모임 가입 신청 QR이 가리키는 자리다. 크롤러가 읽는 OG 메타이자 **사람이 실제로
 // 가는 주소**를 만든다 — 조회가 실패하면 제목이 기본값으로 떨어지고 appUrl이 '/'로
 // 남아 딥링크가 통째로 사라지는데, 크롤러 말고는 아무도 안 보는 화면이라 증상이
 // 밖으로 안 난다(docs/PITFALLS.md §6-31-d — projects.description에서 실제로 그랬다).
@@ -85,7 +85,7 @@ const check = (n, p, d = '') => {
   if (env.url === undefined) delete process.env.VITE_SUPABASE_URL; else process.env.VITE_SUPABASE_URL = env.url;
   if (env.key === undefined) delete process.env.SUPABASE_SECRET_KEY; else process.env.SUPABASE_SECRET_KEY = env.key;
 
-  check('공유 카드 — 동아리 이름이 제목이고 설명은 신청 안내다',
+  check('공유 카드 — 소모임 이름이 제목이고 설명은 신청 안내다',
     withApply.includes('<meta property="og:title" content="더다붓 · 통통"/>')
     && withApply.includes('content="가입 신청은 이 링크에서 할 수 있어요."'),
     withApply.slice(withApply.indexOf('<title>'), withApply.indexOf('<title>') + 60));
@@ -97,11 +97,11 @@ const check = (n, p, d = '') => {
     noApply.includes(`location.replace("/?p=groups&g=${CLUB_ID}")`) && !noApply.includes('apply=1'),
     (noApply.match(/location\.replace\((.*)\)/) || [])[1]);
   check('공유 카드 — 조회가 막히면 로그에 남는다(빈 딥링크로 둔갑하지 않게)',
-    errs.some(e => e.includes('[share] 동아리 조회 실패')) && broken.includes('location.replace("/")'),
+    errs.some(e => e.includes('[share] 소모임 조회 실패')) && broken.includes('location.replace("/")'),
     errs.join(' / ').slice(0, 80));
 }
 
-// ── 가짜 명단 · 순 · 동아리 ─────────────────────────────────────────────────
+// ── 가짜 명단 · 순 · 소모임 ─────────────────────────────────────────────────
 const Y = new Date().getFullYear();
 
 // 주일 주보의 날짜는 **오늘을 기준으로** 잡는다. 출석을 셀 기준 예배가
@@ -139,9 +139,9 @@ const seed = {
     { id: 'g1', type: 'sun', name: '꼬순', year: Y, leader_person_id: 'p1' },
     { id: 'g2', type: 'sun', name: 'TT순', year: Y, leader_person_id: 'p6' },
     { id: 'g0', type: 'sun', name: '지난 순', year: Y - 1, leader_person_id: 'p1' },
-    { id: 'gc1', type: 'club', name: '통통', year: null, leader_person_id: 'p6', note: '통기타 동아리' },
+    { id: 'gc1', type: 'club', name: '통통', year: null, leader_person_id: 'p6', note: '통기타 소모임' },
     { id: 'gc2', type: 'club', name: '말씀읽기', year: null, leader_person_id: 'p3', note: null },
-    { id: 'gc3', type: 'club', name: '서부버튼', year: null, leader_person_id: 'p5', note: '보드게임 동아리' },
+    { id: 'gc3', type: 'club', name: '서부버튼', year: null, leader_person_id: 'p5', note: '보드게임 소모임' },
   ],
   group_members: [
     { group_id: 'g1', person_id: 'p1' }, { group_id: 'g1', person_id: 'p2' }, { group_id: 'g1', person_id: 'p3' },
@@ -222,7 +222,7 @@ const GUIDE_ROWS = {
   pinned: [{ service_id: 's0', body: OLD_GUIDE, pinned: true }, { service_id: 's1', body: GUIDE }],
 };
 
-// mut은 심기 직전에 시드를 손보는 한 줄이다 — '동아리가 하나도 없는 화면' 같은
+// mut은 심기 직전에 시드를 손보는 한 줄이다 — '소모임이 하나도 없는 화면' 같은
 // 빈 상태를 보려면 시드에서 그 종류를 덜어내야 한다.
 // guide는 순모임 가이드를 심는다(true = 최근 주일에 한 벌 · 'pinned' = 지난 주일 것이
 // 고정). **끄면 빈 벌로 덮는다** — 앞 회차에서 심은 것이 남아 다음 화면에 끼면 그
@@ -258,7 +258,7 @@ const setText = (sel, v) => ev(`(() => {
   el.dispatchEvent(new Event('input', { bubbles: true }));
   return true;
 })()`);
-// 토스트는 [data-toast]로 잡는다 — 동아리 목록의 dnd-kit이 role="status" 라이브 리전을 먼저 세운다
+// 토스트는 [data-toast]로 잡는다 — 소모임 목록의 dnd-kit이 role="status" 라이브 리전을 먼저 세운다
 // ── 네이티브 select를 걷어낸 뒤의 조작 도구들 ───────────────────────────────
 // 사람 고르기: 칸에 포커스를 주면 자동완성이 열리고, 뜬 줄을 누르면 골라진다.
 // 줄 글자는 '아바타 첫 글자 + 이름'이라 endsWith로 본다('조' + '조해리').
@@ -604,16 +604,16 @@ const pure = await ev(`(async () => {
     pastor: perms({ myPerson: { is_pastor: true } }),
     lead: perms({ myRoles: ['lead_sunjang'] }),
     treasurer: perms({ myRoles: ['treasurer'] }),
-    // 멤버 추가·제거(0045 group_members_write) — 관리자(마스터 포함) 또는 **그** 동아리장.
+    // 멤버 추가·제거(0045 group_members_write) — 관리자(마스터 포함) 또는 **그** 소모임장.
     // 자격 한 벌은 groupPerms가 만든다(마스터는 거기서 isAdmin이 켜진다 — 0028).
     club: [m.canManageClub(led, 'gc1'), m.canManageClub(led, 'gc2'),
       m.canManageClub(m.groupPerms({ isMaster: true }), 'gc2'),
       m.canManageClub(m.groupPerms({ isAdmin: true }), 'gc2'),
       m.canManageClub(m.groupPerms({}), 'gc2')],
-    // 모임·보고서(0122) — 명단 경계 + 총무(모든 동아리). 총무는 명단(canManageClub)은 못 고친다
+    // 모임·보고서(0122) — 명단 경계 + 총무(모든 소모임). 총무는 명단(canManageClub)은 못 고친다
     meetClub: [m.canMeetClub(led, 'gc1'), m.canMeetClub(led, 'gc2'), m.canMeetClub(m.groupPerms({ myRoles: ['treasurer'] }), 'gc2'),
       m.canManageClub(m.groupPerms({ myRoles: ['treasurer'] }), 'gc2'), m.canMeetClub(m.groupPerms({}), 'gc2')],
-    // 이름·설명 고치기(0039 groups_update) — 관리자 또는 **그** 동아리장. 0045부터
+    // 이름·설명 고치기(0039 groups_update) — 관리자 또는 **그** 소모임장. 0045부터
     // 명단 자격(canManageClub)과 같은 경계다.
     editClub: (() => {
       const c1 = { id: 'gc1', leader_person_id: 'p6' };
@@ -671,12 +671,12 @@ const pure = await ev(`(async () => {
     on: m.toggleAttendance(['a'], 'b'),
     off: m.toggleAttendance(['a', 'b'], 'a'),
     years: m.yearOptions([{ year: 2024 }, { year: 2026 }, { year: null }], 2026),
-    // 동아리 순서 — position 순, 값이 없는 것은 원래 차례를 지키며 뒤로
+    // 소모임 순서 — position 순, 값이 없는 것은 원래 차례를 지키며 뒤로
     order: m.sortClubs([
       { id: 'c', position: 3 }, { id: 'x', position: null }, { id: 'a', position: 1 },
       { id: 'y' }, { id: 'b', position: 2 },
     ]).map(g => g.id),
-    // 순 편성 제외(0040) — 순 후보에서만 빠지고 동아리는 그대로다
+    // 순 편성 제외(0040) — 순 후보에서만 빠지고 소모임은 그대로다
     exempt: m.sunCandidates([{ id: 'a' }, { id: 'b', sun_exempt: true }]).map(p => p.id),
     exemptSun: m.notInGroup([{ id: 'a' }, { id: 'b', sun_exempt: true }], { id: 'g', type: 'sun' }, []).map(p => p.id),
     exemptClub: m.notInGroup([{ id: 'a' }, { id: 'b', sun_exempt: true }], { id: 'gc', type: 'club' }, []).map(p => p.id),
@@ -697,7 +697,7 @@ const pure = await ev(`(async () => {
         exempt: one(plan('p9')), clear: one(plan('')),
       };
     })(),
-    // 같은 이름(0041) — 순은 같은 해 안에서만, 동아리는 전체에서 유일하다
+    // 같은 이름(0041) — 순은 같은 해 안에서만, 소모임은 전체에서 유일하다
     dupName: (() => {
       const groups = [
         { id: 'g1', type: 'sun', name: '꼬순', year: 2026 },
@@ -731,20 +731,20 @@ const pure = await ev(`(async () => {
     ).map(p => p.id),
   };
 })()`, true);
-check('일반 멤버는 순 편성도 동아리 개설도 못 한다', JSON.stringify(pure.plain) === '[false,false]', JSON.stringify(pure.plain));
-check('마스터는 순 편성 + 동아리 개설', JSON.stringify(pure.master) === '[true,true]', JSON.stringify(pure.master));
-check('관리자는 순 편성만(동아리 개설은 마스터만)', JSON.stringify(pure.admin) === '[true,false]', JSON.stringify(pure.admin));
+check('일반 멤버는 순 편성도 소모임 개설도 못 한다', JSON.stringify(pure.plain) === '[false,false]', JSON.stringify(pure.plain));
+check('마스터는 순 편성 + 소모임 개설', JSON.stringify(pure.master) === '[true,true]', JSON.stringify(pure.master));
+check('관리자는 순 편성만(소모임 개설은 마스터만)', JSON.stringify(pure.admin) === '[true,false]', JSON.stringify(pure.admin));
 // 0039에서 교역자가 빠졌다 — 사용자 결정 2026-09-02 "마스터/관리자/리더순장만 우선"
 // 0045가 교역자를 되돌렸다(0035에 있었고 0039가 뺐다 — 사용자 결정 2026-09-05)
-check('교역자는 순 편성만(동아리 개설은 아니다)', JSON.stringify(pure.pastor) === '[true,false]', JSON.stringify(pure.pastor));
+check('교역자는 순 편성만(소모임 개설은 아니다)', JSON.stringify(pure.pastor) === '[true,false]', JSON.stringify(pure.pastor));
 check('리더순장은 순 편성만', JSON.stringify(pure.lead) === '[true,false]', JSON.stringify(pure.lead));
 check('총무·리더팀장 줄만으로는 순 편성 자격이 아니다(0043)', JSON.stringify(pure.treasurer) === '[false,false]', JSON.stringify(pure.treasurer));
 // 0045 — 예전에는 마스터 + 그 리더라, 관리자가 이름·설명은 고치면서 사람은 못 넣었다
-check('동아리 멤버 추가·제거는 그 동아리장 + 관리자(마스터 포함)',
+check('소모임 멤버 추가·제거는 그 소모임장 + 관리자(마스터 포함)',
   JSON.stringify(pure.club) === '[true,false,true,true,false]', JSON.stringify(pure.club));
-check('동아리 모임·보고서는 그 동아리장 + 관리자 + 총무(모든 동아리 · 명단은 아니다 · 0122)',
+check('소모임 일정·보고서는 그 소모임장 + 관리자 + 총무(모든 소모임 · 명단은 아니다 · 0122)',
   JSON.stringify(pure.meetClub) === '[true,false,true,false,false]', JSON.stringify(pure.meetClub));
-check('동아리 이름·설명은 그 동아리장 또는 관리자만 고친다',
+check('소모임 이름·설명은 그 소모임장 또는 관리자만 고친다',
   JSON.stringify(pure.editClub) === '[true,false,false,true]', JSON.stringify(pure.editClub));
 check('리더가 맨 앞에 서고 겹치는 사람은 하나로, 나머지는 가나다순',
   JSON.stringify(pure.people) === '["나","가","다"]', JSON.stringify(pure.people));
@@ -765,7 +765,7 @@ check('출석 셈은 그 순 사람만 센다', pure.present === 2, String(pure.
 check('모임 출석은 눌러서 켜고 끈다',
   JSON.stringify(pure.on) === '["a","b"]' && JSON.stringify(pure.off) === '["b"]', `${JSON.stringify(pure.on)}/${JSON.stringify(pure.off)}`);
 check('편성 연도 후보 — 편성이 있는 해 + 올해 + 다음 해', JSON.stringify(pure.years) === '[2027,2026,2024]', JSON.stringify(pure.years));
-check('동아리는 손으로 정한 순서대로, 값이 없는 것은 차례를 지키며 뒤로',
+check('소모임은 손으로 정한 순서대로, 값이 없는 것은 차례를 지키며 뒤로',
   JSON.stringify(pure.order) === '["a","b","c","x","y"]', JSON.stringify(pure.order));
 check('멤버 추가 후보에서 이미 든 사람과 리더는 빠진다',
   JSON.stringify(pure.left) === '["c","d"]', JSON.stringify(pure.left));
@@ -774,14 +774,14 @@ check('같은 해 같은 이름의 순은 막고, 다른 해는 통과한다',
   pure.dupName.sameYear === '2026년에 같은 이름의 순이 이미 있어요'
   && pure.dupName.otherYear === null && pure.dupName.self === null
   && pure.dupName.removed === null, JSON.stringify(pure.dupName));
-check('동아리는 해가 없어 전체에서 유일하다',
-  pure.dupName.club === '같은 이름의 동아리가 이미 있어요' && pure.dupName.clubSelf === null
-  && pure.dupName.clubNew === null && pure.dupName.trimmed === '같은 이름의 동아리가 이미 있어요',
+check('소모임은 해가 없어 전체에서 유일하다',
+  pure.dupName.club === '같은 이름의 소모임이 이미 있어요' && pure.dupName.clubSelf === null
+  && pure.dupName.clubNew === null && pure.dupName.trimmed === '같은 이름의 소모임이 이미 있어요',
   JSON.stringify(pure.dupName));
 check("유니크 위반에만 '무엇이 이미 있는지'를 넣는다",
   JSON.stringify(pure.dup) === '["이미 신청해 두었어요","없음","23505"]', JSON.stringify(pure.dup));
-// 0040 — 부장님·전도사님은 순 후보에서만 빠진다(동아리 가입은 그대로)
-check('순 편성 제외자는 순 후보에서 빠지고 동아리 후보에는 남는다',
+// 0040 — 부장님·전도사님은 순 후보에서만 빠진다(소모임 가입은 그대로)
+check('순 편성 제외자는 순 후보에서 빠지고 소모임 후보에는 남는다',
   JSON.stringify(pure.exempt) === '["a"]' && JSON.stringify(pure.exemptSun) === '["a"]'
   && JSON.stringify(pure.exemptClub) === '["a","b"]',
   `${JSON.stringify(pure.exemptSun)} / ${JSON.stringify(pure.exemptClub)}`);
@@ -826,7 +826,7 @@ const mine = await ev(`(() => ({
   hidden: document.body.innerText.includes('비공개라 모임 화면에'),
 }))()`);
 check('모임 화면이 열린다', mine.open === true);
-check('일반 순원에게는 탭이 둘', JSON.stringify(mine.tabs) === '["내 순","동아리"]', JSON.stringify(mine.tabs));
+check('일반 순원에게는 탭이 둘', JSON.stringify(mine.tabs) === '["내 순","소모임"]', JSON.stringify(mine.tabs));
 check('내 순 카드에 순 이름과 순장', mine.name === '꼬순' && mine.leader === '순장 김윤주', `${mine.name}/${mine.leader}`);
 // 아바타가 글자 원이라 텍스트 맨 앞에 첫 글자가 한 번 더 들어간다('김' + '김윤주')
 // 순장(김윤주) 다음은 **가나다순**이다 — 편성에 들어온 차례(천진영 → 김승찬)가 아니다
@@ -1478,11 +1478,11 @@ check('종이를 감싸는 화면은 테마를 따라간다',
 await enter({ personId: 'p3', isMaster: false, isAdmin: true, roles: [] });
 const adminTabs = await ev(TABS);
 // 관리자·교역자·리더진에게는 '새가족' 탭도 선다(0120 · can_see_welcome — 자격 갈래는 tests/welcome.mjs)
-check('관리자에게는 순 편성 탭이 보인다', adminTabs === '내 순,동아리,순 편성,새가족', adminTabs);
-// 0045부터 이름·설명과 명단이 같은 경계다 — 관리자는 남의 동아리에 사람을 넣고 뺀다.
-// **신청 수락만 아직 마스터·동아리장이다**(0035 club_applications_update) — p3은 통통의
+check('관리자에게는 순 편성 탭이 보인다', adminTabs === '내 순,소모임,순 편성,새가족', adminTabs);
+// 0045부터 이름·설명과 명단이 같은 경계다 — 관리자는 남의 소모임에 사람을 넣고 뺀다.
+// **신청 수락만 아직 마스터·소모임장이다**(0035 club_applications_update) — p3은 통통의
 // 리더가 아니므로 리더 도구는 서되 가입 신청 구역은 없어야 한다.
-await tab('동아리'); await sleep(600);
+await tab('소모임'); await sleep(600);
 await openClub('통통'); await sleep(700);
 const adminClub = await ev(`(() => ({
   edit: !!document.querySelector('.club-edit'),
@@ -1492,16 +1492,16 @@ const adminClub = await ev(`(() => ({
   // '가입 신청'이라는 글자는 신청 버튼에도 있다 — 수락 구역은 자리(class)로 잰다
   apps: !!document.querySelector('.club-app-empty, .club-app-row'),
 }))()`);
-check('관리자는 남의 동아리 이름도 명단도 만진다(0045)',
+check('관리자는 남의 소모임 이름도 명단도 만진다(0045)',
   adminClub.edit === true && adminClub.tools === true && adminClub.add === true,
   JSON.stringify(adminClub));
-check('그래도 가입 신청 수락은 관리자에게 안 열린다(마스터·동아리장)',
+check('그래도 가입 신청 수락은 관리자에게 안 열린다(마스터·소모임장)',
   adminClub.apps === false, JSON.stringify(adminClub));
 await enter({ personId: 'p2', isMaster: false, isAdmin: false, roles: [] }, 'light',
   `g.people = g.people.map(p => (p.id === 'p2' ? { ...p, is_pastor: true } : p));`);
 const pastorTabs = await ev(TABS);
 check('교역자에게 순 편성 탭이 보인다(0045에서 돌아왔다)',
-  pastorTabs === '내 순,동아리,순 편성,새가족', pastorTabs);
+  pastorTabs === '내 순,소모임,순 편성,새가족', pastorTabs);
 
 // ── 1-2-b) 딸린 섹션도 자리를 잡고 나온다 (사용자 지적 2026-09-03) ─────────
 // "공유된 노트·순모임 가이드가 뒤늦게 뚝 나타난다." 첫 진입에는 그 자리에 스켈레톤을
@@ -1579,7 +1579,7 @@ check('모임을 다시 열 때 스켈레톤 없이 캐시된 값이 먼저 그�
 // 등장은 화면의 카드 등장 토큰(dc-card)을 그대로 타고, 닫을 때는 짧게 접힌다(EXIT).
 // 애니메이션 이름·길이를 계산값에서 본다 — 클래스만 보면 CSS가 빠졌을 때를 놓친다.
 await enter({ personId: 'p6', isMaster: true, isAdmin: true, roles: ['lead_sunjang'] });
-await tab('동아리'); await sleep(700);
+await tab('소모임'); await sleep(700);
 await ev(`document.querySelector('.club-new-open').click()`);
 await sleep(60);
 const openMotion = await ev(`(() => {
@@ -1589,7 +1589,7 @@ const openMotion = await ev(`(() => {
   return { cls: box.className.includes('dc-card'), name: cs.animationName,
     ms: Math.round(parseFloat(cs.animationDuration) * 1000) };
 })()`);
-check('새 동아리 칸은 카드 등장 애니메이션을 타고 나온다',
+check('새 소모임 칸은 카드 등장 애니메이션을 타고 나온다',
   openMotion.cls === true && openMotion.name === 'dc-card-in' && openMotion.ms >= 150,
   JSON.stringify(openMotion));
 await sleep(500);
@@ -1615,19 +1615,19 @@ const sunMotion = await ev(`(() => {
 })()`);
 check('새 순 칸도 같은 등장을 탄다', sunMotion.name === 'dc-card-in', JSON.stringify(sunMotion));
 
-// ── 2) 동아리 목록 · 가입 신청 ──────────────────────────────────────────────
+// ── 2) 소모임 목록 · 가입 신청 ──────────────────────────────────────────────
 await enter({ personId: 'p1', isMaster: false, roles: [] });
-await tab('동아리'); await sleep(600);
+await tab('소모임'); await sleep(600);
 const list = await ev(`(() => ({
   cards: [...document.querySelectorAll('.club-card')].map(c => c.innerText.replace(/\\n+/g, ' | ')),
   newBtn: !!document.querySelector('.club-new-open'),
   mine: [...document.querySelectorAll('.club-card')].filter(c => c.querySelector('.club-mine-badge')).map(c => c.querySelector('.club-name').textContent.trim()),
   pending: [...document.querySelectorAll('.club-card')].filter(c => c.querySelector('.club-pending-badge')).map(c => c.querySelector('.club-name').textContent.trim()),
 }))()`);
-check('동아리 카드에 이름·설명·동아리장·인원',
-  list.cards.length === 3 && list.cards[0].includes('통통') && list.cards[0].includes('통기타 동아리')
-  && list.cards[0].includes('동아리장 노준석') && list.cards[0].includes('2명'), JSON.stringify(list.cards[0]));
-check('내가 든 동아리에 참여 중 표시', JSON.stringify(list.mine) === '["말씀읽기"]', JSON.stringify(list.mine));
+check('소모임 카드에 이름·설명·소모임장·인원',
+  list.cards.length === 3 && list.cards[0].includes('통통') && list.cards[0].includes('통기타 소모임')
+  && list.cards[0].includes('소모임장 노준석') && list.cards[0].includes('2명'), JSON.stringify(list.cards[0]));
+check('내가 든 소모임에 참여 중 표시', JSON.stringify(list.mine) === '["말씀읽기"]', JSON.stringify(list.mine));
 // 계정이 이어진 사람은 표시명으로 부른다 — 리더 라벨도 같은 필드(people.name)를 쓴다
 const shownName = await ev(`(() => {
   const card = [...document.querySelectorAll('.club-card')]
@@ -1636,10 +1636,10 @@ const shownName = await ev(`(() => {
     roster: document.querySelector('.groups-screen').innerText.includes('임재훈') };
 })()`);
 check('리더 라벨은 계정 표시명으로 나온다(명단 이름은 새지 않는다)',
-  shownName.leader.includes('동아리장 말감이') && shownName.roster === false,
+  shownName.leader.includes('소모임장 말감이') && shownName.roster === false,
   JSON.stringify(shownName));
-check('신청해 둔 동아리에 대기 표시', JSON.stringify(list.pending) === '["통통"]', JSON.stringify(list.pending));
-check('마스터가 아니면 새 동아리 버튼이 없다', list.newBtn === false);
+check('신청해 둔 소모임에 대기 표시', JSON.stringify(list.pending) === '["통통"]', JSON.stringify(list.pending));
+check('마스터가 아니면 새 소모임 버튼이 없다', list.newBtn === false);
 
 await openClub('서부버튼'); await sleep(700);
 const before = await ev(`(() => ({
@@ -1650,9 +1650,9 @@ const before = await ev(`(() => ({
   edit: !!document.querySelector('.club-edit'),
   members: [...document.querySelectorAll('.club-member')].map(m => m.textContent.trim()),
 }))()`);
-check('동아리 상세가 열리고 구성원에 동아리장 표시',
-  before.detail === true && before.members.length === 1 && before.members[0].includes('동아리장'), JSON.stringify(before.members));
-check('내가 안 든 동아리에는 가입 신청 버튼', before.apply === true && before.cancel === false);
+check('소모임 상세가 열리고 구성원에 소모임장 표시',
+  before.detail === true && before.members.length === 1 && before.members[0].includes('소모임장'), JSON.stringify(before.members));
+check('내가 안 든 소모임에는 가입 신청 버튼', before.apply === true && before.cancel === false);
 check('리더가 아니면 리더 도구가 없다', before.tools === false);
 check('일반 멤버에게는 이름 고치기 연필이 없다', before.edit === false);
 
@@ -1682,7 +1682,7 @@ check('신청을 취소하면 다시 가입 신청으로 돌아온다',
   cancelled.apply === true && cancelled.cancel === false && cancelled.rows === 1, JSON.stringify(cancelled));
 
 // ── 2-0) 목록 ↔ 상세에 방향이 붙는다 (사용자 요청 2026-09-08) ───────────────
-// "동아리 상세 들어갈 때에도 애니메이션 추가되도록." 상세에 `dc-screen`이 있는데도
+// "소모임 상세 들어갈 때에도 애니메이션 추가되도록." 상세에 `dc-screen`이 있는데도
 // 아무 움직임이 없어 보인 이유는 이 화면을 감싼 App 껍데기가 `dc-nav`를 계속 달고
 // 있어서다 — index.css의 `.dc-nav .dc-screen`이 그 안의 등장을 **페이드만** 남긴다.
 // 그래서 겉 한 겹(dc-nav-fwd/back)을 모임 화면 안에서 다시 만든다.
@@ -1702,7 +1702,7 @@ const navIn = await ev(`(async () => {
   return true;
 })()`, true);
 const fwd = await navOf('.club-detail');
-check('동아리 상세는 앞으로 미끄러져 들어온다',
+check('소모임 상세는 앞으로 미끄러져 들어온다',
   navIn === true && fwd.name === 'dc-nav-fwd' && fwd.ms === 260 && fwd.moved === true,
   JSON.stringify(fwd));
 // 겉이 가로로 미는 동안 속은 **밝아지기만** 한다 — 둘 다 세로로 뜨면 대각선이 된다
@@ -1720,7 +1720,7 @@ check('목록으로 돌아갈 때는 뒤로 미끄러진다',
   back.name === 'dc-nav-back' && back.moved === true, JSON.stringify(back));
 await sleep(500);
 
-// ── 2-1) 동아리 카드 순서 조정 (끌어서 — 프로젝트 탭·보드와 같은 공유 순서) ──
+// ── 2-1) 소모임 카드 순서 조정 (끌어서 — 프로젝트 탭·보드와 같은 공유 순서) ──
 // 순서 저장은 0038의 reorder_clubs()로 승인 멤버 전체에게 열려 있다. 그래서 이
 // 검사는 **일반 멤버**로 돈다.
 const cardBox = (name) => ev(`(() => {
@@ -1780,10 +1780,10 @@ check('모임은 누구나 보되 출석은 만지지 못한다',
   plainMeet.meetings.length === 1 && plainMeet.meetings[0].includes('8월 25일') && plainMeet.meetings[0].includes('여름 합주')
   && plainMeet.meetings[0].includes('1/2') && plainMeet.locked === true, JSON.stringify(plainMeet.meetings));
 
-// ── 3) 동아리장 도구 ────────────────────────────────────────────────────────
+// ── 3) 소모임장 도구 ────────────────────────────────────────────────────────
 await enter({ personId: 'p6', isMaster: false, roles: [] });
-await tab('동아리'); await sleep(600);
-check('동아리장이어도 새 동아리는 마스터만', (await ev(`!!document.querySelector('.club-new-open')`)) === false);
+await tab('소모임'); await sleep(600);
+check('소모임장이어도 새 소모임은 마스터만', (await ev(`!!document.querySelector('.club-new-open')`)) === false);
 await openClub('통통'); await sleep(800);
 const leader = await ev(`(() => ({
   tools: !!document.querySelector('.club-leader-tools'),
@@ -1792,9 +1792,9 @@ const leader = await ev(`(() => ({
   chips: [...document.querySelectorAll('.club-meet-chip')].map(c => [c.textContent.trim(), c.getAttribute('aria-pressed'), c.disabled]),
   newMeet: !!document.querySelector('.club-meet-new-open'),
 }))()`);
-check('그 동아리 리더에게 리더 도구가 선다', leader.tools === true && leader.newMeet === true);
+check('그 소모임 리더에게 리더 도구가 선다', leader.tools === true && leader.newMeet === true);
 check('대기 중인 가입 신청이 보인다', leader.apps.length === 1 && leader.apps[0].includes('김윤주'), JSON.stringify(leader.apps));
-check('동아리장 자신은 내보내기 대상이 아니다', leader.drop === 1, String(leader.drop));
+check('소모임장 자신은 내보내기 대상이 아니다', leader.drop === 1, String(leader.drop));
 check('리더에게는 모임 출석 칩이 열린다',
   leader.chips.length === 2 && leader.chips.every(c => c[2] === false)
   && leader.chips.find(c => c[0] === '노준석')[1] === 'true', JSON.stringify(leader.chips));
@@ -1859,16 +1859,16 @@ const accepted = await ev(`(() => ({
   joined: ${store('group_members')}.some(m => m.group_id === 'gc1' && m.person_id === 'p1'),
   status: ${store('club_applications')}.find(a => a.id === 'a1').status,
 }))()`);
-check('가입 신청을 수락하면 그 자리에서 동아리 명단에 들어간다',
+check('가입 신청을 수락하면 그 자리에서 소모임 명단에 들어간다',
   accepted.joined === true && accepted.members.length === 3 && accepted.apps === 0, JSON.stringify(accepted));
-// 동아리 구성원도 **동아리장 먼저, 나머지 가나다순**이다(들어온 차례가 아니다)
-check('동아리 구성원은 동아리장 먼저 · 나머지 ㄱㄴㄷ',
-  accepted.members[0].includes('노준석') && accepted.members[0].includes('동아리장')
+// 소모임 구성원도 **소모임장 먼저, 나머지 가나다순**이다(들어온 차례가 아니다)
+check('소모임 구성원은 소모임장 먼저 · 나머지 ㄱㄴㄷ',
+  accepted.members[0].includes('노준석') && accepted.members[0].includes('소모임장')
   && accepted.members[1].includes('김윤주') && accepted.members[2].includes('천진영'),
   JSON.stringify(accepted.members));
 check('수락한 신청은 대기에서 빠진다', accepted.status === 'accepted', accepted.status);
 
-// 멤버 추가 — 그 동아리장(또는 마스터)만. 가입 신청을 기다리지 않고 여기서 바로 넣는다.
+// 멤버 추가 — 그 소모임장(또는 마스터)만. 가입 신청을 기다리지 않고 여기서 바로 넣는다.
 const headText = `[...document.querySelectorAll('.club-detail *')]
   .map(e => e.textContent.trim()).find(t => /^구성원 \\d+명$/.test(t)) || ''`;
 const beforeAdd = await ev(`(() => ({
@@ -1876,9 +1876,9 @@ const beforeAdd = await ev(`(() => ({
   members: document.querySelectorAll('.club-member').length,
   pick: !!document.querySelector('.club-add'),
 }))()`);
-check('동아리장에게 멤버 추가 칸이 선다', beforeAdd.pick === true);
-check("'명단은 동아리장이 채운다' 문구는 화면에 없다",
-  (await ev(`document.querySelector('.groups-screen').innerText.includes('명단은 동아리장이')`)) === false);
+check('소모임장에게 멤버 추가 칸이 선다', beforeAdd.pick === true);
+check("'명단은 소모임장이 채운다' 문구는 화면에 없다",
+  (await ev(`document.querySelector('.groups-screen').innerText.includes('명단은 소모임장이')`)) === false);
 const addable = await pickOptions('통통 멤버 추가');
 check('멤버 추가 후보에서 이미 든 사람은 빠진다',
   Array.isArray(addable) && !addable.includes('천진영') && addable.includes('양민혁'), JSON.stringify(addable));
@@ -1898,11 +1898,11 @@ check('구성원 수가 추가에 맞춰 그 자리에서 늘어난다',
 
 // 아이콘이 든 버튼 전수 점검 — 리더 도구가 다 서 있는 이 화면에서 한 번
 const clubBtns = await ev(ICON_AUDIT);
-check('동아리 화면의 아이콘 버튼 정렬(잉크 상자 기준)', clubBtns.length === 0, clubBtns.join(' / '));
+check('소모임 화면의 아이콘 버튼 정렬(잉크 상자 기준)', clubBtns.length === 0, clubBtns.join(' / '));
 
-// 이름·설명 고치기 — 그 동아리장도 한다(0039 groups_update). 이 검사를 마지막에 두는
+// 이름·설명 고치기 — 그 소모임장도 한다(0039 groups_update). 이 검사를 마지막에 두는
 // 이유: 이름을 바꾸면 뒤따르는 조작의 aria-label('통통 멤버 추가')이 달라진다.
-check('동아리장에게 이름 고치기 연필이 선다', (await ev(`!!document.querySelector('.club-edit')`)) === true);
+check('소모임장에게 이름 고치기 연필이 선다', (await ev(`!!document.querySelector('.club-edit')`)) === true);
 await ev(`document.querySelector('.club-edit').click()`); await sleep(350);
 const editRow = await ev(`(() => {
   const box = document.querySelector('.club-edit-form');
@@ -1910,13 +1910,13 @@ const editRow = await ev(`(() => {
   const parts = [...box.querySelectorAll('input, button')];
   const mids = parts.map(p => { const r = p.getBoundingClientRect(); return (r.top + r.bottom) / 2; });
   return { rows: mids.reduce((a, y) => (a.some(v => Math.abs(v - y) < 6) ? a : [...a, y]), []).length,
-    name: box.querySelector('input[aria-label="동아리 이름 고치기"]')?.value,
-    note: box.querySelector('input[aria-label="동아리 설명 고치기"]')?.value };
+    name: box.querySelector('input[aria-label="소모임 이름 수정"]')?.value,
+    note: box.querySelector('input[aria-label="소모임 설명 수정"]')?.value };
 })()`);
 check('연필을 누르면 지금 값이 담긴 칸이 그 자리에 한 줄로 열린다',
-  editRow.rows === 1 && editRow.name === '통통' && editRow.note === '통기타 동아리', JSON.stringify(editRow));
-await setText('input[aria-label="동아리 이름 고치기"]', '통통기타');
-await setText('input[aria-label="동아리 설명 고치기"]', '통기타 치는 사람들');
+  editRow.rows === 1 && editRow.name === '통통' && editRow.note === '통기타 소모임', JSON.stringify(editRow));
+await setText('input[aria-label="소모임 이름 수정"]', '통통기타');
+await setText('input[aria-label="소모임 설명 수정"]', '통기타 치는 사람들');
 await ev(`document.querySelector('.club-edit-save').click()`); await sleep(1100);
 const edited = await ev(`(() => {
   const g = ${store('groups')}.find(x => x.id === 'gc1');
@@ -1924,30 +1924,30 @@ const edited = await ev(`(() => {
     form: !!document.querySelector('.club-edit-form'),
     stored: [g?.name, g?.note] };
 })()`);
-check('동아리장이 이름·설명을 고치면 그대로 남는다',
+check('소모임장이 이름·설명을 고치면 그대로 남는다',
   edited.title === '통통기타' && edited.form === false
   && JSON.stringify(edited.stored) === '["통통기타","통기타 치는 사람들"]', JSON.stringify(edited));
 
 await ev(`${byText('목록으로')}.click()`); await sleep(600);
 await openClub('말씀읽기'); await sleep(700);
-check('남의 동아리에서는 멤버 추가 칸도 없다',
+check('남의 소모임에서는 멤버 추가 칸도 없다',
   (await ev(`!!document.querySelector('.club-add')`)) === false);
-check('남의 동아리에서는 리더 도구가 서지 않는다',
+check('남의 소모임에서는 리더 도구가 서지 않는다',
   (await ev(`!!document.querySelector('.club-leader-tools')`)) === false);
-check('동아리장이어도 순 편성 탭은 없다',
-  (await ev(`[...document.querySelectorAll('.groups-tab')].map(t => t.textContent.trim()).join(',')`)) === '내 순,동아리');
+check('소모임장이어도 순 편성 탭은 없다',
+  (await ev(`[...document.querySelectorAll('.groups-tab')].map(t => t.textContent.trim()).join(',')`)) === '내 순,소모임');
 
 // ── 3-1) 가입 신청 QR (components/ClubQr.jsx) ───────────────────────────────
-// 여는 사람은 **그 동아리를 고칠 수 있는 사람**이다(canEditClub — 마스터·관리자·그
-// 동아리장). p6은 통통의 동아리장이고 말씀읽기에는 아무 자격이 없다.
+// 여는 사람은 **그 소모임을 고칠 수 있는 사람**이다(canEditClub — 마스터·관리자·그
+// 소모임장). p6은 통통의 소모임장이고 말씀읽기에는 아무 자격이 없다.
 await enter({ personId: 'p6', isMaster: false, isAdmin: false, roles: [] });
-await tab('동아리'); await sleep(700);
+await tab('소모임'); await sleep(700);
 await openClub('말씀읽기'); await sleep(700);
-check('남의 동아리에는 신청 QR 버튼이 없다',
+check('남의 소모임에는 신청 QR 버튼이 없다',
   (await ev(`!!document.querySelector('.club-qr-open')`)) === false);
 await ev(`${byText('목록으로')}.click()`); await sleep(600);
 await openClub('통통'); await sleep(700);
-check('내 동아리에는 신청 QR 버튼이 선다',
+check('내 소모임에는 신청 QR 버튼이 선다',
   (await ev(`!!document.querySelector('.club-qr-open')`)) === true);
 await ev(`document.querySelector('.club-qr-open').click()`); await sleep(1500);
 // QR 모듈은 path 하나에 담는다(rect 수백 개 대신) — 'M'의 수가 곧 검은 모듈 수다.
@@ -1963,7 +1963,7 @@ const qr = await ev(`(() => {
     tools: [...document.querySelectorAll('.club-qr-tools button')].map(b => b.textContent.trim()),
   };
 })()`);
-check('QR 카드에 동아리 이름 · 라벨 · 모듈이 그려진다',
+check('QR 카드에 소모임 이름 · 라벨 · 모듈이 그려진다',
   !qr.err && qr.texts[0] === '통통' && qr.texts[1] === '가입 신청 QR'
   && qr.modules > 60 && qr.w >= 200, JSON.stringify(qr));
 // 상시 도구 줄 — 확정 왼쪽 / 나가기 오른쪽(§8)
@@ -1979,7 +1979,7 @@ check('닫기를 누르면 QR 창이 사라진다',
 // **QR 카드는 다크에서도 밝다.** 어두운 종이에 밝은 모듈로 그리면 반전 코드가 되어
 // 못 읽는 리더가 많다. 카드를 감싸는 창은 여느 화면처럼 테마를 따라간다.
 await enter({ personId: 'p6', isMaster: false, isAdmin: false, roles: [] }, 'dark');
-await tab('동아리'); await sleep(700);
+await tab('소모임'); await sleep(700);
 await openClub('통통'); await sleep(700);
 await ev(`document.querySelector('.club-qr-open').click()`); await sleep(1500);
 const qrDark = await ev(`(() => {
@@ -1994,8 +1994,8 @@ check('다크에서도 QR 종이는 흰색 · 모듈은 진한 남색(반전 코
   && qrDark.box !== 'rgb(255, 255, 255)', JSON.stringify(qrDark));
 
 // ── 3-2) QR·알림으로 들어온 자리 (딥링크 `?p=groups&g=…&apply=1`) ───────────
-// QR을 찍으면 /s/c/<id>?apply=1 → (로그인) → 이 주소다. 화면은 그 동아리 상세를 열고
-// 신청까지 한 뒤 '동아리 신청이 완료되었어요!'라고 말한다(사용자 문구).
+// QR을 찍으면 /s/c/<id>?apply=1 → (로그인) → 이 주소다. 화면은 그 소모임 상세를 열고
+// 신청까지 한 뒤 '소모임 신청이 완료되었어요!'라고 말한다(사용자 문구).
 // 이미 구성원이거나 이미 신청했으면 다시 넣지 않고 그 사정을 말한다.
 const enterLink = async (me, query) => {
   await ev(plant(me));
@@ -2030,14 +2030,14 @@ const P1 = { personId: 'p1', isMaster: false, isAdmin: false, roles: [] };
 // p1은 서부버튼(gc3)의 구성원도 아니고 신청해 둔 것도 없다 — 새로 들어가는 갈래다
 check('딥링크로 모임 화면이 바로 열린다', await enterLink(P1, '?p=groups&g=gc3&apply=1'));
 const qrApplied = await linkState('gc3', 'p1');
-check('QR을 찍고 들어오면 그 동아리 상세가 열리고 신청이 들어간다',
+check('QR을 찍고 들어오면 그 소모임 상세가 열리고 신청이 들어간다',
   qrApplied.title === '서부버튼' && qrApplied.stored === 1 && qrApplied.waiting === true, JSON.stringify(qrApplied));
-check("신청이 끝나면 '동아리 신청이 완료되었어요!'",
-  qrApplied.toast === '동아리 신청이 완료되었어요!', qrApplied.toast);
+check("신청이 끝나면 '소모임 신청이 완료되었어요!'",
+  qrApplied.toast === '소모임 신청이 완료되었어요!', qrApplied.toast);
 
-// 그리고 그 신청은 **동아리장의 '가입 신청' 목록에 선다**(사용자 보고 2026-09-08 —
-// "동아리 페이지까지 이동은 되는데 가입 신청 목록에는 들어가지 않는다"). 방금 만든
-// 신청을 그대로 둔 채 시드의 me만 서부버튼 동아리장(p5)으로 바꿔 다시 들어간다 —
+// 그리고 그 신청은 **소모임장의 '가입 신청' 목록에 선다**(사용자 보고 2026-09-08 —
+// "소모임 페이지까지 이동은 되는데 가입 신청 목록에는 들어가지 않는다"). 방금 만든
+// 신청을 그대로 둔 채 시드의 me만 서부버튼 소모임장(p5)으로 바꿔 다시 들어간다 —
 // plant를 다시 부르면 저 신청이 씻겨 나간다.
 await ev(`(() => {
   const g = JSON.parse(localStorage.getItem('church_groups_v1'));
@@ -2051,7 +2051,7 @@ for (let i = 0; i < 20; i++) {
   await sleep(i ? 300 : 1200);
   if (await ev(`!!document.querySelector('.groups-screen')`)) break;
 }
-await tab('동아리'); await sleep(600);
+await tab('소모임'); await sleep(600);
 await openClub('서부버튼'); await sleep(800);
 const leaderSees = await ev(`(() => ({
   rows: [...document.querySelectorAll('.club-app-row')].map(r => r.textContent.trim()),
@@ -2059,7 +2059,7 @@ const leaderSees = await ev(`(() => ({
     .filter(e => e.children.length === 0 && e.textContent.trim().startsWith('가입 신청'))
     .map(e => e.textContent.trim())[0] || '',
 }))()`);
-check('QR로 들어온 신청이 동아리장의 가입 신청 목록에 선다',
+check('QR로 들어온 신청이 소모임장의 가입 신청 목록에 선다',
   leaderSees.rows.length === 1 && leaderSees.rows[0].includes('김윤주')
   && leaderSees.head === '가입 신청 1건', JSON.stringify(leaderSees));
 
@@ -2085,7 +2085,7 @@ check('QR로 들어온 신청이 동아리장의 가입 신청 목록에 선다'
 
   // **비우는 캐시와 다시 읽는 캐시가 같아야 한다.** `dropCache('groups')`는 글자 비교라
   // 순모임 가이드(`groups:guide:<주보 id>`)까지 가져가는데 이 화면이 다시 읽는 것은 셋뿐이라,
-  // 동아리에서 사람 하나 넣을 때마다 가이드가 다음 진입에서 스켈레톤부터 다시 떴다.
+  // 소모임에서 사람 하나 넣을 때마다 가이드가 다음 진입에서 스켈레톤부터 다시 떴다.
   // 게스트는 메모리 캐시라 이 어긋남을 화면으로 못 본다 — 소스로 못 박는다(§6-9-ad와 같은 방식).
   const code = src.replace(/^\s*\/\/.*$/gm, '');
   check("쓰기 뒤에 비우는 캐시는 다시 읽는 셋뿐이다(가이드까지 가져가지 않는다)",
@@ -2093,12 +2093,12 @@ check('QR로 들어온 신청이 동아리장의 가입 신청 목록에 선다'
     && /GROUP_KEYS\.forEach\(dropCache\)/.test(code)
     && !/dropCache\('groups'\)/.test(code));
 
-  // 자격(fetchGroupPerms)과 한 벌(fetchGroupsRoster)은 나란히 도는데 둘 다 동아리 목록과
+  // 자격(fetchGroupPerms)과 한 벌(fetchGroupsRoster)은 나란히 도는데 둘 다 소모임 목록과
   // 그 해 직분을 읽는다 — 묶지 않으면 진입 한 번에 같은 질의가 두 번씩 나간다(모임·홈 둘 다).
   // 게스트에는 supabase가 없어 그 길이 돌지 않으므로 소스로 본다.
   const svc = readFileSync(new URL('../src/services/groups.js', import.meta.url), 'utf8')
     .replace(/^\s*\/\/.*$/gm, '');
-  check('동아리·직분 조회는 한 틱에 한 번만 나간다(자격과 한 벌이 나눠 쓴다)',
+  check('소모임·직분 조회는 한 틱에 한 번만 나간다(자격과 한 벌이 나눠 쓴다)',
     /function share\(key, run\)/.test(svc) && /return share\('clubs',/.test(svc)
     && (svc.match(/yearRoles\(year\)/g) || []).length >= 2
     && !/fetchRoles\(year\), fetchClubs\(\)/.test(svc));
@@ -2117,14 +2117,14 @@ check('QR로 들어온 신청이 동아리장의 가입 신청 목록에 선다'
 // 이미 구성원(말씀읽기 gc2에 p1이 있다) — 신청을 만들지 않는다
 await enterLink(P1, '?p=groups&g=gc2&apply=1');
 const already = await linkState('gc2', 'p1');
-check('이미 그 동아리에 있으면 신청하지 않고 알려 준다',
-  already.title === '말씀읽기' && already.stored === 0 && already.toast === '이미 이 동아리에 있어요',
+check('이미 그 소모임에 있으면 신청하지 않고 알려 준다',
+  already.title === '말씀읽기' && already.stored === 0 && already.toast === '이미 이 소모임에 있어요',
   JSON.stringify(already));
 
-// 이미 신청해 둔 동아리(통통 gc1에 a1이 있다) — 두 번째 신청을 만들지 않는다
+// 이미 신청해 둔 소모임(통통 gc1에 a1이 있다) — 두 번째 신청을 만들지 않는다
 await enterLink(P1, '?p=groups&g=gc1&apply=1');
 const dup = await linkState('gc1', 'p1');
-check('이미 신청한 동아리면 한 번 더 넣지 않는다',
+check('이미 신청한 소모임이면 한 번 더 넣지 않는다',
   dup.title === '통통' && dup.stored === 1 && dup.toast === '이미 신청했어요', JSON.stringify(dup));
 
 // apply가 없으면 상세만 연다
@@ -2143,12 +2143,12 @@ check('명단에 이어지지 않은 계정에는 못 한 이유를 말한다',
 
 // ── 4) 마스터 ───────────────────────────────────────────────────────────────
 await enter({ personId: 'p6', isMaster: true, roles: [] });
-await tab('동아리'); await sleep(700);
-check('마스터에게만 새 동아리 버튼', (await ev(`!!document.querySelector('.club-new-open')`)) === true);
+await tab('소모임'); await sleep(700);
+check('마스터에게만 새 소모임 버튼', (await ev(`!!document.querySelector('.club-new-open')`)) === true);
 await openClub('말씀읽기'); await sleep(700);
-check('마스터는 남의 동아리도 관리한다',
+check('마스터는 남의 소모임도 관리한다',
   (await ev(`!!document.querySelector('.club-leader-tools')`)) === true);
-check('마스터는 남의 동아리 이름도 고친다', (await ev(`!!document.querySelector('.club-edit')`)) === true);
+check('마스터는 남의 소모임 이름도 고친다', (await ev(`!!document.querySelector('.club-edit')`)) === true);
 await ev(`${byText('목록으로')}.click()`); await sleep(600);
 await ev(`document.querySelector('.club-new-open').click()`); await sleep(450);
 // 만들기 카드 — 라벨 붙은 칸 셋, 꼭 채울 둘이 한 행, 설명은 그 아래 한 행,
@@ -2156,9 +2156,9 @@ await ev(`document.querySelector('.club-new-open').click()`); await sleep(450);
 const clubNew = await ev(`(() => {
   const box = document.querySelector('.club-new');
   if (!box) return { err: 'no-form' };
-  const name = box.querySelector('input[aria-label="동아리 이름"]');
-  const leader = box.querySelector('input[aria-label="동아리장"]');
-  const note = box.querySelector('input[aria-label="동아리 설명"]');
+  const name = box.querySelector('input[aria-label="소모임 이름"]');
+  const leader = box.querySelector('input[aria-label="소모임장"]');
+  const note = box.querySelector('input[aria-label="소모임 설명"]');
   if (!name || !leader || !note) return { err: '칸 없음' };
   const mid = (e) => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2; };
   return {
@@ -2168,23 +2168,23 @@ const clubNew = await ev(`(() => {
     focused: document.activeElement === name,
   };
 })()`);
-check('새 동아리는 라벨 붙은 칸으로, 이름과 동아리장이 한 행에 선다',
-  JSON.stringify(clubNew.labels) === '["동아리 이름","동아리장","설명 (선택)"]'
+check('새 소모임은 라벨 붙은 칸으로, 이름과 소모임장이 한 행에 선다',
+  JSON.stringify(clubNew.labels) === '["소모임 이름","소모임장","설명 (선택)"]'
   && clubNew.sameRow === true && clubNew.noteBelow === true, JSON.stringify(clubNew));
-check('새 동아리 카드는 이름 칸에 포커스를 두고 열린다', clubNew.focused === true, JSON.stringify(clubNew));
+check('새 소모임 카드는 이름 칸에 포커스를 두고 열린다', clubNew.focused === true, JSON.stringify(clubNew));
 const mobClubNew = await (async () => {
   await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 780, deviceScaleFactor: 2, mobile: true });
   await sleep(500);
-  const r = await rowsOf('.club-new', ['input[aria-label="동아리 이름"]', 'input[aria-label="동아리장"]',
-    'input[aria-label="동아리 설명"]', ':scope > div:last-child > button']);
+  const r = await rowsOf('.club-new', ['input[aria-label="소모임 이름"]', 'input[aria-label="소모임장"]',
+    'input[aria-label="소모임 설명"]', ':scope > div:last-child > button']);
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await sleep(500);
   return r;
 })();
-check('모바일 375px — 새 동아리 카드는 칸마다 한 줄 + 도구 줄, 넘치지 않는다',
+check('모바일 375px — 새 소모임 카드는 칸마다 한 줄 + 도구 줄, 넘치지 않는다',
   !mobClubNew.err && mobClubNew.rows <= 4 && mobClubNew.over <= 0, JSON.stringify(mobClubNew));
 // 같은 이름은 저장하러 가기 전에 막는다(0041) — 이름 칸만 채워 눌러 본다
-await setText('input[aria-label="동아리 이름"]', '통통');
+await setText('input[aria-label="소모임 이름"]', '통통');
 await sleep(150);
 await ev(`document.querySelector('.club-new-make').click()`); await sleep(900);
 const clubDup = await ev(`(() => ({
@@ -2192,17 +2192,17 @@ const clubDup = await ev(`(() => ({
   count: ${store('groups')}.filter(g => g.type === 'club' && g.name === '통통').length,
   open: !!document.querySelector('.club-new'),
 }))()`);
-check('같은 이름의 동아리는 만들어지지 않고 왜인지 말한다',
+check('같은 이름의 소모임은 만들어지지 않고 왜인지 말한다',
   clubDup.count === 1 && clubDup.open === true
-  && clubDup.toast.includes('동아리를 만들지 못했어요')
-  && clubDup.toast.includes('같은 이름의 동아리가 이미 있어요'), JSON.stringify(clubDup));
+  && clubDup.toast.includes('소모임을 만들지 못했어요')
+  && clubDup.toast.includes('같은 이름의 소모임이 이미 있어요'), JSON.stringify(clubDup));
 
-await setText('input[aria-label="동아리 이름"]', '달리기');
-await setText('input[aria-label="동아리 설명"]', '토요일 아침 러닝');
-check('동아리장은 자동완성 피커로 고른다', (await pickPerson('동아리장', '조해리')) === 'ok');
+await setText('input[aria-label="소모임 이름"]', '달리기');
+await setText('input[aria-label="소모임 설명"]', '토요일 아침 러닝');
+check('소모임장은 자동완성 피커로 고른다', (await pickPerson('소모임장', '조해리')) === 'ok');
 await sleep(200);
 // Enter로도 만들어진다(프로젝트 만들기 창과 같은 손버릇)
-await ev(`(() => { const i = document.querySelector('input[aria-label="동아리 이름"]');
+await ev(`(() => { const i = document.querySelector('input[aria-label="소모임 이름"]');
   i.focus(); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); })()`);
 await sleep(1100);
 const madeClub = await ev(`(() => {
@@ -2211,11 +2211,11 @@ const madeClub = await ev(`(() => {
     member: ${store('group_members')}.some(m => m.group_id === g?.id && m.person_id === 'p7'),
     cards: document.querySelectorAll('.club-card').length };
 })()`);
-check('마스터가 동아리를 만들고 동아리장을 정한다',
+check('마스터가 소모임을 만들고 소모임장을 정한다',
   madeClub.made === true && madeClub.leader === 'p7' && madeClub.cards === 4, JSON.stringify(madeClub));
-check('동아리장은 그 동아리의 구성원으로도 들어간다', madeClub.member === true);
+check('소모임장은 그 소모임의 구성원으로도 들어간다', madeClub.member === true);
 
-// 아직 아무 모임도 안 잡힌 동아리 — 다가오는 모임 머리 아래 상태 한 줄 `다음 모임 미정`(2026-09-25 ·
+// 아직 아무 모임도 안 잡힌 소모임 — 다가오는 모임 머리 아래 상태 한 줄 `다음 모임 미정`(2026-09-25 ·
 // 목업 mockup-traces 6 · 예전의 그림 + '예정된 모임이 아직 없어요'를 대신한다). 지난 모임 구역은 없다.
 await openClub('달리기'); await sleep(800);
 const emptyMeet = await ev(`(() => ({
@@ -2274,13 +2274,13 @@ check('모임이 없을 때 — 다가오는 모임 머리 · 상태 한 줄 · 
     less: !!document.querySelector('.club-meet-past-less'),
   }))()`);
   check("'접기'를 누르면 다시 세 개 + '1건 더 보기'", refolded.n === 3 && refolded.more === '1건 더 보기' && !refolded.less, JSON.stringify(refolded));
-  // 다른 동아리로 갔다 오면 다시 접힌다(열어 둔 것이 다음 동아리로 새지 않는다)
+  // 다른 소모임으로 갔다 오면 다시 접힌다(열어 둔 것이 다음 소모임으로 새지 않는다)
   await ev(`(() => { const all = JSON.parse(localStorage.getItem('church_groups_v1'));
     all.group_meetings = all.group_meetings.filter(m => !/^r[1-6]$/.test(m.id));
     localStorage.setItem('church_groups_v1', JSON.stringify(all)); })()`);
 }
 await ev(`${byText('목록으로')}.click()`); await sleep(500);
-// 동아리 목록 → 상세 → 목록에서 목록 자리를 지킨다 · 상세는 맨 위에서(2026-10-15 · hooks/useScrollMemory · 56-h).
+// 소모임 목록 → 상세 → 목록에서 목록 자리를 지킨다 · 상세는 맨 위에서(2026-10-15 · hooks/useScrollMemory · 56-h).
 // 목록이 짧아 화면을 낮춘다. **되돌리기**: groupsClub의 useScrollMemory 줄을 빼면 깨진다.
 {
   // 폭 900 — 1024부터 목록이 격자(두 열 · UI 다듬기 2026-10-26)라 1440에서는 목록이 짧아 내릴 자리가 없다
@@ -2293,7 +2293,7 @@ await ev(`${byText('목록으로')}.click()`); await sleep(500);
   await ev(`(() => { const m = document.querySelector('main'); m.scrollTop = 120; })()`); await sleep(200);
   await ev(`${byText('목록으로')}.click()`); await sleep(800);
   const back = await ev(`document.querySelector('main').scrollTop`);
-  check('동아리 목록 → 상세는 맨 위에서 · 돌아오면 목록 자리 그대로',
+  check('소모임 목록 → 상세는 맨 위에서 · 돌아오면 목록 자리 그대로',
     listTop > 40 && inDetail === 0 && Math.abs(back - listTop) <= 2, JSON.stringify({ listTop, inDetail, back }));
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await sleep(500);
@@ -2306,7 +2306,7 @@ await ev(`${byText('목록으로')}.click()`); await sleep(500);
 // ── 5) 순 편성 (리더순장 — 마스터가 아니다) ─────────────────────────────────
 await enter({ personId: 'p3', isMaster: false, roles: ['lead_sunjang'] });
 const tabs = await ev(`[...document.querySelectorAll('.groups-tab')].map(t => t.textContent.trim())`);
-check('리더순장에게는 순 편성 탭이 보인다', JSON.stringify(tabs) === '["내 순","동아리","순 편성","새가족"]', JSON.stringify(tabs));
+check('리더순장에게는 순 편성 탭이 보인다', JSON.stringify(tabs) === '["내 순","소모임","순 편성","새가족"]', JSON.stringify(tabs));
 await tab('순 편성'); await sleep(800);
 const admin = await ev(`(() => ({
   open: !!document.querySelector('.sun-admin'),
@@ -2599,10 +2599,10 @@ const widthOf = (s) => ev(`(() => { const e = document.querySelector(${JSON.stri
 const wSun = await widthOf('.sun-admin');
 await tab('내 순'); await sleep(600);
 const wMine = await widthOf('.mysun');
-await tab('동아리'); await sleep(600);
+await tab('소모임'); await sleep(600);
 const wClub = await widthOf('.club-list');
 const wMain = await widthOf('.groups-screen');
-check('내 순·동아리·순 편성이 같은 폭에 선다',
+check('내 순·소모임·순 편성이 같은 폭에 선다',
   JSON.stringify(wSun) === JSON.stringify(wMine) && JSON.stringify(wSun) === JSON.stringify(wClub),
   `${JSON.stringify(wMine)} / ${JSON.stringify(wClub)} / ${JSON.stringify(wSun)}`);
 check('그 폭은 대시보드 계열과 같은 화면 폭이다(따로 좁히지 않는다)',
@@ -2702,10 +2702,10 @@ await noJump('새 순의 순장 목록',
   `document.querySelector('.person-pick-menu')`);
 await ev(`${byText('취소')}.click()`); await sleep(350);
 
-await tab('동아리'); await sleep(800);
+await tab('소모임'); await sleep(800);
 await ev(`document.querySelector('.club-new-open').click()`); await sleep(350);
-await noJump('새 동아리의 동아리장 목록',
-  `document.querySelector('input[aria-label="동아리장"]').focus()`,
+await noJump('새 소모임의 소모임장 목록',
+  `document.querySelector('input[aria-label="소모임장"]').focus()`,
   `document.querySelector('.person-pick-menu')`);
 await ev(`${byText('취소')}.click()`); await sleep(350);
 await openClub('통통'); await sleep(800);
@@ -2764,7 +2764,7 @@ check('피커 목록이 칸을 따라간다(밀리고 폭이 바뀌어도 두 �
 await sleep(300);
 
 // ── 5-3) 터치·좁은 화면의 피커는 뜨지 않는다 — 칸 아래 보통 흐름이다 ────────
-// 사용자 보고 2026-09-09: "동아리 멤버 추가 쪽도 키보드 상태 피커 쪽 봐줘야해..
+// 사용자 보고 2026-09-09: "소모임 멤버 추가 쪽도 키보드 상태 피커 쪽 봐줘야해..
 // 순장이랑 똑같은 문제야." 2026-09-08에 visualViewport + rAF로 좌표를 고쳤는데도
 // 아이폰에서는 여전히 목록이 칸에서 떨어져 있었다 — iOS 사파리는 키보드가 떠 있는
 // 동안 `position: fixed`를 우리가 준 좌표에 그려 주지 않는다. 그래서 좌표를 더
@@ -2932,12 +2932,12 @@ check('명단에 안 이어진 계정에는 담백한 빈 자리',
 const orphanEmpty = await centered('.mysun-empty');
 isCentered('명단에 안 이어진 계정', orphanEmpty);
 
-// 동아리가 하나도 없는 화면 — 시드에서 동아리를 덜어내고 본다
+// 소모임이 하나도 없는 화면 — 시드에서 소모임을 덜어내고 본다
 await enter({ personId: 'p6', isMaster: true, roles: [] }, 'light', `g.groups = g.groups.filter(x => x.type !== 'club');`);
-await tab('동아리'); await sleep(800);
+await tab('소모임'); await sleep(800);
 const clubEmpty = await centered('.club-empty');
-isCentered('동아리가 하나도 없는 화면', clubEmpty);
-check('동아리가 없을 때 문구', clubEmpty.text === '아직 만들어진 동아리가 없어요', clubEmpty.text);
+isCentered('소모임이 하나도 없는 화면', clubEmpty);
+check('소모임이 없을 때 문구', clubEmpty.text === '아직 만들어진 소모임이 없어요', clubEmpty.text);
 
 // ── 6-1) 나머지 빈 자리 · 명단에 안 이어진 마스터 ──────────────────────────
 // 공유된 노트 없음 · 미배정이 없을 때 · 그리고 마스터가 명단에 이어져 있지 않아도
@@ -3027,12 +3027,12 @@ const mobPick = await ev(`(() => {
 check('모바일 375px — 자동완성 목록이 화면 안에 선다',
   !!mobPick && mobPick.left >= 0 && mobPick.right <= mobPick.w && mobPick.over <= 0, JSON.stringify(mobPick));
 await ev(`document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))`); await sleep(300);
-await tab('동아리'); await sleep(700);
+await tab('소모임'); await sleep(700);
 const mobList = await ev(`document.documentElement.scrollWidth - document.documentElement.clientWidth`);
-check('모바일 375px — 동아리 목록도 넘치지 않는다', mobList <= 0, `넘침 ${mobList}px`);
+check('모바일 375px — 소모임 목록도 넘치지 않는다', mobList <= 0, `넘침 ${mobList}px`);
 await openClub('통통'); await sleep(800);
 const mobClub = await ev(`document.documentElement.scrollWidth - document.documentElement.clientWidth`);
-check('모바일 375px — 동아리 상세도 넘치지 않는다', mobClub <= 0, `넘침 ${mobClub}px`);
+check('모바일 375px — 소모임 상세도 넘치지 않는다', mobClub <= 0, `넘침 ${mobClub}px`);
 await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
 // ── 8) 다크 모드 — 새로 만든 부품이 테마를 따라가는가 ───────────────────────
@@ -3054,7 +3054,7 @@ const contrast = (a, b) => {
 };
 const openPick = async (me, theme) => {
   await enter(me, theme);
-  await tab('동아리'); await sleep(700);
+  await tab('소모임'); await sleep(700);
   const list = await paintOf(['card', '.club-card'], ['name', '.club-name']);
   await openClub('통통'); await sleep(800);
   await ev(`document.querySelector('input[aria-label="통통 멤버 추가"]').focus()`); await sleep(450);
@@ -3069,7 +3069,7 @@ check('다크에서 카드·자동완성 목록이 색을 바꾼다(색을 박�
   && darkPaint.name.fg !== lightPaint.name.fg,
   `${lightPaint.card?.bg} → ${darkPaint.card?.bg} / ${lightPaint.menu?.bg} → ${darkPaint.menu?.bg}`);
 const dc = [
-  ['동아리 카드 이름', contrast(darkPaint.name.fg, darkPaint.card.bg)],
+  ['소모임 카드 이름', contrast(darkPaint.name.fg, darkPaint.card.bg)],
   ['자동완성 줄', contrast(darkPaint.option.fg, darkPaint.menu.bg)],
   ['모임 출석 칩', contrast(darkPaint.chip.fg, darkPaint.chip.bg)],
 ];
@@ -3079,7 +3079,7 @@ check('다크에서도 글자가 배경에 묻히지 않는다', dc.every(([, v]
 await send('Emulation.clearDeviceMetricsOverride');
 
 // ── 읽기 실패 자리(D2 · 사용자 결정 2026-09-25) ────────────────────────────
-// 캐시 없는 첫 읽기가 실패하면 빈 한 벌(EMPTY_BUNDLE)로 '아직 만들어진 동아리가 없어요'를 세우지
+// 캐시 없는 첫 읽기가 실패하면 빈 한 벌(EMPTY_BUNDLE)로 '아직 만들어진 소모임이 없어요'를 세우지
 // 않고, 탭 자리에 사람 그림 + 토스트 첫 줄 + errorReason + '다시 시도'가 선다. 토스트는 없다.
 // 실패는 게스트 저장 자리를 망가뜨려 만든다(people: 1 → 목록 거르기에서 던진다).
 // **되돌리기**: groupsView의 `{baseFailed && (<Empty … groups-load-failed …>)}`를 지우면 첫 검사가,
@@ -3097,12 +3097,12 @@ await send('Emulation.clearDeviceMetricsOverride');
     const r = box?.getBoundingClientRect();
     return { box: !!box, text: box?.innerText || '', mark: !!box?.querySelector('svg'),
       tabs: document.querySelectorAll('.groups-tab').length,
-      empty: document.body.innerText.includes('아직 만들어진 동아리가 없어요'),
+      empty: document.body.innerText.includes('아직 만들어진 소모임이 없어요'),
       inView: !!r && r.left >= 0 && r.right <= innerWidth,
       toast: [...document.querySelectorAll('[data-toast]')].map(t => t.innerText) };
   })()`);
   check('모임 첫 읽기가 실패하면 탭 자리에 실패 두 줄과 다시 시도가 선다(D2 · 375)',
-    failed.box && failed.mark && failed.text.startsWith('내 순과 동아리를 불러오지 못했어요')
+    failed.box && failed.mark && failed.text.startsWith('내 순과 소모임을 불러오지 못했어요')
     && failed.text.includes('다시 시도') && failed.tabs >= 2 && !failed.empty && failed.inView,
     JSON.stringify(failed));
   await sleep(500);
@@ -3118,9 +3118,9 @@ await send('Emulation.clearDeviceMetricsOverride');
   await send('Emulation.clearDeviceMetricsOverride');
 }
 
-// ── 2026-09-25 묶음: 다음 동아리 모임 · 모임/가이드 읽기 실패 자리 · 알림 딥링크 ──────────
-// ① 동아리 목록 카드에 `다음 동아리 모임 YY. M. D.` 한 줄 — 앞으로 잡힌 모임이 없으면 줄이 없다.
-// ② 동아리 상세의 모임을 못 읽으면 '예정된 모임이 아직 없어요'가 아니라 실패 두 줄 + 다시 시도(D2).
+// ── 2026-09-25 묶음: 다음 소모임 일정 · 모임/가이드 읽기 실패 자리 · 알림 딥링크 ──────────
+// ① 소모임 목록 카드에 `다음 소모임 일정 YY. M. D.` 한 줄 — 앞으로 잡힌 모임이 없으면 줄이 없다.
+// ② 소모임 상세의 모임을 못 읽으면 '예정된 모임이 아직 없어요'가 아니라 실패 두 줄 + 다시 시도(D2).
 // ③ 순모임 가이드를 못 읽으면 고르는 줄·'주보로 만들기'가 아니라 실패 자리(있는 가이드를 덮는 길을 막는다).
 // ④ 노트 공유 알림(note=)은 그 주보의 공유 노트를, 가이드 고정 알림(guide=)은 그 주보의 가이드를 편다.
 // 되돌리기: groupsClub의 `{!!next && (` 줄을 지우면 ①이, groupsView fetchMeetings의 catch에서
@@ -3137,20 +3137,20 @@ await send('Emulation.clearDeviceMetricsOverride');
   // ①
   await enter(ME6, 'light', `g.group_meetings.push({ id: 'mt9', group_id: 'gc2', meeting_date: '${AHEAD}', title: '다음 모임', attendance: [], note: null },
     { id: 'mt8', group_id: 'gc2', meeting_date: '${dayShift(KST_TODAY, 10)}', title: '그다음', attendance: [], note: null });`);
-  await tab('동아리'); await sleep(600);
+  await tab('소모임'); await sleep(600);
   const nextLine = await ev(`(() => {
     const card = (n) => [...document.querySelectorAll('.club-card')].find(c => c.querySelector('.club-name').textContent.trim() === n);
     return { gc2: card('말씀읽기')?.querySelector('.club-next-meet')?.textContent.trim() || '',
              gc1: !!card('통통')?.querySelector('.club-next-meet'),
              gc3: !!card('서부버튼')?.querySelector('.club-next-meet') };
   })()`);
-  check("동아리 카드에 '다음 동아리 모임 YY. M. D.' — 가장 이른 앞날 하나",
-    nextLine.gc2 === `다음 동아리 모임 ${shortLabel(AHEAD)}`, JSON.stringify(nextLine));
+  check("소모임 카드에 '다음 소모임 일정 YY. M. D.' — 가장 이른 앞날 하나",
+    nextLine.gc2 === `다음 소모임 일정 ${shortLabel(AHEAD)}`, JSON.stringify(nextLine));
   check('지난 모임만 있거나 모임이 없으면 그 줄이 없다', !nextLine.gc1 && !nextLine.gc3, JSON.stringify(nextLine));
 
   // ②
   await enter(ME6, 'light', `g.group_meetings = 1;`);
-  await tab('동아리'); await sleep(500);
+  await tab('소모임'); await sleep(500);
   await openClub('통통');
   await poll(`!!document.querySelector('.club-meet-failed')`, 5000);
   const meetFail = await ev(`(() => { const b = document.querySelector('.club-meet-failed');
@@ -3207,7 +3207,7 @@ await send('Emulation.clearDeviceMetricsOverride');
 }
 
 // ── 지난 모임의 활동 보고서 (0093 · 20차 묶음 ④ · 시안 4-C · 사용자 확정 2026-10-12) ──────────────
-// ① 칸은 **지난 모임에만**(다가오는 모임에는 없다) · 동아리장에게 '활동 보고서' + '보고서 작성'(진한 accent · 0117) + '파일 올리기'
+// ① 칸은 **지난 모임에만**(다가오는 모임에는 없다) · 소모임장에게 '활동 보고서' + '보고서 작성'(진한 accent · 0117) + '파일 올리기'
 // ② 올리면 그 모임의 줄이 서고(이름 · 크기 · 편집 · 지우기) 버튼은 연한 accent로
 // ③ '지난 보고서 가져오기'는 없다(사용자 결정 2026-10-22 — 작성 화면·엑셀 올리기로 충분)
 // ④ 못 올린 파일은 빨간 줄 + '다시 시도'(업무 첨부와 같은 큐) — 다시 시도하면 올라간다
@@ -3219,7 +3219,7 @@ await send('Emulation.clearDeviceMetricsOverride');
   const poll = async (expr, to = 8000) => { const t0 = Date.now(); while (Date.now() - t0 < to) { if (await ev(expr)) return true; await sleep(120); } return false; };
   const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   const RP1 = dayShift(KST_TODAY, -20), RP2 = dayShift(KST_TODAY, -6), RP3 = dayShift(KST_TODAY, 4);
-  // 올린 파일은 우리 이름으로 바뀐다(사용자 요청 2026-10-22 — '<동아리> 활동보고서(M월 D일).<확장자>' · 겹치면 ' 2') — 되돌리기: groupsView onPick의 이름 바꾸기를 빼면 ②가 깨진다
+  // 올린 파일은 우리 이름으로 바뀐다(사용자 요청 2026-10-22 — '<소모임> 활동보고서(M월 D일).<확장자>' · 겹치면 ' 2') — 되돌리기: groupsView onPick의 이름 바꾸기를 빼면 ②가 깨진다
   const RN = (d, n = 0) => `통통 활동보고서(${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일)${n ? ` ${n}` : ''}.xlsx`;
   const MEETS = `g.group_meetings.push(
     { id: 'rp1', group_id: 'gc1', meeting_date: '${RP1}', title: '보고서 칸 하나', attendance: [], note: null },
@@ -3239,7 +3239,7 @@ await send('Emulation.clearDeviceMetricsOverride');
 
   // ①
   await enter(ME6, 'light', MEETS);
-  await tab('동아리'); await sleep(600);
+  await tab('소모임'); await sleep(600);
   await openClub('통통'); await poll(`!!${card('보고서 칸 하나')}`);
   const shape = await ev(`(() => { const r = ${rep('보고서 칸 하나')}; const add = r?.querySelector('.club-meet-report-add'); return {
     past1: !!r, past2: !!${rep('보고서 칸 둘')}, ahead: !!${rep('보고서 칸 앞날')},
@@ -3251,11 +3251,11 @@ await send('Emulation.clearDeviceMetricsOverride');
   }; })()`);
   check('활동 보고서 칸은 지난 모임에만 — 다가오는 모임에는 없다', shape.past1 && shape.past2 && !shape.ahead, JSON.stringify(shape));
   // 0117(v5 3묶음 · 사용자 승인 시안 mock/b4): 진한 accent는 '보고서 작성'(앱 안 작성 화면이 원본) · '파일 올리기'는 연한 accent로 남는다
-  check("동아리장에게 '활동 보고서' 머리 + '보고서 작성'(진한 accent) · '파일 올리기'(연한) · 받는 파일은 엑셀·pdf",
+  check("소모임장에게 '활동 보고서' 머리 + '보고서 작성'(진한 accent) · '파일 올리기'(연한) · 받는 파일은 엑셀·pdf",
     shape.label === '활동 보고서' && shape.add === '파일 올리기' && !shape.solid && shape.write === '보고서 작성' && shape.writeSolid
       && /\.xlsx/.test(shape.accept) && /\.pdf/.test(shape.accept),
     JSON.stringify(shape));
-  check("동아리에 보고서가 하나도 없으면 '지난 보고서 가져오기'가 없다", shape.copy === 0 && shape.rows === 0, JSON.stringify(shape));
+  check("소모임에 보고서가 하나도 없으면 '지난 보고서 가져오기'가 없다", shape.copy === 0 && shape.rows === 0, JSON.stringify(shape));
 
   // ②
   check('파일을 고르면 올린다', (await pick('보고서 칸 하나', [['9월 보고서.xlsx', 2048, XLSX]])) === 'ok');
@@ -3304,7 +3304,7 @@ await send('Emulation.clearDeviceMetricsOverride');
   const SEEDED = `g.files = [{ id: 'rf1', meeting_id: 'rp1', name: '통통 활동보고서(9월).xlsx', size_bytes: 24576, mime_type: '${XLSX}',
     source: 'local', uploaded_by: 'u2', created_at: '${RP1}T03:00:00Z' }];`;
   await enter({ personId: 'p2', isMaster: false, isAdmin: false, roles: [] }, 'light', MEETS + SEEDED);
-  await tab('동아리'); await sleep(600);
+  await tab('소모임'); await sleep(600);
   await openClub('통통'); await poll(`!!${card('보고서 칸 하나')}`);
   const member = await ev(`(() => { const r = ${rep('보고서 칸 하나')}; return {
     has: !!r, other: !!${rep('보고서 칸 둘')},
@@ -3317,18 +3317,18 @@ await send('Emulation.clearDeviceMetricsOverride');
   check('구성원에게는 올리기·가져오기·편집·지우기가 없고, 보고서 없는 모임에는 칸 자체가 없다',
     member.buttons === 0 && member.other === false, JSON.stringify(member));
 
-  // ⑦ 폰 375 — 동아리장 · 긴 이름은 **가운데** 말줄임(꼬리 ` 제출용).xlsx`는 늘 선다) · 줄이 카드 밖으로 나가지 않는다
+  // ⑦ 폰 375 — 소모임장 · 긴 이름은 **가운데** 말줄임(꼬리 ` 제출용).xlsx`는 늘 선다) · 줄이 카드 밖으로 나가지 않는다
   // 띄어쓰기 없는 긴 모임 제목도 카드 안에서 접힌다 — 다가오는 모임(rp4)·지난 모임(rp5) 둘 다(2026-10-14 반응형 점검).
   // 되돌리기(2026-10-14 확인): meetingReport의 이름 줄을 `{row.name}` 한 칸 truncate로 되돌리면 tail이 비어 깨지고,
   // clubDetail 제목 칸에서 `min-w-0 [overflow-wrap:anywhere]`를 break-words로 되돌리면 제목이 카드 밖으로 나가 깨진다.
   const LONG_TITLE = '띄어쓰기없이아주길게이어지는한국어낱말띄어쓰기없이아주길게이어지는한국어낱말';
-  const LONG = `g.files = [{ id: 'rf2', meeting_id: 'rp1', name: '통통 동아리 2026년 가을 학기 활동보고서 최종 수정본 (회계 제출용).xlsx', size_bytes: 24576,
+  const LONG = `g.files = [{ id: 'rf2', meeting_id: 'rp1', name: '통통 소모임 2026년 가을 학기 활동보고서 최종 수정본 (회계 제출용).xlsx', size_bytes: 24576,
     mime_type: '${XLSX}', source: 'local', uploaded_by: 'u2', created_at: '${RP1}T03:00:00Z' }];
     g.group_meetings.push({ id: 'rp4', group_id: 'gc1', meeting_date: '${dayShift(KST_TODAY, 9)}', title: '${LONG_TITLE}', attendance: [], note: null },
       { id: 'rp5', group_id: 'gc1', meeting_date: '${dayShift(KST_TODAY, -2)}', title: '${LONG_TITLE}끝', attendance: [], note: null });`;
   await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 780, deviceScaleFactor: 2, mobile: true });
   await enter(ME6, 'light', MEETS + LONG);
-  await tab('동아리'); await sleep(600);
+  await tab('소모임'); await sleep(600);
   await openClub('통통'); await poll(`!!${rep('보고서 칸 하나')}?.querySelector('.club-meet-report-row')`);
   await sleep(300);
   const phone = await ev(`(() => { const c = ${card('보고서 칸 하나')}; const row = c?.querySelector('.club-meet-report-row'); if (!row) return { err: 'no-row' };
@@ -3365,7 +3365,7 @@ await send('Emulation.clearDeviceMetricsOverride');
   // 못 올린 빨간 줄의 이름도 **가운데** 말줄임(2026-10-14 반응형 점검 C3 · 48-d) — 끝을 자르면 `(회계 제출용).xlsx`가 사라졌다.
   // 되돌리기: meetingReport 빨간 줄의 MiddleName을 `{row.name}` 한 칸 truncate로 되돌리면 꼬리가 비어 깨진다.
   await ev(`crypto.randomUUID = () => { throw new Error('검사가 일부러 낸 실패'); }`);
-  await pick('보고서 칸 하나', [['통통 동아리 2026년 가을 학기 활동보고서 다시 올림 (회계 제출용).xlsx', 1024, XLSX]]);
+  await pick('보고서 칸 하나', [['통통 소모임 2026년 가을 학기 활동보고서 다시 올림 (회계 제출용).xlsx', 1024, XLSX]]);
   await poll(`!!${rep('보고서 칸 하나')}?.querySelector('.club-meet-report-failed')`);
   await ev(`delete crypto.randomUUID`);
   const failName = await ev(`(() => { const f = ${rep('보고서 칸 하나')}?.querySelector('.club-meet-report-failed'); if (!f) return { err: 'no-failed' };
@@ -3380,12 +3380,12 @@ await send('Emulation.clearDeviceMetricsOverride');
 
   // 넓은 화면의 사람 칸(시안 Assign.dc · 2026-10-14 반응형 점검 C3 · PITFALLS 52-d): 1024부터 칸 폭을 260px로 묶는다 — 1920에서 칸이
   // 370px까지 늘어 이름과 '순 옮기기'·휴지통이 멀리 떨어졌다. **화면(구역) 폭은 그대로**(대시보드 폭 · 2026-09-01 결정 — max-w 금지).
-  // 폰은 예전처럼 한 칸이 통 폭을 다 쓴다. 동아리 상세의 구성원 칸도 같은 격자(PEOPLE_GRID)다.
+  // 폰은 예전처럼 한 칸이 통 폭을 다 쓴다. 소모임 상세의 구성원 칸도 같은 격자(PEOPLE_GRID)다.
   // 되돌리기: groupsParts PEOPLE_GRID의 `lg:` 갈래를 지우면 1920 칸이 260을 넘어 깨진다.
   {
     await send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1000, deviceScaleFactor: 1, mobile: false });
     await enter({ personId: 'p6', isMaster: true, isAdmin: true, roles: [] }, 'light');
-    await tab('동아리'); await sleep(600);
+    await tab('소모임'); await sleep(600);
     await openClub('통통'); await poll(`!!document.querySelector('.club-member')`);
     await sleep(300);
     const clubWide = await ev(`(() => { const g = document.querySelector('.club-people'); const card = g?.closest('.p-4');
@@ -3396,7 +3396,7 @@ await send('Emulation.clearDeviceMetricsOverride');
     const sunWide = await ev(`(() => { const row = document.querySelector('.sun-row'); const cells = [...row.querySelectorAll('.sun-member')];
       const far = cells.filter(c => c.querySelector('.sun-move')).map(c => Math.round(c.querySelector('.sun-drop').getBoundingClientRect().right - c.getBoundingClientRect().left));
       return { cells: cells.map(c => Math.round(c.getBoundingClientRect().width)), far, row: Math.round(row.getBoundingClientRect().width), vw: innerWidth }; })()`);
-    check('1920 — 순 편성·동아리 구성원의 사람 칸은 260px로 묶이고(조작이 이름 곁에) 구역 폭은 화면을 그대로 쓴다',
+    check('1920 — 순 편성·소모임 구성원의 사람 칸은 260px로 묶이고(조작이 이름 곁에) 구역 폭은 화면을 그대로 쓴다',
       sunWide.cells.length > 0 && sunWide.cells.every(w => w <= 260) && sunWide.far.every(x => x <= 260)
       && sunWide.row >= sunWide.vw - 80 && clubWide.cells.length > 0 && clubWide.cells.every(w => w <= 260) && clubWide.card >= sunWide.vw - 80,
       JSON.stringify({ sunWide, clubWide }));
@@ -3421,7 +3421,7 @@ await send('Emulation.clearDeviceMetricsOverride');
   const RD = dayShift(KST_TODAY, -9);
   await enter({ personId: 'p6', isMaster: false, isAdmin: false, roles: [] }, 'light',
     `g.group_meetings.push({ id: 'gw1', group_id: 'gc1', meeting_date: '${RD}', title: '칸 늘이기', attendance: [], note: null });`);
-  await tab('동아리'); await sleep(600);
+  await tab('소모임'); await sleep(600);
   await openClub('통통');
   const openForm = async () => {
     await poll(`!![...document.querySelectorAll('.club-meeting')].find(m => m.innerText.includes('칸 늘이기'))?.querySelector('[data-report-write]')`);

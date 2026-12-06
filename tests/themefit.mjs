@@ -51,7 +51,7 @@ const st = {
 await send('Page.enable'); await send('Runtime.enable');
 await send('Page.navigate', { url: URL_BASE }); await wait('Page.loadEventFired');
 await ev(`localStorage.setItem('church_app_v4', ${JSON.stringify(JSON.stringify(st))})`);
-// 동아리 상세의 지난 모임 활동 보고서(0093 · 20차 묶음 ④) — 동아리장(나)에게 파일 줄(긴 이름 · 올린 사람 · 편집 · 지우기)과
+// 소모임 상세의 지난 모임 활동 보고서(0093 · 20차 묶음 ④) — 소모임장(나)에게 파일 줄(긴 이름 · 올린 사람 · 편집 · 지우기)과
 // 보고서 없는 모임의 '파일 올리기'(진한 accent)가 같이 선다. 딥링크 g=로 상세를 곧장 연다(알림과 같은 길).
 // 되돌리기 검사: meetingReport의 '편집' 칩 글자색 text-accent-text를 text-fg-faint로 바꾸면 '12px 미만 faint'가 깨진다.
 {
@@ -59,7 +59,7 @@ await ev(`localStorage.setItem('church_app_v4', ${JSON.stringify(JSON.stringify(
   const grp = {
     me: { personId: 'tp1', isMaster: false, isAdmin: false, roles: [] },
     people: [{ id: 'tp1', name: '노준석', profile_id: 'tu1' }, { id: 'tp2', name: '천진영', profile_id: null }],
-    groups: [{ id: 'tfc1', type: 'club', name: '통통', year: null, leader_person_id: 'tp1', note: '통기타 동아리' }],
+    groups: [{ id: 'tfc1', type: 'club', name: '통통', year: null, leader_person_id: 'tp1', note: '통기타 소모임' }],
     group_members: [{ group_id: 'tfc1', person_id: 'tp1' }, { group_id: 'tfc1', person_id: 'tp2' }],
     club_applications: [],
     group_meetings: [
@@ -156,7 +156,7 @@ const SCREENS = [
   // D9의 최소 글자·흐린 글자는 앱 전체 규칙이라 v2 화면과 전역 화면도 돈다(2026-09-25)
   ['내 업무', '/?p=myTasks'], ['전체 일정', '/?p=schedule'], ['홈', '/?p=home'], ['예배', '/?p=worship'],
   ['말씀', '/?p=word'], ['모임', '/?p=groups'], ['멤버', '/?p=members'],
-  ['동아리 활동 보고서', '/?p=groups&g=tfc1'],
+  ['소모임 활동 보고서', '/?p=groups&g=tfc1'],
 ];
 
 for (const [theme, themeLabel] of [['light', '라이트'], ['dark', '다크']]) {

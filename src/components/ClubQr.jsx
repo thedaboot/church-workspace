@@ -6,13 +6,13 @@ import { failText } from '../services/errorText.js';
 import { CARD_STYLE, BTN, BTN_QUIET, WITH_ICON } from './groupsParts.jsx';
 
 // ============================================================================
-// 동아리 가입 신청 QR — 발급 · 카카오톡 공유 · 이미지 저장 · 링크 복사
+// 소모임 가입 신청 QR — 발급 · 카카오톡 공유 · 이미지 저장 · 링크 복사
 // ----------------------------------------------------------------------------
-// 여는 자리는 동아리 상세의 머리줄이고, 여는 사람은 **그 동아리를 고칠 수 있는
-// 사람**(마스터·관리자·그 동아리장 — groups.js canEditClub · 0039 groups_update)이다.
+// 여는 자리는 소모임 상세의 머리줄이고, 여는 사람은 **그 소모임을 고칠 수 있는
+// 사람**(마스터·관리자·그 소모임장 — groups.js canEditClub · 0039 groups_update)이다.
 // 부르는 쪽이 그 판정을 하고 여기서는 다시 재지 않는다.
 //
-// 주소는 `/s/c/<동아리 id>?apply=1`이다. 그 자리(api/share.js type 'c')가 카카오톡이
+// 주소는 `/s/c/<소모임 id>?apply=1`이다. 그 자리(api/share.js type 'c')가 카카오톡이
 // 읽는 OG 카드를 그려 주고, 사람은 `/?p=groups&g=<id>&apply=1`로 넘어간다 —
 // 로그인이 필요하면 auth.jsx가 그 주소를 기억했다가 로그인 뒤에 되돌린다.
 // 모임 화면이 그 값을 읽어 신청까지 한다(views/groupsView.jsx · services/entryQuery.js).
@@ -71,7 +71,7 @@ export function ClubQrModal({ club, onClose }) {
   return <QrCardModal name={club.name} label="가입 신청 QR" url={url} short={shortUrl(url)} copied="신청 링크를 복사했어요" onClose={onClose} />;
 }
 
-// QR 카드 모달 한 벌 — 동아리 가입 신청(위)과 새가족·워크스페이스 가입 QR(components/joinQr.jsx · 0120)이 같이 쓴다.
+// QR 카드 모달 한 벌 — 소모임 가입 신청(위)과 새가족·워크스페이스 가입 QR(components/joinQr.jsx · 0120)이 같이 쓴다.
 // header는 카드 위에 서는 것(가입 QR의 [새가족 | 기존 멤버] 토글).
 export function QrCardModal({ name, label, url, short, copied, header = null, onClose }) {
   const [mods, setMods] = useState(null);    // { n, dark: [[r, c], …] }

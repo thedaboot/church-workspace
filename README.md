@@ -34,7 +34,7 @@ npm run verify -- <이름>   # 검증 스위트 — 고친 것과 관련된 것�
   주소로 가져오고, **송폼·큐시트**를 붙이고, 출석을 체크하고, 예배 노트를 내 순에 공유합니다.
 - **말씀** — QT(읽기표 본문 → 묵상 → 더다붓에 공유하기 · 나만 보는 잔디 · 종이) ·
   성경 읽기(본문 · 검색 = 그대로 나오는 절 + AI가 찾은 구절(AI가 실패하면 뜻이 가까운 절) · 북마크 · 절 형광펜).
-- **모임** — 내 순(구성원·출석·공유된 노트·**순모임 가이드**) · 동아리(가입 신청·모임·
+- **모임** — 내 순(구성원·출석·공유된 노트·**순모임 가이드**) · 소모임(가입 신청·모임·
   지난 모임의 활동 보고서(엑셀 올리기·구글 시트 편집·지난 보고서 가져오기)·리더 도구·신청 QR) · 순 편성.
 - **명단** — 계정 없이도 청년 전체를 등록하고 가입한 사람을 명단에 연결합니다
   (멤버 화면의 `[가입자 | 청년 명단]` 탭). 한 사람의 여러 계정은 합칠 수 있습니다.
@@ -160,17 +160,17 @@ public/bible/  개역한글 66권 json(책 단위 청크)
 | `0032_comment_reactions` | 댓글 반응(하트·따봉·체크) | ✅ |
 | `0033_card_completed_at` | `cards.completed_at` — 업무를 끝낸 시각 | ✅ |
 | `0034_fix_completed_at_backfill` | 0033의 백필이 한 일을 바로잡는다 | ✅ |
-| `0035_people_and_groups` | v2 명단(`people` — 계정 없이도 등록) · 연도별 직분 · 순·동아리 한 벌(`groups`) · 가입 신청 · 모임 | ✅ |
+| `0035_people_and_groups` | v2 명단(`people` — 계정 없이도 등록) · 연도별 직분 · 순·소모임 한 벌(`groups`) · 가입 신청 · 모임 | ✅ |
 | `0036_worship_and_word` | v2 예배(`services`·`attendance`·예배 노트) · 말씀(QT 일정·묵상·`bible_state`) | ✅ |
-| `0037_roster_seed` | 명단 시드 53명(순 6 · 동아리 5 · 직분) | ✅ |
-| `0038_qt_plan_and_polish` | QT 읽기표 2026·2027 시드 · 동아리 카드 순서 · 절 형광펜 | ✅ |
-| `0039_sun_guides_and_perms` | 순 편성·동아리 정보 수정 자격 · 순모임 가이드 `sun_guides` | ✅ |
+| `0037_roster_seed` | 명단 시드 53명(순 6 · 소모임 5 · 직분) | ✅ |
+| `0038_qt_plan_and_polish` | QT 읽기표 2026·2027 시드 · 소모임 카드 순서 · 절 형광펜 | ✅ |
+| `0039_sun_guides_and_perms` | 순 편성·소모임 정보 수정 자격 · 순모임 가이드 `sun_guides` | ✅ |
 | `0040_people_sun_exempt` | `people.sun_exempt` — 순 편성 대상이 아닌 사역자(이름을 코드에 안 박으려고) | ✅ |
-| `0041_groups_unique_name` | 같은 이름 막기 — 순은 같은 해 안에서만, 동아리는 전체 | ✅ |
+| `0041_groups_unique_name` | 같은 이름 막기 — 순은 같은 해 안에서만, 소모임은 전체 | ✅ |
 | `0042_service_edit_perms` | `can_edit_service()` — 주보 작성·수정 자격 | ✅ |
 | `0043_people_roles_split` | 직분을 하나에서 다섯으로(부장·회장·총무·리더순장·리더팀장) · 교역자는 `people.is_pastor` | ✅ |
 | `0044_services_praise_leader` | `services.praise_leader` — 찬양 인도자 | ✅ |
-| `0045_perms_2026_09_05` | 권한 다섯 손질 — 주보·순 편성에 교역자 · 전체 출석 자격 · 동아리 멤버 · 마스터가 남의 묵상 삭제 | ✅ |
+| `0045_perms_2026_09_05` | 권한 다섯 손질 — 주보·순 편성에 교역자 · 전체 출석 자격 · 소모임 멤버 · 마스터가 남의 묵상 삭제 | ✅ |
 | `0046_services_praise_playlist` | `services.praise_playlist_url` — 재생목록 주소 정규화 저장 | ✅ |
 | `0047_service_files` | 주보 송폼 — `files.service_id`(+`card_id`와 배타 CHECK) · `services.drive_folder_id` · `files` RLS를 업무/주보 갈래로 | ✅ |
 | `0048_touch_last_seen_now` | `touch_last_seen()` — 다녀간 시각을 기기 시계가 아니라 서버 `now()`로 | ✅ |
@@ -203,7 +203,7 @@ public/bible/  개역한글 66권 json(책 단위 청크)
 | `0075_card_status_ongoing` | 업무 상태 `ongoing`(상시) 허용 — 값만, 기존 행은 그대로 | ✅ |
 | `0076_approved_notification` | 알림 종류 `approved`(가입이 승인되었어요) — 체크 제약 + INSERT 정책(관리자만 넣는다) | ✅ |
 | `0077_guide_pinned_notice` | 순모임 가이드 고정 알림 — 알림 종류 `guide_pinned`(CHECK + INSERT 정책) · `sun_guides.pin_notified_at`(가이드당 한 번만 보낸다) | ✅ |
-| `0078_meeting_tomorrow_notice` | 동아리 모임 전날 알림 — 알림 종류 `meeting_tomorrow`(CHECK만 · 서버가 서비스 키로 넣어 INSERT 정책은 그대로) | ✅ |
+| `0078_meeting_tomorrow_notice` | 소모임 일정 전날 알림 — 알림 종류 `meeting_tomorrow`(CHECK만 · 서버가 서비스 키로 넣어 INSERT 정책은 그대로) | ✅ |
 | `0079_feed_published_at` | 최근 활동에 섞는 업무 밖 움직임의 시각·사람 — `services.published_at`·`published_by`(발행으로 바뀔 때 트리거가 채운다 · 옛 발행본은 발행 알림으로 백필) · `group_meetings.created_by`(기본값 effective_uid()) | ✅ |
 | `0080_bible_reads` | (0095에서 걷음) 이번 주 이 장을 본 사람 — `bible_reads(profile_id, chapter_key, week_start)`(주일 시작 · 읽기 승인 전원 · 쓰기·지우기 본인 · 지난주 줄은 11:30 배치가 지운다) · `bible_state.share_reads`(나도 나누기 · 기본 켬) | ✅ |
 | `0081_service_cover` | 주보 표지 사진 — `files.kind`에 `cover`(주보당 한 장 · 그 주보의 드라이브 폴더) · `services.cover_focus_y`(보일 세로 위치 0~1 · 기본 .5) | ✅ |
@@ -218,7 +218,7 @@ public/bible/  개역한글 66권 json(책 단위 청크)
 | `0090_wiki_master_only` | 위키 고치기는 문장까지 마스터만 · 자주 묻는 질문 장(`faq`)과 그 장의 고친 줄은 마스터만 읽는다 |
 | `0091_dabooti_evals` | 다붓이 회귀 질문 묶음(`dabooti_evals` · 질문 · 앞 대화 · 기대 결과 · 꼭/나오면 안 되는 말 · 마지막 결과) — 정책 없음(서버만 · 실명이 있어 레포 밖) · `scripts/dabooti-eval.mjs` |
 | `0092_project_visibility` | 리더만 보는 프로젝트 — `projects.visibility`(all · leaders) · 함수 `is_leader`·`can_see_project`·`can_see_card`·`hidden_ids`(정책이 질의마다 한 번)·`leader_profile_ids` · 업무·댓글·첨부(업무 갈래)·활동·담당·링크·반응·같이 쓰기·doc_vec·같이 쓰기 채널·레거시 첨부 버킷 정책을 `alter`로 조임(정책 수 그대로) · 보호 트리거 둘(비리더는 visibility·업무 옮기기 되돌림) | ✅ |
-| `0093_meeting_files` | 동아리 모임 활동 보고서 — `files.meeting_id`(모임을 지우면 같이 · 주인은 업무·주보·모임 셋 중 하나 CHECK) · `group_meetings.drive_folder_id` · 함수 `can_edit_meeting`(관리자 또는 그 동아리장 — 0035와 같은 식) · files 모임 갈래 정책(읽기 승인 전원 · 쓰기 permissive 하나 + restrictive 셋 — 기존 정책 넷은 그대로) | ✅ |
+| `0093_meeting_files` | 소모임 일정 활동 보고서 — `files.meeting_id`(모임을 지우면 같이 · 주인은 업무·주보·모임 셋 중 하나 CHECK) · `group_meetings.drive_folder_id` · 함수 `can_edit_meeting`(관리자 또는 그 소모임장 — 0035와 같은 식) · files 모임 갈래 정책(읽기 승인 전원 · 쓰기 permissive 하나 + restrictive 셋 — 기존 정책 넷은 그대로) | ✅ |
 | `0094_vision_maker` | 직분 '비전 메이커'(`people_roles.role` `vision_maker` — 청년부 간사 · 임원진 아님 · `is_officer()`에서 뺀다) · 데이터(김우한 집사님 명단 줄·직분·위키 '자주 쓰는 말')는 레포 밖 SQL | ✅ |
 | `0095_drop_bible_reads` | 0080 걷음(사용자 결정 2026-10-12) — `bible_reads` 표 · `bible_state.share_reads` 칸을 지운다. 되돌리기는 0080을 다시 돌린다 | ✅ |
 | `0096_doc_vec_wiki_service` | 다붓이 검색 모드(`DABOOTI_RETRIEVE`) 근거 — `doc_vec`에 위키 장(`page_id` · faq 제외)·발행 주보(`service_id`) 종류 · `source_id` text 생성 칸 · `match_docs`에 kinds(없으면 옛 세 종류만) | ✅ |
@@ -238,7 +238,7 @@ public/bible/  개역한글 66권 json(책 단위 청크)
 | `0112_events` | 행사 일정(전체 일정의 '행사' 칸 · 사용자 승인 시안 mock/b2) — `events`(예배·행사·수련회 · 시작일~종료일 · 장소 · 메모) · `event_tasks`(관련 업무 · 양쪽 cascade) · `event_feeds`(행사 내 달력 · 사람마다 한 줄 · 쓰기는 서버만) · `save_event`(행사 + 관련 업무 한 트랜잭션 · 리더진 + 마스터만) · 읽기 승인 전원 · 쓰기 리더진 + 마스터 · events·event_tasks 실시간. **푸시보다 먼저 적용**(PITFALLS 65-a) |
 | `0113_ops_desk` | 관리자 메뉴 · 피드백 전송 · 알림 종류별 설정(사용자 승인 시안 mock/b3) — `feedback`(넣기 승인된 본인 · 읽기 본인 + 마스터 · 상태는 `set_feedback_status`(마스터 · 처음 해결만 `feedback_fixed` 알림)) · 비공개 버킷 `feedback`(본인 폴더 · 마스터 읽기) · `client_errors`(`report_client_error` upsert · 10분 20줄 · 하루 3000줄) · `ai_timings`(묻는 사람 칸 없음 · 서버 키) · `admin_audit`(잠금·보는 사람·삭제/복원·승인·직분 트리거) · `profiles.notif_off` + 끈 종류는 넣지 않는 BEFORE INSERT 트리거(`notif_slot` = notifyPrefs 표 · PITFALLS 67-a) · 90일/1년 보존 크론. **푸시보다 먼저 적용** |
 | `0114_comment_pin_resolve` | 댓글 고정·해결(최상위 댓글만 · 사용자 승인 시안 mock/b3) — `comments.pinned_at·pinned_by·resolved_at·resolved_by` · `set_comment_pin`(쓴 사람·담당자·마스터·관리자) · `set_comment_resolved`(댓글 쓸 수 있는 사람) — 둘 다 definer · 잠긴 업무·숨은 업무 42501 · 답글 22023 · 칸은 보호 트리거가 지킨다(표 update로는 못 바꾼다) · 정책은 그대로. **푸시보다 먼저 적용** |
-| `0117_club_reports` | 동아리 활동 보고서 작성 · 지원비 지급(사용자 승인 시안 mock/b4 · v5 3묶음) — `club_reports`(모임마다 · 글 칸 넷 · 계좌 · 사진 경로 두 묶음 · `file_id` = 저장할 때마다 새로 만든 엑셀 · 읽기는 그 모임을 고칠 수 있는 사람 · 마스터 · 총무 — 계좌가 있어 구성원에게 닫는다) · `club_support_payments`(쓰기는 `set_support_paid` — 마스터·총무만 42501) · 비공개 버킷 `club-reports`(`<meeting_id>/<uuid>.jpg` · `club_report_meeting`) |
+| `0117_club_reports` | 소모임 활동 보고서 작성 · 지원비 지급(사용자 승인 시안 mock/b4 · v5 3묶음) — `club_reports`(모임마다 · 글 칸 넷 · 계좌 · 사진 경로 두 묶음 · `file_id` = 저장할 때마다 새로 만든 엑셀 · 읽기는 그 모임을 고칠 수 있는 사람 · 마스터 · 총무 — 계좌가 있어 구성원에게 닫는다) · `club_support_payments`(쓰기는 `set_support_paid` — 마스터·총무만 42501) · 비공개 버킷 `club-reports`(`<meeting_id>/<uuid>.jpg` · `club_report_meeting`) |
 | `0118_support_paid_message` | `set_support_paid` 거절 문구만 '지원비 지급은 총무만 체크할 수 있어요'(마스터는 직분이 아니다 · 사용자 결정 2026-10-21 · 판정은 그대로) |
 | `0119_people_newcomer` | `people.newcomer_at`(새신자로 온 날 · null = 아님) — 연말 보고의 새신자는 이 칸으로 센다(명단에 늦게 든 사람이 다 새신자는 아니다 · 사용자 결정 2026-10-21) · 데이터: 문정원 |
 
@@ -256,7 +256,7 @@ public/bible/  개역한글 66권 json(책 단위 청크)
 ## 딥링크 · 공유 · 환경변수
 
 - `/?p=<projectId>` — 그 프로젝트 보드(`&t=<taskId>`로 업무 창까지) · `/?p=worship&s=<serviceId>` —
-  주보 상세 · `/?p=groups&g=<groupId>` — 동아리 상세(`&apply=1`이면 로그인 뒤 가입 신청까지).
+  주보 상세 · `/?p=groups&g=<groupId>` — 소모임 상세(`&apply=1`이면 로그인 뒤 가입 신청까지).
   알림의 딥링크가 이 모양이고(`notifications.link`), 앱 안에서 이동하면 주소창이 따라 바뀝니다.
 - `/s/p/<projectId>` · `/s/t/<taskId>` · `/s/c/<groupId>` — 공유 링크. 크롤러에는 OG 메타
   HTML을, 사람에게는 앱으로 리디렉션을 줍니다(`api/share.js` · CDN에 두지 않음 — 잠금·리더만 보기가 바로 걸리게).
@@ -265,7 +265,7 @@ public/bible/  개역한글 66권 json(책 단위 청크)
   추측할 수 없고 만료가 없습니다. `api/service-view.js`가 필요한 칸만 읽어 `service-view.html`에 끼워 보내고
   (OG: 설교 제목 · 날짜 · 표지 사진/절기 색), 틀리거나 발행 전이면 404 짧은 페이지입니다. 앱의 주보 탭 '링크로 공유'가 이 주소를 받습니다.
 - `/api/push` — POST는 앱이 알림을 만든 직후, GET은 Vercel Cron이 부릅니다(`vercel.json`의
-  `crons` — 23:00 UTC = 08:00 KST 마감 임박, 그 뒤 문서 임베딩 증분 · `?job=worship`은 02:30 UTC = 11:30 KST 오늘 예배, 이어서 내일 동아리 모임 ·
+  `crons` — 23:00 UTC = 08:00 KST 마감 임박, 그 뒤 문서 임베딩 증분 · `?job=worship`은 02:30 UTC = 11:30 KST 오늘 예배, 이어서 내일 소모임 일정 ·
   `?job=embed`는 임베딩만 손으로 부르는 길).
 
 | 변수 | 용도 | 노출 |

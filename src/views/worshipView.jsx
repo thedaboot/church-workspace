@@ -63,7 +63,7 @@ const KINDS = [
 // 자리에서는 두 칸이 한눈에 대비되어야 한다.
 const KIND_SEG = [[false, '주일예배'], [true, '다른 예배']];
 
-// 생성기의 칸 높이(NEW_H)·날짜 트리거 모양(DATE_TRIGGER)은 동아리 모임 만들기와 한 벌이다(groupsParts).
+// 생성기의 칸 높이(NEW_H)·날짜 트리거 모양(DATE_TRIGGER)은 소모임 일정 만들기와 한 벌이다(groupsParts).
 
 // 모션을 꺼 둔 사람에게는 등장·퇴장을 걸지 않는다(§4.2 · 판정은 hooks/useReducedMotion.js 한 벌)
 const CLOSE_MS = 150;
@@ -210,7 +210,7 @@ function KindPicker({ other, onPick }) {
 // 이름 칸은 '다른 예배'를 고를 때만 나온다.
 //
 // 다만 **짜임은 준다**(사용자 지적 2026-09-08: 375px에서 뒤죽박죽으로 읽힌다). 칸마다
-// 라벨을 얹어 무엇을 정하는 자리인지 말하는 것은 동아리 만들기 카드와 같은 문법이다
+// 라벨을 얹어 무엇을 정하는 자리인지 말하는 것은 소모임 만들기 카드와 같은 문법이다
 // (groupsClub · LabeledField). 라벨은 사용법 안내가 아니라 칸 이름이다(§8).
 //
 // 줄은 폭이 정한다 — flex-wrap 하나에 맡기고 칸의 폭만 정해 준다:
@@ -246,7 +246,7 @@ function NewServiceForm({ onCreate, onCancel, closing = false }) {
         <LabeledField label="종류" className="worship-new-kind w-full sm:w-auto shrink-0">
           <KindPicker other={other} onPick={setOther} />
         </LabeledField>
-        {/* 이름 칸은 남는 폭을 먹되 **끝없이 늘지는 않는다**(동아리 만들기 카드와 같은
+        {/* 이름 칸은 남는 폭을 먹되 **끝없이 늘지는 않는다**(소모임 만들기 카드와 같은
             판단) — 1440px에서 그대로 두면 이름 한 줄을 적는 자리가 970px이 되어 '빈 띠'로
             읽힌다. 남은 폭은 만들기와 취소 사이로 간다(§8의 나가기 오른쪽). */}
         {other && (

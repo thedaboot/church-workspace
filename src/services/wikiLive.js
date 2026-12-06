@@ -22,7 +22,7 @@ const stemsOf = (team) => STEMS[team] || [team.replace(/팀$/, '')];
 // ── 장의 마디 ────────────────────────────────────────────────────────────────
 // → { kind: 'team'|'event'|'other', sections: [{ id, no, title, blocks, subs:[{ no, title, block }], live?, label? }], toc: [{ id, no, title, sub }] }
 //   live: 'members' · 'work' · 'prep' · 'related' — 화면이 지금 데이터로 그리는 마디(label은 머리 오른쪽 작은 글)
-const GROUP_TITLE = { 'weekly:leaders': '회의 기록', clubs: '동아리', sermon: '설교', songs: '찬양' };
+const GROUP_TITLE = { 'weekly:leaders': '회의 기록', clubs: '소모임', sermon: '설교', songs: '찬양' };
 export const LIVE_LABEL = { members: '현재 명단 기준', work: '현재 업무 기준', prep: '현재 업무 기준' };
 export function pageKind(page) {
   const id = String(page?.id || '');

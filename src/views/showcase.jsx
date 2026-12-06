@@ -74,7 +74,7 @@ const SHOWCASE = [
   { key: 'word', to: 'word', title: '말씀', cut: '/chars/book.webp', w: 196, h: 157,
     desc: ['오늘 QT 본문을 읽고', '묵상을 기록해요'] },
   { key: 'groups', to: 'groups', title: '모임', cut: '/chars/coffee.webp', w: 190, h: 153,
-    desc: ['우리 순, 우리 동아리의 명단과', '순모임 가이드를 확인해요'] },
+    desc: ['우리 순, 우리 소모임의 명단과', '순모임 가이드를 확인해요'] },
   { key: 'work', to: 'dashboard', title: '업무', cut: '/chars/laptop.webp', w: 189, h: 160,
     desc: ['내가 맡은 업무와', '프로젝트를 이어서 진행해요'] },
 ];

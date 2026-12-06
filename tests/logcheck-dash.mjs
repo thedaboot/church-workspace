@@ -1146,9 +1146,9 @@ const { TaskService } = await import(new URL('../src/services/domain.js', import
   });
   assert.deepStrictEqual(ex.map(r => [r.kind, r.head, r.text]), [
     ['service', '포도주 틀에서', '임성빈님이 이번 주 주보를 발행했어요'],
-    ['meeting', '통통 · 26. 9. 27.', '노준석님이 동아리 모임 일정을 잡았어요'],
+    ['meeting', '통통 · 26. 9. 27.', '노준석님이 소모임 일정을 잡았어요'],
     ['qt', '사사기 11:12-28', '김승찬님이 오늘 QT 묵상을 나눴어요'],
-  ], '발행한 사람을 모르는 주보 · 지워진 동아리의 모임은 서지 않는다');
+  ], '발행한 사람을 모르는 주보 · 지워진 소모임의 모임은 서지 않는다');
   assert.deepStrictEqual(ex.map(r => r.link), ['/?p=worship&s=s1', '/?p=groups&g=g1', '/?p=word']);
 
   // 섞기 — 시간순(최근 먼저) · 업무 밖 줄에도 점
@@ -1160,7 +1160,7 @@ const { TaskService } = await import(new URL('../src/services/domain.js', import
   assert.deepStrictEqual(mixed.filter(r => r.id.startsWith('svc')).map(r => r.fresh), [false, false], '내 발행·기준 전 발행에는 점이 없다');
   assert.strictEqual(T.FEED_FIRST, 5); assert.strictEqual(T.FEED_STEP, 10);
 
-  // 동아리 모임 — 오늘은 다가오는 쪽 · 가까운 날부터 / 지난 것은 최근부터
+  // 소모임 일정 — 오늘은 다가오는 쪽 · 가까운 날부터 / 지난 것은 최근부터
   const ms = [
     { id: 'a', meeting_date: '2026-09-12' }, { id: 'b', meeting_date: '2026-09-27' },
     { id: 'c', meeting_date: '2026-09-25' }, { id: 'd', meeting_date: '2026-09-01' }, { id: 'e', meeting_date: '2026-10-04' },

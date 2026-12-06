@@ -31,17 +31,17 @@ const SIZES = { desk: [1440, 900, 1, false], phone: [390, 844, 2, true] };
 const sizes = (arg('sizes', 'desk,phone')).split(',');
 const themes = (arg('themes', 'light,dark')).split(',');
 const CLICK = arg('click');
-const DEEP = has('deep');     // 첫 화면 대신 상세·창·탭(업무 창 · 주보 상세/수정 · 가이드 · 동아리 · 위키 장 · 인수인계 · 알림 · 검색 …)
+const DEEP = has('deep');     // 첫 화면 대신 상세·창·탭(업무 창 · 주보 상세/수정 · 가이드 · 소모임 · 위키 장 · 인수인계 · 알림 · 검색 …)
 const MOTION = has('motion'); // 마지막 누름을 애니메이션 1/10 속도로 틀고 0.25초마다 찍는다(실제 25ms 간격 · <화면>-<폭>-f<N>.png · 지금 테마 하나)
 
 const env = Object.fromEntries(readFileSync(new URL('../.env', import.meta.url), 'utf8').split('\n').map(l => l.trim())
   .filter(l => l && !l.startsWith('#') && l.includes('=')).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
 const db = GUEST ? null : createClient(env.VITE_SUPABASE_URL, env.SUPABASE_SECRET_KEY);
 
-// 화면 — 이름 · 주소 · (있으면) 연 뒤 누를 버튼 글자(주소로 못 여는 탭 — 모임 '동아리'). 프로젝트 보드는 실데이터면 가장 최근에 고친 진행 중 프로젝트로 채운다.
+// 화면 — 이름 · 주소 · (있으면) 연 뒤 누를 버튼 글자(주소로 못 여는 탭 — 모임 '소모임'). 프로젝트 보드는 실데이터면 가장 최근에 고친 진행 중 프로젝트로 채운다.
 const SCREENS = [
   ['home', ''], ['worship', '?p=worship'], ['word', '?p=word'],
-  ['groups', '?p=groups'], ['club', '?p=groups', '동아리'], ['welcome', '?p=groups&tab=welcome'],
+  ['groups', '?p=groups'], ['club', '?p=groups', '소모임'], ['welcome', '?p=groups&tab=welcome'],
   ['dashboard', '?p=dashboard'], ['mytasks', '?p=myTasks'], ['schedule', '?p=schedule'], ['members', '?p=members'], ['wiki', '?p=wiki'],
 ];
 if (arg('path')) SCREENS.splice(0, SCREENS.length, [arg('name', 'screen'), arg('path')]);

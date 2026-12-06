@@ -37,7 +37,7 @@
 
 - 만드는 자리: `mention`·`reply` = `cloudSync.notifyMentions`/`notifyComment` · `reaction` = `comments.jsx` (그 댓글의 **첫 반응 한 번만**) · `assign` =
   `controllers.handleSaveTask` · `due_soon`·`worship_today` = `api/push.js` GET(크론 둘이 `?job`으로 **같은 입구**를 나눠 쓴다 — Hobby는 크론 2개) ·
-  `service_published`·`note_shared` = `worship.js` · 동아리·모임 셋 = `groups.js`.
+  `service_published`·`note_shared` = `worship.js` · 소모임·모임 셋 = `groups.js`.
 - **문구는 `services/notifyText.js` 한 곳**(앱 목록과 잠금화면 푸시가 같은 함수를 본다). 딥링크는 `notifications.link`(0053).
 - 푸시는 `cloud.insertNotifications` 안에서 같이 보낸다 — 종류가 늘어도 따라오고 본인은 관문에서 거른다(§6-31-g).
 - **`showNotification`에 `renotify: true`가 있어야 한다**(`public/sw.js` · 2026-09-27 갤럭시 신고 '푸시는 오는데 진동이 없다') — tag가 `card:<id>`·`link:<주소>`라 같은 업무·같은 주소의 알림이 알림창에 남아 있으면 새 알림이 **소리·진동 없이** 갈아 끼워졌다. `tests/push`가 본다.
@@ -243,7 +243,7 @@
 9-aj. **라벨이 칸 위에 앉는 줄에서는 칸 높이를 맞춰야 한다**(`items-end`만으로는 이름표가 계단이 된다). 좁은 폭에서는 `order-*`로 제목을 먼저 세운다.
 9-ak. **참석 수의 기준 주보는 `groups.attendanceSunday`**(발행된 주일 중 오늘까지 왔고 출석 행이 있는 최근 것, 없으면 `pastSunday`)다. `latestSunday`는 **순모임 가이드 전용**(앞으로 올 주일 포함) —
     **다시 합치지 말 것.**
-9-al. **캐시 한 벌로 딥링크를 판정하면 안 된다** — 첫 한 벌은 stale이라 동아리 QR 신청이 그 프레임에 판정돼 사라졌다. 한 번 쓰고 버리는 값은 `!loading && !stale`(`bundleFresh`)까지 들고 있는다.
+9-al. **캐시 한 벌로 딥링크를 판정하면 안 된다** — 첫 한 벌은 stale이라 소모임 QR 신청이 그 프레임에 판정돼 사라졌다. 한 번 쓰고 버리는 값은 `!loading && !stale`(`bundleFresh`)까지 들고 있는다.
 9-am. **`.dc-nav`는 화면이 살아 있는 내내 붙어 있다** — 그 안의 모든 `dc-screen`은 계속 fade다. 화면 **안쪽** 이동에 방향을 주려면 겉 한 겹(`dc-nav dc-nav-fwd/back` + `key`)을 스스로
     만든다(`groupsClub.ClubsPanel`).
 9-an. **터치·좁은 화면에서는 `PersonPick` 목록을 포털이 아니라 칸 바로 아래 보통 흐름에 그린다** (`groupsParts.isTouchNarrow`) — **iOS 사파리는 키보드가 뜬 동안 fixed를 제자리에 안 그린다.** 데스크톱 포털은
@@ -459,7 +459,7 @@
     (`worshipAttendance`의 `Bone` — 보이지 않는 글자 위에 덮어 높이·폭을 글꼴 지표에서 얻는다). 그리고 Skeleton에 `rounded-full`을 넘기면
     자기 `rounded-md`가 이긴다(§6-9-bw) — 동그라미여야 하는 뼈는 `rounded-full!`(가입자 줄 얼굴 `RowSkeleton` · 예배 목록 칩 뼈 · 공유 피드 사람 칩 뼈 — 52-e).
 48-c. **`flex-wrap` 줄의 글 칸에 `break-words`만 주면 띄어쓰기 없는 긴 글이 상자 밖으로 나간다** — flex 칸의 최소 폭은 '가장 긴 낱말'이고
-    (한글은 keep-all이라 문장 전체가 한 낱말), overflow-wrap:break-word는 그 최소 폭을 줄이지 않는다. `min-w-0 [overflow-wrap:anywhere]`(동아리 모임 카드 제목).
+    (한글은 keep-all이라 문장 전체가 한 낱말), overflow-wrap:break-word는 그 최소 폭을 줄이지 않는다. `min-w-0 [overflow-wrap:anywhere]`(소모임 일정 카드 제목).
 48-d. **가운데 말줄임은 두 칸이다** — 앞 칸 `min-w-0 overflow-hidden text-ellipsis whitespace-pre` + 꼬리 칸 `shrink-0 whitespace-pre`(`groups.splitNameTail` ·
     모임 활동 보고서 이름). `whitespace-pre`가 없으면 띄어쓰기에서 갈린 앞 칸 끝 공백이 접혀 두 낱말이 붙어 보인다.
 48-e. **글 + 아이콘을 `inline-flex` 두 칸으로 두면 글이 접히는 순간 아이콘이 줄 오른쪽 끝으로 간다** — 접힌 글 칸은 줄 폭을 다 먹는다.
@@ -768,7 +768,7 @@
 **34-a.** **파일이 크면 폰에서 공유가 실패한다**(QR PNG는 10KB지만 주보 1쪽은 본문 전문이 들어 몇 MB다) — `MAX_PIXELS`를 하드 상한(16.7M)이 아니라 **4M**으로 잡고 PDF는 JPEG 0.85로 굽는다. 하드 상한은
     `toBlob`이 null을 주는 자리이고 **그 아래에서도 공유는 실패한다.**
 
-**34-b.** **`저장`이라고 적힌 버튼이 공유 시트를 열면 두 번 같은 일이다** — 폰에서는 내려받기가 막혀 결국 공유로 가므로 이름은 **'이미지로 공유'**·'PDF로 공유'다(동아리 QR은 공유 하나만 남겼다). 하는 일을 그대로 적는다.
+**34-b.** **`저장`이라고 적힌 버튼이 공유 시트를 열면 두 번 같은 일이다** — 폰에서는 내려받기가 막혀 결국 공유로 가므로 이름은 **'이미지로 공유'**·'PDF로 공유'다(소모임 QR은 공유 하나만 남겼다). 하는 일을 그대로 적는다.
 
 **34-c.** **합친 계정으로 로그인하면 '승인 대기'에 갇혔다** — 0059/0060은 데이터만 옮기고 로그인 신원은 그대로다. 0061의 `effective_uid()`가 그 자리를 메운다. **`auth.uid()`를 그대로 보는 자리를 새로 만들 때는
     "합친 계정이면?"을 한 번 물어 보세요.**
@@ -1135,7 +1135,7 @@ reduced-motion에서는 `::after`가 없어 animationend가 안 오므로 CSS가
     글을 쓰면 아래 댓글 입력 칸을 비킨다(`index.css` `html[data-kb] :has(> [data-cmt-box] :focus) > .cmt-input`). 글을 쓰는 동안(selectionchange)도 키보드가 올라올 때와 같은
     프레임 따라가기(비율 0.34 · 움직임 줄이기면 1)다 — `scrollIntoView`·`behavior: 'smooth'`는 여러 번 부르는 따라가기와 서로 민다(`tests/logcheck` 단정). 답글 칸이 **열릴 때**만은
     키보드가 없으니 `scrollIntoView({ block: 'nearest', behavior: 'smooth' })` 한 번(`comments.jsx` `revealReply` · 키보드가 떠 있으면 따라가기에 맡긴다).
-    `data-kb-keep`을 단 자리: 답글 칸 · 예배 노트 · 출석 메모 · 묵상(제목·글) · 동아리 모임 만들기 · 명단 사람 폼. 새 입력 묶음도 이 속성만 달면 된다. SE의 묵상 **제목**은 저장 줄이
+    `data-kb-keep`을 단 자리: 답글 칸 · 예배 노트 · 출석 메모 · 묵상(제목·글) · 소모임 일정 만들기 · 명단 사람 폼. 새 입력 묶음도 이 속성만 달면 된다. SE의 묵상 **제목**은 저장 줄이
     319px 아래라 자리가 없어 커서만 지킨다(③ 갈래 — 일부러).
 47-b. **본문 편집기의 @멘션 목록도 `useAnchoredPos`로 선다**(`MarkdownEditor.jsx`) — 예전에는 늘 `top: 커서 + 4`라 키보드가 떠 있으면 목록이 키보드 밑으로 들어갔다(업무 본문 · 예배 노트 · 묵상).
     앵커는 `{ getBoundingClientRect }` 가짜 상자로 **그때그때** `view.coordsAtPos(mention.to)`를 잰다 — 훅의 rAF 고리가 매 프레임 보니 키보드가 올라오거나 통이 굴러도 따라온다.
@@ -1191,7 +1191,7 @@ CSS로 같이 두면 숨은 칸이 검색 입구로 둘 잡힌다 · `tests/oneb
     **같은 '⋯'에 걸린 ConfirmPopover를 밖에서 연다**(`open` + `onOpenChange` · 열리면 첫 버튼 '취소'로 초점 · 닫히면 '⋯'로). 메뉴 초점: 열리면 첫 줄 ·
     ↑↓·Home·End · Esc는 useDismiss가 닫고 onKeyDown이 '⋯'로 초점을 돌린다(판이 사라지면 초점이 body로 떨어진다) · Tab은 닫고 '⋯'로. 첫 줄 초점은 rAF
     뒤에 준다(판이 그려지기 전이면 없다) — 손가락으로 연 사람에게는 `focus-visible`이 안 걸려 테두리가 서지 않는다(`tests/roster`).
-52-b. **[글 + 숫자 + 버튼]을 한 `flex-wrap` 줄의 형제로 두면 좁은 폭에서 버튼만 다음 줄 왼쪽에 떨어진다** — 동아리 모임 카드 머리. 접히는 것은
+52-b. **[글 + 숫자 + 버튼]을 한 `flex-wrap` 줄의 형제로 두면 좁은 폭에서 버튼만 다음 줄 왼쪽에 떨어진다** — 소모임 일정 카드 머리. 접히는 것은
     왼쪽 칸(날짜 nowrap + 제목) 하나로 묶고 인원·휴지통은 그 밖의 shrink-0 형제로(바깥 줄 `items-baseline` — 접힌 칸의 기준선은 첫 줄이라 인원이
     날짜 줄에 선다). 글자 없는 아이콘 버튼은 baseline이 아래 끝이라 `self-start -my-[3px]`로 날짜 줄 가운데에 맞췄다(실측 차 0.2px · `tests/groups` ⑦).
 52-c. **명단을 기다리는 동안 이름을 숨기는 자리는 종이(48-a)만이 아니다** — 같은 상세의 담당자 탭(얼굴도 — 명단이 오면 글자 원이 사진으로 바뀐다) ·
@@ -1199,7 +1199,7 @@ CSS로 같이 두면 숨은 칸이 검색 입구로 둘 잡힌다 · `tests/oneb
     `rosterReady`를 받아 글자만 `visibility: hidden`(`worshipDetail` HELD · `worshipStory` namesReady). 넘기면서 보기는 모든 장이 DOM에 있고 안 보이는 장은
     `invisible`이라 계산값으로는 못 가른다 — 검사는 **인라인** `style.visibility`를 본다(`tests/worship`).
 52-d. **`repeat(auto-fill, minmax(A, B))`의 칸 수는 최대(B)가 정해져 있으면 B로 센다** — 그래서 칸은 늘 B 폭이고 남는 자리는 줄 끝에 남는다(A는 통이
-    B보다 좁을 때만 쓰인다). 순 편성·동아리 구성원 칸(`groupsParts.PEOPLE_GRID`)은 1024부터 `minmax(min(100%,240px),260px)`, 그 밑은 예전
+    B보다 좁을 때만 쓰인다). 순 편성·소모임 구성원 칸(`groupsParts.PEOPLE_GRID`)은 1024부터 `minmax(min(100%,240px),260px)`, 그 밑은 예전
     `minmax(min(100%,17rem),1fr)` 그대로(폰은 한 칸이 통 폭). **화면 폭에는 max-w를 걸지 않는다**(2026-09-01 사용자 결정 · `tests/groups`가 구역 폭도 본다).
 52-e. **동그라미 뼈는 `rounded-full!`** — 48-b의 남은 두 자리(예배 목록 거르기 칩 셋 · 공유 피드 사람 칩)를 고쳤고, `tests/handoff`가 소스에서
     `<Skeleton … rounded-full>`(느낌표 없이)을 찾으면 깨진다. `rounded-[Npx]` 뼈(9-bw의 여섯 곳)는 바꾸면 모양이 바뀌어 그대로다.
@@ -1281,7 +1281,7 @@ CSS로 같이 두면 숨은 칸이 검색 입구로 둘 잡힌다 · `tests/oneb
 scroll-margin-top 12px과 같다). 다붓이 답: **질문 말풍선부터 답 끝까지가 보이는 높이(아래 sticky 입력 줄 뺀)보다 크면 질문을 맨 위에**, 아니면 예전처럼 맨 아래.
 질문을 맨 위에 세울 때는 키보드 바닥 붙이기(`stickRef`)를 푼다(맨 아래가 아니다).
 
-**56-h.** **목록 → 상세 → 목록의 자리는 `hooks/useScrollMemory(inDetail)` 한 벌**(주보 목록 · 동아리 목록 · 폰 위키 첫 화면). 목록 자리는 **스크롤할 때마다 적어 둔다** — 상세로 바뀐 뒤에
+**56-h.** **목록 → 상세 → 목록의 자리는 `hooks/useScrollMemory(inDetail)` 한 벌**(주보 목록 · 소모임 목록 · 폰 위키 첫 화면). 목록 자리는 **스크롤할 때마다 적어 둔다** — 상세로 바뀐 뒤에
 재면 이미 상세 높이에 눌린(clamp) 값이다. 그래서 **넘어가는 순간에 부르는 쪽이 main을 맨 위로 올리면 안 된다**(그 0이 목록 자리로 적힌다 — 위키 `go()`가 그래서 목록↔장에서는 안 올린다).
 돌아올 때는 즉시(움직이면 '어디로 가나'가 보인다) · 처음 마운트가 상세면(딥링크) 아무것도 안 한다 · App의 화면 바꿈 되돌리기(activeMenu)와는 겹치지 않는다(그건 뷰째 다시 마운트된다).
 
@@ -1302,7 +1302,7 @@ online을 기다렸다 한 번 새로 고친다(`main.jsx` — 10초 고리 판�
 **55-e.** **푸시 클릭은 focus가 먼저, 메시지가 뒤다**(`public/sw.js` `openInPlace`). `WindowClient.focus()`는 notificationclick 직후에만 허락된다 — 앱의 답을 1초 기다린 뒤 부르면 막힐 수 있다.
 답은 MessageChannel로 받고 **포트를 닫는다**(안 닫으면 노드 스위트 `push`가 끝나지 않는다). 앱은 못 여는 주소에 `{ ok: false }`로 곧바로 답한다 — 침묵이면 워커가 1초를 헛기다린다.
 앱 쪽 `openPushUrl`은 알림 종과 같은 길(업무 = handleSearchSelect · 딥링크 = handleOpenLink)이고, 새 업무 폼이 열려 있으면 덮지 않는다(ok:true만 — 폼을 지킨다).
-**55-f.** **순 편성 쓰기는 먼저 화면에 얹는다**(`groupsView` `runSunOp`·`applySunOps` · 동아리 순서 clubOrder와 같은 길). 얹기는 멱등이어야 한다 — 다시 읽은 한 벌에 같은 모양이 이미 있는 채로 한 번 더 얹힌다.
+**55-f.** **순 편성 쓰기는 먼저 화면에 얹는다**(`groupsView` `runSunOp`·`applySunOps` · 소모임 순서 clubOrder와 같은 길). 얹기는 멱등이어야 한다 — 다시 읽은 한 벌에 같은 모양이 이미 있는 채로 한 번 더 얹힌다.
 실패하면 얹은 것을 걷고 한 벌을 다시 읽는다(옮기기는 넣기만 되고 빼기가 막힌 반쪽일 수 있다).
 **줄(`dc-row`)에 opacity를 걸면 안 먹는다** — 등장 애니메이션이 `both`라 끝 키프레임의 opacity 1을 붙든다. 흐림은 안쪽 칸들에(`[&>*]:opacity-60`).
 옮긴 칩의 FLIP(`useMovedChips`)은 칩을 `display: contents` 감싸개(`data-pid`·`data-gid`)로 찾고, **순(gid)이 바뀐 사람만** 움직인다(넣기·빼기·연도 바꾸기는 옛 자리가 없거나 상관없다).
@@ -1527,7 +1527,7 @@ App의 `lazyView`가 **마운트할 때 한 번** 고른다 — 와 있으면 Su
 읽는 도중에 끝난 쓰기는 그 읽기에 실렸는지 모른다(곧 그 쓰기의 에코가 온다). 전체 재조회는 걷는 대신 스토어 값을 싣는다(LOAD_STATE는 통째로 갈아 끼운다). 실패한 쓰기를 되돌리는 것은 여전히 부르는 쪽(`rollbackPatch`)이다.
 같은 까닭으로 **같은 카드의 쓰기는 한 줄로 선다**(`cloudSync.cardUpsertCloud`의 `await before` — 예전에는 하위 업무만 기다렸다 · `cardOrderCloud`도 그 카드의 앞 쓰기 뒤에). 검사 `logcheck-task` · `assignees`.
 
-**70-b.** **배열 전체를 쓰는 토글은 줄 세우고, 실패하면 그 한 번만 되돌린다**(`optimistic.createSerialToggles` · `groupsView` 동아리 모임 출석). 칩 하나에 출석 배열 전체를 쓰므로 빨리 누르면 늦게 닿은 옛 배열이 이겼고,
+**70-b.** **배열 전체를 쓰는 토글은 줄 세우고, 실패하면 그 한 번만 되돌린다**(`optimistic.createSerialToggles` · `groupsView` 소모임 일정 출석). 칩 하나에 출석 배열 전체를 쓰므로 빨리 누르면 늦게 닿은 옛 배열이 이겼고,
 앞 쓰기가 실패하면 "누르기 전 배열"로 되돌려 뒤에 누른 것까지 지웠다. 쓰기는 **보낼 때의 지금 배열**을 보내고, 실패하면 그 사람 칸이 아직 내가 누른 값일 때만 뒤집는다 — 되돌린 배열은 줄의 다음 쓰기가 실어 간다.
 지금 배열은 렌더를 기다리지 않게 ref(`attNow`)가 들고 있다가 줄이 비면 놓는다. 검사 `logcheck-task`.
 
@@ -1561,7 +1561,7 @@ App의 `TipHost` 하나가 문서에서 받는다 — 처음 것만 500ms 뒤 .1
 ### 면 — 모서리 · 그림자 · 선 · 끝 흐림 · 종이 결 · 칸 모양 (UI 다듬기 2차 S2~S11 · 2026-10-27)
 **73-a.** **그림자 색조는 `--app-shadow-tint`(rgb 세 값) 한 곳이고, 두 단의 식은 `:root, .shadow-tint`에 적는다**(index.css '그림자 식'). 사용자 속성 안의 `var()`는 **그 속성을 적은 요소에서 풀려** 값으로 내려간다 —
 식을 뿌리에만 두면 칸에서 색조를 바꿔도 이미 풀린 그림자가 내려와 물들지 않는다. 영역 색이 있는 칸은 `.shadow-tint`를 달고 `--app-shadow-tint`만 바꾼다(지금은 절기 색 예배 카드 —
-`--season-*-sh` · 동아리·성경은 영역 색이 아직 없다). 색조 **숫자**를 바꿀 때(C3)는 `--app-shadow-tint` 두 줄(라이트·다크)만 고친다. 빛은 위에서 하나 — 새 층도 x 0 · y만 아래로(handoff S5가 단정).
+`--season-*-sh` · 소모임·성경은 영역 색이 아직 없다). 색조 **숫자**를 바꿀 때(C3)는 `--app-shadow-tint` 두 줄(라이트·다크)만 고친다. 빛은 위에서 하나 — 새 층도 x 0 · y만 아래로(handoff S5가 단정).
 S2 모서리: 떠 있는 판(팝오버·메뉴·창) 12px(`rounded-lg`) · 폰 시트 16px · 카드 12px(옛 10px). 10px로 남은 것은 큰 버튼과 업무 잠금 판(시안 ⑨ — handoff '잠금'이 단정)뿐이다.
 **73-b.** **데스크톱 상단 바(TopNav)는 로고·내 얼굴만 옅게(.8 · .6) 쉬고 바에 마우스를 올리면(`group/bar`) 또렷하다** — 메뉴 글자는 이미 muted라 더 낮추지 않는다(faint는 바탕 위 4.5:1 아래).
 쉬는 옅음은 `[@media(hover:hover)]`에만 — 터치 아이패드는 올릴 마우스가 없어 늘 옅게 남는다. 프로필 판이 열려 있는 동안은 얼굴을 또렷하게 둔다. **다붓이 알약은 물러나지 않는다**(입구). 굵기는 바꾸지 않았다(켜고 끌 때 폭이 바뀌어 옆 메뉴가 밀린다).
@@ -1610,7 +1610,7 @@ className으로 걸면 React가 줄의 className을 다시 쓰는 순간(펼침�
 **C2(세 값 → 계산)는 표·검사까지만 했다**: 계산식으로 바꾸면 토큰 계산값이 hex가 아니라 `oklch(…)`/`color(srgb …)` 문자열이 되어 hex를 읽는 검사·사본(navsmoke 첫 그림·logcheck-dash 대비·handoff C5·`paper`·`index.html`·`coedit SURFACE`)이 같이 흔들리고, 따뜻한 회색 가족의 색조가 밝기마다 80~92로 달라 색조 하나로는 C3 값을 8비트까지 같게 못 낸다. 고대비 테마를 만들 때 다시 본다.
 **77-f.** **다 찬 순간의 빛(C11)은 끝낸 몫 막대(`Bar`의 color가 `var(--app-brand-grad)`)에만, 보는 동안 100% 아래→100%가 되는 순간에만 한 번 지나간다** — 처음부터 100%로 뜬 막대는 조용하다(D4 · 대시보드를 열 때마다 번쩍이지 않게). 규칙 밖(강조색은 파랑 하나 · 승인 2026-10-27)이라 막대 두께(3~4px) 안에만 쓴다 — 큰 판·버튼에 옮기지 않는다.
 시안은 배경 위치(@property)를 움직였지만 여기서는 빛 띠 한 장(`.dc-bar-sweep`)을 **transform으로 민다**(같은 값 · 합성만 · 통이 `overflow: hidden`으로 자른다 — 통에 `relative`가 있어야 띠가 통 안에 선다). 진척도 칸은 폰·데스크톱 두 벌이 그려지고 한쪽이 숨는다 — 숨은 쪽은 애니메이션이 돌지 않아 `animationend`가 안 오므로 1.6초 시계로도 걷는다. 움직임 줄이기면 띠를 그리지 않는다.
-**C10(모임마다 색조)은 하지 않았다**: 동아리·순(`groups` 표)에 색 칸이 없고 코드에서 이름으로 색을 정하는 곳도 없다 — 색조를 고르려면 새 칸(마이그레이션)과 그 색을 고르는 화면·문구가 필요하다(사용자에게 물을 것).
+**C10(모임마다 색조)은 하지 않았다**: 소모임·순(`groups` 표)에 색 칸이 없고 코드에서 이름으로 색을 정하는 곳도 없다 — 색조를 고르려면 새 칸(마이그레이션)과 그 색을 고르는 화면·문구가 필요하다(사용자에게 물을 것).
 ### 움직임 M17~M21 (UI 다듬기 2차 · 2026-10-27)
 **76-a.** **회색 토글의 글자색은 버튼 color가 아니라 글 칸(`.dc-seg-l`)의 진한 겹(::after)을 흰 칸 자리로 잘라 바꾼다**(`segmented.jsx` `segClip` · 시안 M17 · 규칙 밖 clip-path — 승인).
 버튼 color를 누르는 순간 바꾸면 흰 칸이 .3s 동안 미끄러지는 사이 글자가 먼저 진해져 칸과 글이 어긋났다. 겹은 `content: attr(data-l)`이라 **글이 문자열인 칸만** 된다(아이콘·요소 칸은 예전처럼 버튼 색) —

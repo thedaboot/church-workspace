@@ -9,12 +9,12 @@ import { ensureClubDemo, renderReportFile, attachReports } from './clubReport.js
 import { demoOn } from './opsDemo.js';
 
 // ============================================================================
-// v2 모임 — 내 순 · 동아리(가입 신청 · 모임 출석) · 순 편성
+// v2 모임 — 내 순 · 소모임(가입 신청 · 모임 출석) · 순 편성
 // ----------------------------------------------------------------------------
 // 스펙 정본은 docs/V2.md §1(결정 1·2·3·7)·§2·§3, 저장 자리는 0035(groups ·
 // group_members · club_applications · group_meetings)와 0036(service_notes)이고
 // 자격은 0045가 마지막으로 갈아 끼웠다(can_manage_sun에 교역자 · group_members_write의
-// 동아리 갈래를 관리자까지).
+// 소모임 갈래를 관리자까지).
 //
 // **RLS가 권한의 진실이고 화면은 그걸 비춘다.** 여기 있는 판정(groupPerms ·
 // canManageClub)은 0035·0039·0045의 can_manage_sun()·groups_insert·groups_update·
@@ -23,7 +23,7 @@ import { demoOn } from './opsDemo.js';
 //
 // 명단·모임 읽기는 people.js 한 벌을 쓰고(다시 만들지 않는다), 예배 출석은 예배 줄기의
 // worship.js를 그대로 부른다. 이 파일은 그 위에 모임 화면이 필요로 하는 것만 얹는다:
-// 순·동아리 쓰기, 가입 신청, 모임 일정·출석·활동 보고서(0093), 내 순에 공유된 예배 노트 읽기.
+// 순·소모임 쓰기, 가입 신청, 모임 일정·출석·활동 보고서(0093), 내 순에 공유된 예배 노트 읽기.
 //
 // **남의 비공개 노트를 묻는 코드는 여기 없다**(결정 7). 공유 노트 조회는 언제나
 // shared_to_sun = true로 좁히고, 그 안에서 '올해 같은 순'을 가르는 것은 0036의
@@ -31,12 +31,12 @@ import { demoOn } from './opsDemo.js';
 //
 // **게스트 모드(supabase 없음)에서는 localStorage가 클라우드 자리를 대신한다** —
 // word.js·worship.js와 같은 방식이고 키만 다르다(church_groups_v1). 그래야 브라우저
-// 스위트가 가짜 순·동아리·신청으로 이 화면을 실제로 눌러 볼 수 있다(tests/groups.mjs).
+// 스위트가 가짜 순·소모임·신청으로 이 화면을 실제로 눌러 볼 수 있다(tests/groups.mjs).
 // 클라우드 경로(RLS·실데이터)는 사람이 확인해야 한다 — HANDOFF §3-6.
 // ============================================================================
 
-// position은 동아리 카드 순서다(0038). people.js의 fetchGroups는 이 칸을 읽지 않으므로
-// 동아리는 여기서 직접 읽는다 — 명단 계층은 예배·모임이 함께 쓰는 곳이라 건드리지 않는다.
+// position은 소모임 카드 순서다(0038). people.js의 fetchGroups는 이 칸을 읽지 않으므로
+// 소모임은 여기서 직접 읽는다 — 명단 계층은 예배·모임이 함께 쓰는 곳이라 건드리지 않는다.
 const GROUP_COLS = 'id, type, name, year, leader_person_id, note, position';
 const APP_COLS = 'id, group_id, person_id, status, created_at';
 const MEETING_COLS = 'id, group_id, meeting_date, title, attendance, note, drive_folder_id';
@@ -46,12 +46,12 @@ const MEETING_FILE_COLS = 'id, meeting_id, name, mime_type, size_bytes, source, 
 
 // ── 게스트 저장 자리 ────────────────────────────────────────────────────────
 const { all: guestAll, rows: guestRows, set: guestSet } = guestStore('church_groups_v1');
-// 미리보기 빌드(시안 mock/b4)는 처음 여는 브라우저에 동아리 시연 씨앗을 심는다(services/clubReport.ensureClubDemo)
+// 미리보기 빌드(시안 mock/b4)는 처음 여는 브라우저에 소모임 시연 씨앗을 심는다(services/clubReport.ensureClubDemo)
 ensureClubDemo();
 
 // ── 같은 순간에 두 번 가는 조회는 한 번만 보낸다 ────────────────────────────
 // 화면 한 벌은 `fetchGroupPerms`와 `fetchGroupsRoster`를 **나란히** 부른다(모임 화면
-// baseQ · 홈 groupsQ). 그런데 둘 다 그 안에서 동아리 목록과 그 해 직분을 읽어서,
+// baseQ · 홈 groupsQ). 그런데 둘 다 그 안에서 소모임 목록과 그 해 직분을 읽어서,
 // 진입 한 번에 같은 질의가 두 번씩 나갔다(왕복 일곱 중 둘이 군더더기였다).
 // 이미 날아간 조회가 있으면 그 약속을 나눠 쓴다 — **캐시가 아니다.** 창은 그 조회가
 // 끝날 때까지뿐이라, 다음 진입이나 쓰기 뒤의 재조회는 언제나 새로 읽는다.
@@ -72,9 +72,9 @@ function share(key, run) {
 
 // 자격 한 벌. 0045(그전에는 0039·0035)의 함수와 같은 식이다.
 //   순 편성(만들기·순장 지정·연도 개편) = 마스터 + 관리자 + 교역자 + 올해 리더순장 (can_manage_sun)
-//   동아리 개설·리더 지정              = 마스터만                          (groups_insert)
-//   동아리 명단·모임                   = 관리자 또는 그 동아리 리더        (group_members_write)
-//   동아리 이름·설명 고치기            = 관리자 또는 그 동아리 리더        (groups_update)
+//   소모임 개설·리더 지정              = 마스터만                          (groups_insert)
+//   소모임 명단·모임                   = 관리자 또는 그 소모임 리더        (group_members_write)
+//   소모임 이름·설명 고치기            = 관리자 또는 그 소모임 리더        (groups_update)
 //
 // **순 편성의 교역자는 나갔다 돌아왔다.** 0035에 있었고 0039가 뺐다가(그때 결정은 "마스터/
 // 관리자/리더순장만 **우선**") 0045가 다시 넣었다(사용자 결정 2026-09-05). 여기는 그 거울이다.
@@ -87,7 +87,7 @@ export function groupPerms({ isMaster = false, isAdmin = false, myPerson = null,
     isAdmin: admin,
     canManageSun: master || admin || !!myPerson?.is_pastor || (myRoles || []).includes('lead_sunjang'),
     canCreateClub: master,
-    // 총무 — 동아리 보고서 현황 · 지원비 지급 체크(시안 mock/b4 · 마스터와 같이)
+    // 총무 — 소모임 보고서 현황 · 지원비 지급 체크(시안 mock/b4 · 마스터와 같이)
     isTreasurer: (myRoles || []).includes('treasurer'),
     // 새가족 탭(0120 can_see_welcome과 같은 판정 · 사용자 2026-10-21) — 웰컴팀 소속 · 리더진(그 해 직분 · 비전 메이커 빼고) · 교역자 · 마스터·관리자
     canSeeWelcome: admin || !!myPerson?.is_pastor || (myPerson?.teams || []).includes('웰컴팀')
@@ -96,20 +96,20 @@ export function groupPerms({ isMaster = false, isAdmin = false, myPerson = null,
   };
 }
 
-// 동아리 이름·설명을 고칠 수 있나 — 관리자(마스터 포함) 또는 **그** 동아리장이다
+// 소모임 이름·설명을 고칠 수 있나 — 관리자(마스터 포함) 또는 **그** 소모임장이다
 // (0039 groups_update). 0045부터 명단·모임(canManageClub)도 같은 경계다.
 // **perms의 메서드가 아니라 바깥 함수다**(canManageClub과 같은 모양) — 자격 한 벌이
 // 캐시(services/cache.js)를 거쳐 JSON으로 오가는데, 함수는 그 길에서 사라진다.
 export const canEditClub = (perms, club) => !!perms?.isAdmin
   || (!!club?.leader_person_id && club.leader_person_id === perms?.myPerson?.id);
 
-// 동아리 멤버 추가·제거 — **관리자(마스터 포함) + 그 동아리장**(사용자 결정 2026-09-05 ·
+// 소모임 멤버 추가·제거 — **관리자(마스터 포함) + 그 소모임장**(사용자 결정 2026-09-05 ·
 // 0045 group_members_write). 예전에는 마스터 + 그 리더라, 관리자가 이름·설명은 고치면서
 // 사람은 못 넣는 어긋난 자리가 있었다.
 export const canManageClub = (perms, groupId) =>
   !!perms?.isAdmin || (!!groupId && (perms?.ledClubIds || []).includes(groupId));
 
-// 동아리 모임(만들기·지우기·출석)과 활동 보고서 — 위 경계 + **총무**(모든 동아리 · 사용자 결정 2026-10-22 —
+// 소모임 일정(만들기·지우기·출석)과 활동 보고서 — 위 경계 + **총무**(모든 소모임 · 사용자 결정 2026-10-22 —
 // 총무가 지난 보고서를 모두 올린다 · 0122 can_edit_meeting · group_meetings_write). 명단·이름은 위 경계 그대로다.
 export const canMeetClub = (perms, groupId) => canManageClub(perms, groupId) || !!perms?.isTreasurer;
 
@@ -147,7 +147,7 @@ export function mySun(myPerson, suns = [], members = []) {
     || members.some(m => m.group_id === g.id && m.person_id === myPerson.id)) || null;
 }
 
-// 내가 든 모임 id들 — 동아리 카드의 '참여 중' 표시가 쓴다.
+// 내가 든 모임 id들 — 소모임 카드의 '참여 중' 표시가 쓴다.
 export function myGroupIds(myPerson, groups = [], members = []) {
   if (!myPerson) return [];
   return groups.filter(g => g.leader_person_id === myPerson.id
@@ -197,8 +197,8 @@ export function toggleAttendance(list = [], personId) {
   return [...set];
 }
 
-// 동아리 카드 순서 — position이 작은 것부터, **값이 없는 것은 뒤**로 두되 원래 차례를
-// 유지한다(0038이 전부 채웠지만, 그 뒤에 만들어진 동아리는 잠시 null일 수 있다).
+// 소모임 카드 순서 — position이 작은 것부터, **값이 없는 것은 뒤**로 두되 원래 차례를
+// 유지한다(0038이 전부 채웠지만, 그 뒤에 만들어진 소모임은 잠시 null일 수 있다).
 // 값이 같을 때 Postgres가 순서를 보장하지 않는 함정(§6-24)은 두 번째 키가 막는다.
 export function sortClubs(list = []) {
   return list.map((g, i) => ({ g, i }))
@@ -213,7 +213,7 @@ export function sortClubs(list = []) {
 // 순 편성 후보 — **sun_exempt인 사람은 빠진다**(0040). 부장님·전도사님은 명단에는
 // 있어야 하지만(출석·직분·생일) 순원·순장 후보에 오르면 안 된다(사용자 지시
 // 2026-09-03). 이름을 코드에 박지 않고 명단 속성 한 칸으로 가른다(§6-26).
-// **동아리는 이 규칙을 쓰지 않는다** — 동아리 가입은 제외 대상이 아니다.
+// **소모임은 이 규칙을 쓰지 않는다** — 소모임 가입은 제외 대상이 아니다.
 export const sunCandidates = (people = []) => people.filter(p => !p?.sun_exempt);
 
 // 그 모임에 아직 없는 사람들 — '멤버 추가'·'순원 추가' 후보.
@@ -271,7 +271,7 @@ export function leaderPlan({ group, personId, people = [], suns = [], members = 
 // ── 같은 이름 막기 (0041) ───────────────────────────────────────────────────
 // unique index (type, name, coalesce(year,0)) where removed_at is null.
 // 순은 **같은 해 안에서만** 유일하다(26년 오순도순과 27년 오순도순은 공존한다) —
-// 순은 해마다 다시 짜고 지난 편성을 그대로 남기기 때문이다(§1 결정 2). 동아리는
+// 순은 해마다 다시 짜고 지난 편성을 그대로 남기기 때문이다(§1 결정 2). 소모임은
 // 해가 없으니(coalesce로 0) 전체에서 유일하고, 환송한 모임은 셈에서 빠진다.
 //
 // 화면이 **저장하러 가기 전에** 같은 이름을 찾아 말한다 — DB까지 갔다 오면 사람은
@@ -279,7 +279,7 @@ export function leaderPlan({ group, personId, people = [], suns = [], members = 
 // dupReason이 같은 문장을 얹는다.
 export const dupNameText = (type, year) => (type === 'sun'
   ? `${year}년에 같은 이름의 순이 이미 있어요`
-  : '같은 이름의 동아리가 이미 있어요');
+  : '같은 이름의 소모임이 이미 있어요');
 
 // 이미 있으면 그 이유 한 줄, 없으면 null. exceptId는 이름을 고치는 자기 자신이다.
 export function duplicateName({ groups = [], type, name, year = null, exceptId = null } = {}) {
@@ -307,7 +307,7 @@ export function yearOptions(groups = [], now = new Date().getFullYear()) {
 
 // ── 읽기 ────────────────────────────────────────────────────────────────────
 
-// 동아리 목록. 순서는 손으로 정한 것(position)이 먼저다 — 이름순이 아니다.
+// 소모임 목록. 순서는 손으로 정한 것(position)이 먼저다 — 이름순이 아니다.
 // 자격(fetchGroupPerms)과 한 벌(fetchGroupsRoster)이 같은 틱에 둘 다 부르므로 share로 묶는다.
 async function fetchClubs() {
   if (!supabase) return sortClubs(guestRows('groups').filter(g => g.type === 'club' && !g.removed_at));
@@ -323,7 +323,7 @@ async function fetchClubs() {
 // 한 벌을 나눠 써도 된다 — 읽는 쪽은 filter·map뿐이다.
 const yearRoles = (year) => (supabase ? share(`roles:${year}`, () => fetchRoles(year)) : fetchRoles(year));
 
-// 화면 한 벌 — 명단 · 그 해의 순 · 동아리 · 두 쪽의 구성원 · **그 해의 직분**.
+// 화면 한 벌 — 명단 · 그 해의 순 · 소모임 · 두 쪽의 구성원 · **그 해의 직분**.
 // 직분은 홈이 이름 뒤 호칭을 지을 때 쓴다(people.js honorificsOf) — 조회를 따로 두면
 // 같은 표를 홈 한 판에 두 번 읽게 된다(worship.fetchRoster가 예배 쪽에서 같은 일을 한다).
 export async function fetchGroupsRoster(year) {
@@ -371,8 +371,8 @@ export async function fetchGroupPerms(year, { isMaster = false, isAdmin = false 
   return groupPerms({ isMaster, isAdmin, myPerson, myRoles, ledClubIds });
 }
 
-// 대기 중인 동아리 가입 신청. RLS가 범위를 지킨다(0035) — 내 신청 + 내가 리더인
-// 동아리의 신청만 온다. 화면은 그걸 그대로 나눠 그린다.
+// 대기 중인 소모임 가입 신청. RLS가 범위를 지킨다(0035) — 내 신청 + 내가 리더인
+// 소모임의 신청만 온다. 화면은 그걸 그대로 나눠 그린다.
 export async function fetchApplications() {
   if (!supabase) return guestRows('club_applications').filter(a => a.status === 'pending');
   return unwrap(await supabase.from('club_applications')
@@ -489,11 +489,11 @@ export async function setNoteShared(serviceId, shared) {
   await saveMyNote(serviceId, { body: mine?.body || '', sharedToSun: !!shared });
 }
 
-// ── 동아리 목록 카드의 '다음 동아리 모임' (사용자 요청 2026-09-25) ─────────────
-// 카드마다 한 줄 — `다음 동아리 모임 26. 9. 28.`(사용자 문구·날짜 모양 그대로). 다음 모임이 없으면
+// ── 소모임 목록 카드의 '다음 소모임 일정' (사용자 요청 2026-09-25) ─────────────
+// 카드마다 한 줄 — `다음 소모임 일정 26. 9. 28.`(사용자 문구·날짜 모양 그대로). 다음 모임이 없으면
 // 줄이 서지 않는다(빈 자리 문구를 두지 않는다 — §8 "없어요"로 끝내지 않기).
-// **여러 동아리를 한 번에 가볍게 읽는다** — 동아리마다 fetchMeetings를 부르면 카드 수만큼 왕복이고
-// 출석 배열까지 딸려 온다. 여기는 group_id·meeting_date 두 칸, 오늘(KST) 이후만 받아 동아리마다
+// **여러 소모임을 한 번에 가볍게 읽는다** — 소모임마다 fetchMeetings를 부르면 카드 수만큼 왕복이고
+// 출석 배열까지 딸려 온다. 여기는 group_id·meeting_date 두 칸, 오늘(KST) 이후만 받아 소모임마다
 // 가장 이른 날 하나를 고른다. 오늘 모임은 '다음'에 든다(오늘 저녁 모임을 아침에 보는 자리다).
 export const meetingDateShort = (iso) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
@@ -510,8 +510,8 @@ export function nextMeetingDates(rows = [], today = kstNow().slice(0, 10)) {
   return out;
 }
 
-// 동아리 id를 먼저 알 필요가 없게 **모임 전체에서** 오늘 이후만 받는다 — 목록 읽기(fetchGroupsRoster)와
-// 나란히 보낼 수 있다(모임 행은 동아리 몇 개의 앞으로 잡힌 일정뿐이라 짧다). 카드는 자기 id로 꺼낸다.
+// 소모임 id를 먼저 알 필요가 없게 **모임 전체에서** 오늘 이후만 받는다 — 목록 읽기(fetchGroupsRoster)와
+// 나란히 보낼 수 있다(모임 행은 소모임 몇 개의 앞으로 잡힌 일정뿐이라 짧다). 카드는 자기 id로 꺼낸다.
 export async function fetchNextMeetings(today = kstNow().slice(0, 10)) {
   if (!supabase) return nextMeetingDates(guestRows('group_meetings'), today);
   const data = unwrap(await supabase.from('group_meetings')
@@ -536,7 +536,7 @@ export async function fetchMeetings(groupId) {
 }
 
 // ── 모임 활동 보고서 (0093 · 사용자 결정 2026-10-12 · 시안 4-C) ───────────────
-// 지난 모임마다 파일 줄 하나 — 올리기·편집·지우기는 마스터·관리자·그 동아리장(canManageClub = 0093의
+// 지난 모임마다 파일 줄 하나 — 올리기·편집·지우기는 마스터·관리자·그 소모임장(canManageClub = 0093의
 // can_edit_meeting = 0035 group_meetings_write와 같은 식), 구성원은 보고서가 있는 모임만 줄을 본다.
 // **올리는 길은 업무 첨부와 한 벌**이다 — 드라이브는 cloud.uploadMeetingFile → uploadOwnedFile(§6-29-u),
 // 올리는 중·못 올린 줄은 modals/uploadQueue.js(열쇠 `meeting:<id>` · 동시 3 · 다시 시도 · 탭 닫기 경고),
@@ -573,12 +573,12 @@ export const REPORT_ACCEPT = '.xlsx,.xlsm,.xls,.csv,.pdf';
 
 // ── 영수증 낱장(사용자 요청 2026-10-21 · 사용자 승인 이름 2026-10-22) ──────────────────────────────
 // 작성 화면의 영수증을 드라이브 모임 폴더에도 한 장씩 — 보고서 칸의 올리기 길 그대로(files 행 · 칸에 줄로 선다).
-// 영수증과 파일 행은 **이름으로** 잇는다: 영수증마다 처음 저장할 때 `<동아리> 영수증(M월 D일) N.jpg`를 받아 그대로 지닌다
+// 영수증과 파일 행은 **이름으로** 잇는다: 영수증마다 처음 저장할 때 `<소모임> 영수증(M월 D일) N.jpg`를 받아 그대로 지닌다
 // (club_reports.receipts[].drive_name). 저장할 때마다 그 이름의 행이 없으면 올리고(못 올렸거나 칸에서 지운 것도 다시),
 // 작성 화면에서 뺀 영수증의 행은 지운다. 사진(활동 사진)은 올리지 않는다 · 엑셀 안 그림은 그대로.
 export function receiptName(clubName, meetingDate, n) {
   const m = /^\d{4}-(\d{2})-(\d{2})/.exec(String(meetingDate || ''));
-  return `${String(clubName || '').trim() || '동아리'} 영수증${m ? `(${+m[1]}월 ${+m[2]}일)` : ''} ${n}.jpg`.normalize('NFC');   // 올린 행의 이름과 같은 꼴(uploadOwnedFile)
+  return `${String(clubName || '').trim() || '소모임'} 영수증${m ? `(${+m[1]}월 ${+m[2]}일)` : ''} ${n}.jpg`.normalize('NFC');   // 올린 행의 이름과 같은 꼴(uploadOwnedFile)
 }
 const receiptNo = (name) => Number(/ (\d+)\.jpg$/.exec(String(name || ''))?.[1]) || 0;
 // 이름이 없는 영수증에 다음 번호를 준다 — 번호는 앞 저장·지금 목록의 가장 큰 것 다음(뺀 번호를 다시 쓰지 않는다)
@@ -646,7 +646,7 @@ export async function uploadMeetingReport(club, meeting, file, folderId = null, 
 }
 
 // '편집'을 누른 그 자리에서 편집자를 붙인다(업무 첨부와 같은 보험 · api/drive.js mayGrantEditors —
-// 올린 사람·관리자·그 동아리장). 게스트에는 사본이 없다.
+// 올린 사람·관리자·그 소모임장). 게스트에는 사본이 없다.
 export async function grantReportEditors(row) {
   if (!supabase) return null;
   return grantCopyEditors(row, []);
@@ -698,7 +698,7 @@ export async function moveMember(fromGroupId, toGroupId, personId) {
   await removeMember(fromGroupId, personId);
 }
 
-// ── 쓰기 · 모임(순·동아리) ─────────────────────────────────────────────────
+// ── 쓰기 · 모임(순·소모임) ─────────────────────────────────────────────────
 
 // **리더를 정하면 그 모임의 구성원으로도 넣는다**(0037의 관례) — 출석 정책
 // leads_sun_of()·same_sun()이 group_members를 보기 때문이다.
@@ -722,7 +722,7 @@ export async function createGroup({ type, name, year = null, leaderPersonId = nu
   return data;
 }
 
-// 동아리 카드 순서 저장. ids는 **새 순서대로의 uuid 배열**이다.
+// 소모임 카드 순서 저장. ids는 **새 순서대로의 uuid 배열**이다.
 // 행 update는 RLS상 리더·마스터만이라(0035) 일반 멤버의 순서 바꾸기가 막힌다 —
 // 0038이 position만 만지는 definer 함수를 열어 두었고 여기서 그걸 부른다(0021과 같은 판단).
 export async function reorderClubs(ids = []) {
@@ -735,10 +735,10 @@ export async function reorderClubs(ids = []) {
   unwrap(await supabase.rpc('reorder_clubs', { ids }));
 }
 
-// 동아리 이름·설명 고치기(0039 groups_update — 관리자 또는 그 동아리 리더).
+// 소모임 이름·설명 고치기(0039 groups_update — 관리자 또는 그 소모임 리더).
 // **새 함수가 아니라 saveGroup 한 벌을 쓴다** — 클라우드·게스트 두 길이 이미 그 안에
 // 있다. 여기서 하는 일은 값을 다듬는 것뿐이다: 이름은 비울 수 없고(비우면 카드에
-// 제목이 없는 동아리가 남는다), 설명은 비우면 null이다(빈 문자열이 남으면 카드와
+// 제목이 없는 소모임이 남는다), 설명은 비우면 null이다(빈 문자열이 남으면 카드와
 // 상세에 빈 줄이 한 칸 선다).
 export async function saveClubInfo(id, { name, note }) {
   const clean = String(name || '').trim();
@@ -759,8 +759,8 @@ export async function saveGroup(id, patch) {
   return unwrap(await supabase.from('groups').update(patch).eq('id', id).select(GROUP_COLS).single());
 }
 
-// ── 쓰기 · 동아리 가입 신청 ─────────────────────────────────────────────────
-// 신청은 본인만(RLS: person_id = my_person_id) · 취소도 본인 · 수락·거절은 그 동아리
+// ── 쓰기 · 소모임 가입 신청 ─────────────────────────────────────────────────
+// 신청은 본인만(RLS: person_id = my_person_id) · 취소도 본인 · 수락·거절은 그 소모임
 // 리더나 마스터다(0035). 수락은 명단에 넣는 일까지 한 벌로 본다.
 
 export async function applyToClub(groupId, personId) {
@@ -861,7 +861,7 @@ export async function deleteMeeting(meetingId, { folderId = null, files = [] } =
 }
 
 // ── 모임 알림 (0053) ────────────────────────────────────────────────────────
-// 세 가지다: 신청(→ 동아리장) · 수락(→ 신청자) · 새 모임(→ 그 동아리 구성원).
+// 세 가지다: 신청(→ 소모임장) · 수락(→ 신청자) · 새 모임(→ 그 소모임 구성원).
 // 문구는 services/notifyText.js 한 벌이 정하고(club_apply·club_accepted·meeting_new),
 // 여기서는 받는 사람과 preview·link만 고른다.
 //
@@ -873,8 +873,8 @@ export async function deleteMeeting(meetingId, { folderId = null, files = [] } =
 // 게스트(supabase 없음)에는 알림 표가 없다 — 그냥 지나간다. 받는 사람이 명단에만 있고
 // 계정이 없으면 profile_id가 null이라 목록에서 빠지고, 본인은 insertNotifications가
 // 스스로 걸러 낸다(cloud.js).
-// 동아리를 못 찾았으면 목록으로만 보낸다 — `g=undefined`를 실으면 종을 눌렀을 때
-// '그 동아리를 찾지 못했어요'가 뜬다(0053의 CHECK는 '/'로 시작하기만 하면 통과한다).
+// 소모임을 못 찾았으면 목록으로만 보낸다 — `g=undefined`를 실으면 종을 눌렀을 때
+// '그 소모임을 찾지 못했어요'가 뜬다(0053의 CHECK는 '/'로 시작하기만 하면 통과한다).
 export const clubLink = (groupId) => (groupId ? `/?p=groups&g=${groupId}` : '/?p=groups');
 
 // '2026-09-13' → '26. 9. 13.' — 홈의 마감 표기와 같은 규칙이다(homeView homeDueLabel).
@@ -895,7 +895,7 @@ async function notifyGroup(profileIds, payload) {
   }
 }
 
-// 가입 신청 → 그 동아리장에게. actorName은 신청한 사람(내 표시명)이다.
+// 가입 신청 → 그 소모임장에게. actorName은 신청한 사람(내 표시명)이다.
 export const notifyClubApply = (club, actorName, leaderProfileId) => notifyGroup([leaderProfileId], {
   kind: 'club_apply', actorName, preview: club?.name || '', link: clubLink(club?.id),
 });
@@ -906,7 +906,7 @@ export const notifyClubAccepted = (club, actorName, applicantProfileId) => notif
   kind: 'club_accepted', actorName, preview: club?.name || '', link: clubLink(club?.id),
 });
 
-// 새 모임 → 그 동아리 구성원 전부. preview는 '동아리 이름 · 26. 9. 13.'이다.
+// 새 모임 → 그 소모임 구성원 전부. preview는 '소모임 이름 · 26. 9. 13.'이다.
 // 오늘(KST) 앞의 날짜로 만든 모임은 알리지 않는다 — 지난 모임을 보고서 제출용으로 나중에 만드는 일정이다(사용자 요청 2026-10-23 · 종·푸시 둘 다)
 export const meetingNoticeDue = (date, today = kstNow().slice(0, 10)) => !/^\d{4}-\d{2}-\d{2}$/.test(String(date || '')) || String(date) >= today;
 export const notifyMeetingNew = (club, actorName, profileIds, date) => (!meetingNoticeDue(date) ? Promise.resolve(0) : notifyGroup(profileIds, {

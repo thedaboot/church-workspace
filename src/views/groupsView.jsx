@@ -36,10 +36,10 @@ import { WelcomeBoard } from '../components/welcomeBoard.jsx';
 import { JoinQrModal } from '../components/joinQr.jsx';
 import { ReceiptPicker } from '../components/receiptPicker.jsx';
 // ============================================================================
-// v2 모임 화면 — 내 순 · 동아리 · 순 편성 (docs/V2.md §1 결정 1·2·3·7 · §2 · §3)
+// v2 모임 화면 — 내 순 · 소모임 · 순 편성 (docs/V2.md §1 결정 1·2·3·7 · §2 · §3)
 // ----------------------------------------------------------------------------
 // **이 파일은 통신과 상태만 가진다.** 그리는 일은 components/groupsSun ·
-// groupsClub이 props로 받아서 한다 — 그래야 검사가 가짜 순·동아리·신청으로
+// groupsClub이 props로 받아서 한다 — 그래야 검사가 가짜 순·소모임·신청으로
 // 화면을 그대로 눌러 볼 수 있다(tests/groups.mjs).
 //
 // 자격 판정(groups.js fetchGroupPerms)은 0035·0039의 can_manage_sun()·groups_insert·
@@ -47,17 +47,17 @@ import { ReceiptPicker } from '../components/receiptPicker.jsx';
 // DB가 이긴다. 마스터·관리자 여부는 로그인 계정 속성이라 useAuth가 준다 — App.jsx가
 // props 없이 부르는 화면이지만 그 두 값은 컨텍스트에 있다(worshipView와 같은 길).
 //
-// 연도가 둘인 이유: '내 순'과 동아리는 언제나 **올해**를 본다(순은 해마다 다시 짜고,
+// 연도가 둘인 이유: '내 순'과 소모임은 언제나 **올해**를 본다(순은 해마다 다시 짜고,
 // 내가 지금 속한 순은 올해 편성이다). 순 편성 구역만 연도를 골라 지난 편성을 손본다.
 // 그래서 올해 한 벌(state)과 고른 해 한 벌(admin)을 따로 들고 있다.
 //
-// 쓰기 뒤에는 한 벌을 다시 읽는다 — 명단·순·동아리는 다 합쳐도 작고(53명·11개),
+// 쓰기 뒤에는 한 벌을 다시 읽는다 — 명단·순·소모임은 다 합쳐도 작고(53명·11개),
 // 화면 곳곳의 인원 수·'참여 중' 표시가 한 번의 조작으로 같이 움직이기 때문이다.
 // 예외는 둘, 손이 결과를 기다리면 굼떠 보이는 것들이다: 모임 출석 토글(한 명씩
-// 누른다)과 동아리 카드 순서(끄는 도중 손 밑에서 카드가 돌아오면 안 된다).
+// 누른다)과 소모임 카드 순서(끄는 도중 손 밑에서 카드가 돌아오면 안 된다).
 //
 // 폭은 대시보드 계열과 하나다(사용자 지시 2026-09-01) — 이 화면 어디에도 max-w가
-// 없고, 내 순·동아리·순 편성이 views/views.jsx와 같은 `dc-screen pb-6` 폭에 선다.
+// 없고, 내 순·소모임·순 편성이 views/views.jsx와 같은 `dc-screen pb-6` 폭에 선다.
 // ============================================================================
 
 const THIS_YEAR = new Date().getFullYear();
@@ -83,10 +83,10 @@ const loadGuideModule = () => import('../components/sunGuide.jsx').then((m) => {
 
 // 이 화면이 들고 있는 캐시 접두 — **쓰기 뒤에 비우는 것과 다시 읽는 것이 같아야 한다**
 // (아래 refresh 주석). `groups:guide:*`는 여기 없다: 그것은 주보 한 건에 붙는 별개의
-// 한 벌이고 순·동아리 쓰기로 낡지 않으며, 다시 읽는 것도 가이드 패널 자신이다.
+// 한 벌이고 순·소모임 쓰기로 낡지 않으며, 다시 읽는 것도 가이드 패널 자신이다.
 const GROUP_KEYS = ['groups:all', 'groups:roster', 'groups:mine'];
 
-// ── 딥링크로 들어온 값 (services/entryQuery.js의 약속: g = 동아리 id · apply=1이면 신청까지)
+// ── 딥링크로 들어온 값 (services/entryQuery.js의 약속: g = 소모임 id · apply=1이면 신청까지)
 // **주소도 한 번 더 본다.** entryQuery는 모듈이 처음 실행될 때 `location.search`를
 // 붙잡아 두는데, 카카오 로그인을 거쳐 들어오면 그 스냅샷이 비어 있다 — auth.jsx가
 // `?p=groups&g=…`를 sessionStorage에서 꺼내 replaceState로 되돌리는 시점이 모듈 로드보다
@@ -124,7 +124,7 @@ const MINE_SKELETON = (
 // 두면 자격이 하나 늘 때마다 이 줄이 뒤처져서, 아무것도 못 하는 화면이 아니라 **되지 않을
 // 버튼이 선 화면**이 된다. 탭 내용은 이 한 벌로 그리지 않는다 — 빈 목록이 '아직 없어요'로
 // 읽혀서, 그 자리에는 실패가 선다(baseFailed · D2).
-const BASE_FAIL = '내 순과 동아리를 불러오지 못했어요';
+const BASE_FAIL = '내 순과 소모임을 불러오지 못했어요';
 const EMPTY_BUNDLE = { perms: groupPerms(), apps: [], people: [], suns: [], clubs: [], members: [], allGroups: [], nextMeet: {} };
 
 export function GroupsView() {
@@ -153,7 +153,7 @@ export function GroupsView() {
   // (groups.js canEditClub·canManageClub). 예전에 perms가 메서드를 들고 있었다.
   const baseQ = useCached(`groups:all:${THIS_YEAR}`, async () => {
     try {
-      // 동아리 카드의 '다음 동아리 모임'(groups.fetchNextMeetings)은 곁줄이다 — 못 읽으면 그 줄만
+      // 소모임 카드의 '다음 소모임 일정'(groups.fetchNextMeetings)은 곁줄이다 — 못 읽으면 그 줄만
       // 안 서고 목록은 그대로 선다(빈 값 {}는 '다음 모임 없음'과 같은 모양이지만 줄 하나라 가르지 않는다).
       const [perms, roster, apps, nextMeet] = await Promise.all([
         fetchGroupPerms(THIS_YEAR, { isMaster, isAdmin }),
@@ -295,8 +295,8 @@ export function GroupsView() {
   // 캐시가 없어 **스켈레톤부터 다시**다(캐시를 둔 이유가 사라진다).
   // 그래서 이제 **비우는 접두를 손으로 적는다**(GROUP_KEYS) — 같은 어긋남이 순모임
   // 가이드(`groups:guide:<주보 id>`)에 남아 있었다. 접두 'groups' 하나로 지우면 가이드
-  // 캐시까지 가져가는데 여기서 다시 읽는 것은 셋뿐이라, 동아리에서 사람 하나 넣을 때마다
-  // 내 순의 가이드가 다음 진입에서 스켈레톤부터 다시 떴다(가이드는 순·동아리 쓰기와
+  // 캐시까지 가져가는데 여기서 다시 읽는 것은 셋뿐이라, 소모임에서 사람 하나 넣을 때마다
+  // 내 순의 가이드가 다음 진입에서 스켈레톤부터 다시 떴다(가이드는 순·소모임 쓰기와
   // 아무 상관이 없다 — 주보 한 건에 붙는 별개의 한 벌이다).
   // mineQ보다 아래에 선언하는 이유는 adminData와 같다 — 위에 두면 의존성이 선언 전
   // 변수를 읽어 TDZ로 죽는다.
@@ -305,12 +305,12 @@ export function GroupsView() {
     await Promise.all([baseQ.refresh(), adminQ.refresh(), mineQ.refresh()]);
   }, [baseQ.refresh, adminQ.refresh, mineQ.refresh]);
 
-  // 남이 순을 편성하거나 동아리에 신청·수락하면 몇 초 안에 이 화면에 뜬다
-  // (0049 · services/liveV2.js — 캐시는 liveV2가 이미 비웠다). 끌어 놓은 동아리 순서는
+  // 남이 순을 편성하거나 소모임에 신청·수락하면 몇 초 안에 이 화면에 뜬다
+  // (0049 · services/liveV2.js — 캐시는 liveV2가 이미 비웠다). 끌어 놓은 소모임 순서는
   // 안전하다 — clubOrder는 그릴 때 얹는 값이라 한 벌을 다시 읽어도 그대로다.
   useLiveRefresh('groups', () => { baseQ.refresh(); adminQ.refresh(); mineQ.refresh(); });
 
-  // 동아리 상세를 열 때 그 동아리의 모임을 읽는다. **캐시에 넣지 않는다** — 출석을
+  // 소모임 상세를 열 때 그 소모임의 모임을 읽는다. **캐시에 넣지 않는다** — 출석을
   // 누르면 그 자리에서 바뀌는 값이라(toggleMeeting) 캐시와 화면이 갈리기 쉽고,
   // 상세로 들어가는 한 번의 조작에 딸린 짧은 읽기다.
   // **못 읽으면 '다음 모임 미정'(빈 상태)으로 두지 않는다**(D2 · HANDOFF §8 '읽기 실패 자리') —
@@ -325,7 +325,7 @@ export function GroupsView() {
     if (!openClubId) { setMeetings([]); setMeetingsLoading(false); return undefined; }
     let alive = true;
     setMeetingsLoading(true);
-    setMeetings([]);   // 앞 동아리의 모임이 남아 보이지 않게
+    setMeetings([]);   // 앞 소모임의 모임이 남아 보이지 않게
     fetchMeetings(openClubId)
       .then(rows => { if (alive) setMeetings(rows); })
       .catch(e => {
@@ -337,7 +337,7 @@ export function GroupsView() {
   }, [openClubId, meetingsTry]);
 
   // 내 노트의 공유를 그 줄에서 켜고 끈다(사용자 결정 2026-09-03). 노트 한 벌만
-  // 다시 읽는다 — 순·동아리는 그대로다.
+  // 다시 읽는다 — 순·소모임은 그대로다.
   const shareNote = useCallback(async (note, next) => {
     try {
       await setNoteShared(note.serviceId, next);
@@ -406,19 +406,19 @@ export function GroupsView() {
       await acceptApplication(app);
       await notifyClubAccepted(club, me?.name || '', person?.profile_id || null);
     },
-    name ? `${name}님을 동아리 명단에 넣었어요` : '동아리 명단에 넣었어요',
-    name ? `${name}님은 이미 그 동아리 멤버예요` : '이미 그 동아리 멤버예요');
+    name ? `${name}님을 소모임 명단에 넣었어요` : '소모임 명단에 넣었어요',
+    name ? `${name}님은 이미 그 소모임 멤버예요` : '이미 그 소모임 멤버예요');
   }, [run, state, me]);
 
   const decline = useCallback((app) => run('가입 신청을 거절하지 못했어요',
     () => declineApplication(app.id), '가입 신청을 거절했어요'), [run]);
 
-  const dropClubMember = useCallback((club, person) => run('동아리에서 내보내지 못했어요',
-    () => removeMember(club.id, person.id), `${person.name}님을 동아리에서 내보냈어요`), [run]);
+  const dropClubMember = useCallback((club, person) => run('소모임에서 내보내지 못했어요',
+    () => removeMember(club.id, person.id), `${person.name}님을 소모임에서 내보냈어요`), [run]);
 
   const addClubMember = useCallback((club, personId) => {
     const name = state?.people.find(p => p.id === personId)?.name || '';
-    return run('동아리 멤버로 넣지 못했어요', () => addMember(club.id, personId),
+    return run('소모임 멤버로 넣지 못했어요', () => addMember(club.id, personId),
       name ? `${name}님을 ${club.name}에 넣었어요` : '멤버를 넣었어요',
       name ? `${name}님은 이미 ${club.name} 멤버예요` : `이미 ${club.name} 멤버예요`);
   }, [run, state]);
@@ -438,8 +438,8 @@ export function GroupsView() {
       await reorderClubs(ids);
       dropCache('groups:all');
     } catch (e) {
-      console.error('[groups] 동아리 순서 저장 실패:', e);
-      showToast(failText('동아리 순서를 저장하지 못했어요', e));
+      console.error('[groups] 소모임 순서 저장 실패:', e);
+      showToast(failText('소모임 순서를 저장하지 못했어요', e));
       setClubOrder(null);
       await refresh();
     }
@@ -448,27 +448,27 @@ export function GroupsView() {
   // 같은 이름은 0041이 DB에서 막는다 — 화면은 저장하러 가기 전에 같은 말을 한다.
   const newClub = useCallback(({ name, note, leaderPersonId }) => {
     const taken = duplicateName({ groups: state?.allGroups || [], type: 'club', name });
-    if (taken) return refuse('동아리를 만들지 못했어요', taken);
-    return run('동아리를 만들지 못했어요',
+    if (taken) return refuse('소모임을 만들지 못했어요', taken);
+    return run('소모임을 만들지 못했어요',
       () => createGroup({ type: 'club', name, note, leaderPersonId }),
       `${name}${objectParticle(name)} 만들었어요`, dupNameText('club'));
   }, [run, refuse, state]);
 
-  // 동아리 이름·설명 고치기 — 마스터·관리자 또는 그 동아리장(0039 groups_update).
+  // 소모임 이름·설명 고치기 — 마스터·관리자 또는 그 소모임장(0039 groups_update).
   // 순 이름 바꾸기와 같은 결의 조작이라 문구도 같은 결로 둔다.
   const editClub = useCallback((club, { name, note }) => {
     const taken = duplicateName({ groups: state?.allGroups || [], type: 'club', name, exceptId: club.id });
-    if (taken) return refuse('동아리 정보를 바꾸지 못했어요', taken);
-    return run('동아리 정보를 바꾸지 못했어요',
-      () => saveClubInfo(club.id, { name, note }), '동아리 정보를 바꿨어요', dupNameText('club'));
+    if (taken) return refuse('소모임 정보를 바꾸지 못했어요', taken);
+    return run('소모임 정보를 바꾸지 못했어요',
+      () => saveClubInfo(club.id, { name, note }), '소모임 정보를 바꿨어요', dupNameText('club'));
   }, [run, refuse, state]);
 
   const newMeeting = useCallback(async (club, { date, title }) => {
     try {
       await createMeeting(club.id, { date, title });
       setMeetings(await fetchMeetings(club.id));
-      baseQ.refresh();                     // 목록 카드의 '다음 동아리 모임'도 따라오게
-      // 그 동아리 구성원 전부에게 한 통(0053 meeting_new). 동아리장은 groupPeople이
+      baseQ.refresh();                     // 목록 카드의 '다음 소모임 일정'도 따라오게
+      // 그 소모임 구성원 전부에게 한 통(0053 meeting_new). 소모임장은 groupPeople이
       // 맨 앞에 세우고, 만든 사람 자신은 insertNotifications가 걸러 낸다.
       const ids = groupPeople({ people: state?.people || [], group: club, members: state?.members || [] })
         .map(p => p.profile_id).filter(Boolean);
@@ -483,7 +483,7 @@ export function GroupsView() {
   }, [state, me, baseQ.refresh]);
 
   // 모임 일정 삭제 — 만들 때와 같은 결이다(모임은 캐시에 넣지 않으므로 dropCache도
-  // 한 벌 다시 읽기도 없다. 그 동아리의 모임만 다시 읽어 내 화면을 바로 맞춘다).
+  // 한 벌 다시 읽기도 없다. 그 소모임의 모임만 다시 읽어 내 화면을 바로 맞춘다).
   // group_meetings는 실시간 발행 목록에 일부러 빠져 있어(0049) 남의 화면은 다음 진입에
   // 맞춰진다 — 여기서 실시간을 켜지 않는다.
   const removeMeeting = useCallback(async (meeting) => {
@@ -570,7 +570,7 @@ export function GroupsView() {
         .forEach(f => showToast(`'${f.name}'은(는) ${MAX_UPLOAD_MB}MB를 넘어 첨부하지 못했어요.`));
       const fits = picked.filter(f => f.size <= MAX_UPLOAD_BYTES);
       if (!fits.length) return;
-      // 이름은 우리 이름으로 — '<동아리> 활동보고서(M월 D일).<확장자>'(작성 화면 엑셀과 같은 꼴 · 드라이브와 칸 모두 · 사용자 요청 2026-10-22) ·
+      // 이름은 우리 이름으로 — '<소모임> 활동보고서(M월 D일).<확장자>'(작성 화면 엑셀과 같은 꼴 · 드라이브와 칸 모두 · 사용자 요청 2026-10-22) ·
       // 이 모임에 같은 이름이 있으면 뒤에 ' 2'·' 3'(영수증 낱장과 같은 번호 꼴)
       // 아직 올라가는 중인 줄의 이름도 센다 — 올라가기 전에 하나 더 고르면 두 파일이 같은 이름이 됐다
       const used = new Set([...(meeting.files || []), ...(uploadingByCard.get(meetingQueueKey(meeting.id)) || [])]
@@ -711,7 +711,7 @@ export function GroupsView() {
 
   // **순 편성의 넣기·옮기기·빼기는 먼저 화면에 선다**(2026-10-15 · PITFALLS 55-f). 예전에는 쓰기 + 한 벌 다시 읽기를 다
   // 기다린 뒤에야 바뀌어서, 누른 뒤 아무 표시 없이 멈춰 있다가 이름이 사라졌다 다시 나타났다. 지금은 바뀔 모양(sunOps)을
-  // 따로 들고 있다가 그릴 때 구성원 목록에 얹고(applySunOps — 동아리 순서 clubOrder와 같은 길), 다시 읽는 동안 그 순의 줄을
+  // 따로 들고 있다가 그릴 때 구성원 목록에 얹고(applySunOps — 소모임 순서 clubOrder와 같은 길), 다시 읽는 동안 그 순의 줄을
   // 흐리게 둔다(busySuns). 다시 읽은 한 벌에는 같은 모양이 이미 있으므로 얹기는 겹쳐도 같은 답이다(멱등). 실패하면 얹은 것을
   // 걷고(되돌림) 토스트 — 옮기기는 넣기가 되고 빼기가 막힌 반쪽일 수 있어 한 벌을 다시 읽어 서버 모양을 그린다.
   const [sunOps, setSunOps] = useState([]);
@@ -744,22 +744,22 @@ export function GroupsView() {
     '순원을 빼지 못했어요', () => removeMember(group.id, person.id), `${person.name}님을 순에서 뺐어요`), [runSunOp]);
 
   // ── QR·알림으로 들어온 자리 ───────────────────────────────────────────────
-  // `/?p=groups&g=<동아리 id>`면 그 동아리 상세를 열고, `&apply=1`이면 신청까지 한다.
+  // `/?p=groups&g=<소모임 id>`면 그 소모임 상세를 열고, `&apply=1`이면 신청까지 한다.
   // 가입 신청 QR(components/ClubQr.jsx)이 이 주소로 보내고, 로그인이 필요하면 auth가
   // 그 자리를 기억했다가 돌려준다 — 여기서는 이미 로그인된 화면만 본다.
   //
   // **세 걸음이다.** ① 값은 마운트(그리고 종에서 누른 신호)에 곧바로 집어 온다.
-  // ② 한 벌(state)에 그 동아리가 보이면 **바로 연다** — 사람이 화면에서 기다리는 것은
+  // ② 한 벌(state)에 그 소모임이 보이면 **바로 연다** — 사람이 화면에서 기다리는 것은
   //    그 페이지다. ③ 신청은 **내가 누구인지 확정된 뒤에** 판정하고, 그때 값을 비운다.
   //
-  // ③을 따로 뗀 이유(사용자 보고 2026-09-08 — "QR로 해당 동아리 페이지까지 이동은
+  // ③을 따로 뗀 이유(사용자 보고 2026-09-08 — "QR로 해당 소모임 페이지까지 이동은
   // 되는데 가입 신청 목록에는 들어가지 않는다"): 예전에는 state가 있으면 그 프레임에
   // 곧바로 entry를 비우고 신청까지 판정했다. 그런데 **화면이 처음 그리는 한 벌은 캐시일
   // 수 있고**(services/cache.js는 지난 한 벌을 먼저 그리고 뒤에서 다시 읽는다), 그
   // 한 벌의 `perms.myPerson`은 지난번에 읽어 둔 값이다 — 계정이 명단에 이어지기 전에
   // 담겼거나 그때 `fetchMyPerson`이 빈손으로 왔으면 null이라, 실제로는 이어져 있는데도
   // '청년 명단과 계정이 아직 연결되지 않았어요'가 뜨고 **신청은 사라진다**(entry를 이미
-  // 비운 뒤라 다시 시도할 길이 없다). 동아리 목록도 같다 — 캐시에 없는 새 동아리면
+  // 비운 뒤라 다시 시도할 길이 없다). 소모임 목록도 같다 — 캐시에 없는 새 소모임이면
   // '찾지 못했어요'가 뜬다. 그래서 판정은 **새로 읽은 한 벌**을 기다린다.
   const entryTick = useEntryQuery();
   const [entry, setEntry] = useState(null);
@@ -804,7 +804,7 @@ export function GroupsView() {
     // ③ 아직 판정할 수 없으면 **entry를 들고 기다린다**(위 주석)
     if (!bundleFresh && (!club || (entry.apply && !me))) return;
     setEntry(null);
-    if (!club) { showToast(failText('동아리를 열지 못했어요', { human: '그 동아리를 찾지 못했어요' })); return; }
+    if (!club) { showToast(failText('소모임을 열지 못했어요', { human: '그 소모임을 찾지 못했어요' })); return; }
     if (!entry.apply) return;
     // 명단에 이어지지 않은 계정은 신청할 사람(person)이 없다 — RLS도 같은 자리에서
     // 막는다(0035 club_applications: person_id = my_person_id).
@@ -813,7 +813,7 @@ export function GroupsView() {
       return;
     }
     if (myGroupIds(me, state.clubs || [], state.members || []).includes(club.id)) {
-      showToast('이미 이 동아리에 있어요');
+      showToast('이미 이 소모임에 있어요');
       return;
     }
     if ((state.apps || []).some(a => a.group_id === club.id && a.person_id === me.id)) {
@@ -821,9 +821,9 @@ export function GroupsView() {
       return;
     }
     // 신청이 들어가면 run()이 한 벌을 다시 읽는다(refresh — dropCache('groups') 뒤
-    // baseQ·adminQ·mineQ). 그래서 내 '신청 대기' 칩과 동아리장의 '가입 신청 N건'이
+    // baseQ·adminQ·mineQ). 그래서 내 '신청 대기' 칩과 소모임장의 '가입 신청 N건'이
     // 새로고침 없이 그 자리에서 선다.
-    applyTo(club, '동아리 신청이 완료되었어요!');
+    applyTo(club, '소모임 신청이 완료되었어요!');
   }, [entry, state, me, bundleFresh, applyTo]);
 
   // ── 그리기 ────────────────────────────────────────────────────────────────
@@ -841,7 +841,7 @@ export function GroupsView() {
   );
 
   const tabs = useMemo(() => {
-    const list = [['mine', '내 순'], ['club', '동아리']];
+    const list = [['mine', '내 순'], ['club', '소모임']];
     if (perms?.canManageSun) list.push(['sun', '순 편성']);
     // 새가족 정착 보드 — 웰컴팀·리더진·교역자·마스터만(groups.groupPerms canSeeWelcome · DB는 0120 can_see_welcome)
     if (perms?.canSeeWelcome) list.push(['welcome', '새가족']);
@@ -871,7 +871,7 @@ export function GroupsView() {
         {active === 'club' && !openClub && !board && perms.canCreateClub && !creating && (
           <button type="button" onClick={() => setCreating('club')}
             className={`club-new-open ${WITH_ICON} px-3 py-1.5 rounded-md bg-accent text-white text-[11.5px] font-semibold transition active:scale-95`}>
-            <Plus size={13} /><span>새 동아리</span>
+            <Plus size={13} /><span>새 소모임</span>
           </button>
         )}
         {active === 'welcome' && (
@@ -936,7 +936,7 @@ export function GroupsView() {
           me={perms?.myPerson?.name || ''} people={state.people} onBack={() => setBoard(false)}
           onOpenClub={(c) => { setOpenClubId(c.id); }} />
       )}
-      {/* 폰의 '보고서 현황'은 목록 위 한 줄 — 머리줄에 두면 탭·'새 동아리'와 함께 글자가 두 줄로 꺾였다(375 · 2026-10-21) */}
+      {/* 폰의 '보고서 현황'은 목록 위 한 줄 — 머리줄에 두면 탭·'새 소모임'와 함께 글자가 두 줄로 꺾였다(375 · 2026-10-21) */}
       {active === 'club' && !baseFailed && !openClub && !board && !creating && canCheckSupport(perms) && (
         <button type="button" onClick={() => setBoard(true)} data-report-board-open-m=""
           className="md:hidden w-full mb-3 flex items-center gap-2 px-4 py-3 rounded-lg bg-surface shadow-soft text-left transition active:scale-[.99]">
