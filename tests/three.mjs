@@ -251,7 +251,7 @@ const center = (sel) => ev(`(() => {
   const r = e.getBoundingClientRect();
   return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) };
 })()`);
-const linkPopOpen = () => ev(`!!document.querySelector('input[placeholder="https://..."]')`);
+const linkPopOpen = () => ev(`!!document.querySelector('input[placeholder="URL 입력"]')`);
 // 셀렉터를 못 찾으면 던지지 않고 false를 돌려준다 — 여기서 예외로 죽으면 러너가
 // CRASH로만 찍고 어느 단정에서 어긋났는지 안 보인다(§4)
 const typeInto = async (sel, text) => {
