@@ -42,8 +42,10 @@ export function splitMention(token) {
   const tail = (body.match(MENTION_TAIL) || [''])[0];
   return { name: body.slice(0, body.length - tail.length), tail };
 }
+// 메일 주소 — `a@b.com`의 `@b.com`은 멘션이 아니다(RichText PLAIN_RE도 이것을 먼저 본다)
+export const EMAIL_RE = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
 export function extractMentions(text) {
-  const found = String(text || '').match(/@([^\s@]+)/g) || [];
+  const found = String(text || '').replace(new RegExp(EMAIL_RE.source, 'g'), '').match(/@([^\s@]+)/g) || [];
   const names = found.map(t => splitMention(t).name).filter(Boolean);
   return [...new Set(names)];
 }

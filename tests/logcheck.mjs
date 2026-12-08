@@ -16,6 +16,7 @@ import { loadSource, readSplit, readSrc } from './_load.mjs';
   assert.deepStrictEqual(splitMention('@노준석)."'), { name: '노준석', tail: ')."' });
   assert.deepStrictEqual(splitMention('@)'), { name: '', tail: ')' }, '이름이 비면 칩을 만들지 않는다');
   assert.deepStrictEqual(extractMentions('웰컴팀 ( @박지호) · @시온.'), ['박지호', '시온'], '뽑는 쪽도 같은 꼬리 규칙');
+  assert.deepStrictEqual(extractMentions('someone@example.com 으로 · @시온'), ['시온'], '메일 주소의 @는 멘션이 아니다');
   // 서식 안의 멘션(2026-09-25 · 라이브 카드 3장) — 굵게·형광펜·밑줄·취소선 기호도 꼬리다.
   // 되돌리기 검사: MENTION_TAIL에서 `*=_~` 를 빼면 이 줄이 깨진다.
   assert.deepStrictEqual(extractMentions('**@양민혁** 확인 · 담당(@박지호)** · ==@시온== · __@조해리__ · ~~@김윤주~~ · @노준석_서브'),

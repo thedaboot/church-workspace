@@ -7,7 +7,7 @@ import { docEmbedKind, DocEmbedModal, DocKindIcon } from './DocEmbed.jsx';
 import { DOC_KIND_LABEL } from '../services/docEmbed.js';
 import { fileKind } from './fileRow.jsx';
 import { authedPost } from '../services/cloud/core.js';
-import { splitMention } from '../utils.js';
+import { splitMention, EMAIL_RE } from '../utils.js';
 import { parseAppLink } from '../services/appLink.js';
 import { useStore } from '../store/workspaceStore.js';
 import { CONFIG, teamPaint } from '../config.js';
@@ -422,9 +422,11 @@ const MARK_CLS = {
 // 서식이 없는 구간에서만 @멘션·생 URL을 살린다(마크 안의 URL은 그대로 글자로)
 // 멘션 토큰은 `@` 뒤 공백 아닌 글자 전부지만, **칩에 넣는 것은 꼬리 문장부호를 뗀 이름**이다
 // (utils.splitMention — 뽑는 쪽과 같은 규칙). "(@박지호)"의 `)`는 칩 밖의 글자로 남는다.
-const PLAIN_RE = /(@[^\s@]+|https?:\/\/\S+)/g;
+// 메일 주소가 먼저다 — 아니면 `a@b.com`의 `@b.com`이 멘션 칩이 된다(utils.EMAIL_RE · extractMentions도 메일을 뺀다).
+const PLAIN_RE = new RegExp(`(${EMAIL_RE.source}|@[^\\s@]+|https?:\\/\\/\\S+)`, 'g');
 const renderPlain = (text, key) => text.split(PLAIN_RE).filter(Boolean).map((p, i) => {
   const k = `${key}-p${i}`;
+  if (new RegExp(`^${EMAIL_RE.source}$`).test(p)) return <InlineLink key={k} href={`mailto:${p}`}>{p}</InlineLink>;
   if (/^@[^\s@]+$/.test(p)) {
     const { name, tail } = splitMention(p);
     if (!name) return <React.Fragment key={k}>{p}</React.Fragment>;

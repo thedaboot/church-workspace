@@ -26,6 +26,9 @@ assert.deepStrictEqual(marksOf('==형광=='), [{ t: '형광', m: 'highlight' }])
 assert.deepStrictEqual(marksOf('앞 ==**강조**== 뒤'), [
   { t: '앞 ', m: '' }, { t: '강조', m: 'bold+highlight' }, { t: ' 뒤', m: '' },
 ]);
+// 메일 링크(mailto:)도 링크다 — 편집기가 만든 [a@b.com](mailto:a@b.com)이 글자로 찍히던 것(2026-12-08)
+assert.deepStrictEqual(marksOf('[someone@example.com](mailto:someone@example.com)'), [{ t: 'someone@example.com', m: 'link' }]);
+assert.strictEqual(round('메일 [a@b.com](mailto:a@b.com)'), '메일 [a@b.com](mailto:a@b.com)');
 // 멘션·생 URL은 평문 유지
 assert.deepStrictEqual(marksOf('@노준석 확인 https://a.io'), [{ t: '@노준석 확인 https://a.io', m: '' }]);
 
