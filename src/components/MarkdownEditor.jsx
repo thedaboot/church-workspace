@@ -733,7 +733,8 @@ function Toolbar({
       : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(url) ? `mailto:${url}` : `https://${url}`;
     if (editor.state.selection.empty) {
       // 고른 것이 없으면 주소를 글자로 넣고 그 글자에 링크를 건다
-      chain().insertContent({ type: 'text', text: full, marks: [{ type: 'link', attrs: { href: full } }] }).run();
+      // 글자에는 `mailto:`를 빼고 메일 주소만 보인다(링크 주소에만 붙는다)
+      chain().insertContent({ type: 'text', text: full.replace(/^mailto:/i, ''), marks: [{ type: 'link', attrs: { href: full } }] }).run();
     } else {
       chain().setLink({ href: full }).run();
     }
