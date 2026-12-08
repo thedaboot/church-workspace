@@ -765,6 +765,13 @@ check('승인 확인이 합친 계정을 따라간다(두 경로가 같은 헬�
     assert.ok(/k === 'hwp' && hwpFail === cur\.id \? \(cur\.source === 'drive' \? 'drive' : 'none'\)/.test(modal), '그리기 실패 때 예전 길로 돌리는 갈래가 없다');
     assert.ok(/lazy\(\(\) => import\('\.\/HwpView\.jsx'\)/.test(modal), 'HwpView는 열 때만 불러야 한다(wasm 11MB)');
     assert.ok(read('package.json').includes('"@rhwp/core": "0.8.7"'), '@rhwp/core는 0.8.7로 묶는다(0.9는 wasm 29MB)');
+    // 확대 — 사진·PDF와 같은 손짓 기계(통 onBox + 배율에 정비례하는 data-zoom-layer)
+    assert.ok(/ZOOM_KINDS = new Set\(\[[^\]]*'hwp'/.test(modal), '한글 파일은 손가락 확대 갈래에 없다');
+    assert.ok(/<HwpView blob=\{officeBlob\} zoom=\{zoom\} onBox=\{setZoomBox\}/.test(modal), 'HwpView에 배율·통을 넘기지 않는다');
+    const hv = read('src/components/HwpView.jsx');
+    assert.ok(/data-zoom-layer="" style=\{\{ width: w \+ gap \* 2/.test(hv) && /const w = fit \* zoom/.test(hv) && /const gap = GAP \* zoom/.test(hv), '층 크기가 배율에 정비례하지 않는다(손을 뗄 때 튄다)');
+    assert.ok(/touchAction: 'pan-x pan-y'/.test(hv), '두 손가락을 브라우저가 집어삼킨다');
+    assert.ok(/prefetchHwp/.test(read('src/modals/attachments.jsx')), '첨부 목록에 한글 파일이 있으면 렌더러를 미리 받아 둔다');
   });
 
   check('사본이 있는 워드·PPT는 구글 화면(gdoc), 없으면 우리 렌더러', () => {
@@ -1045,7 +1052,8 @@ check('확대는 우리가 그리는 갈래에만 있고 PDF는 다시 그린다
   // 확대를 막고 '화면 가득'은 데스크톱 전용이라, 폰에서 사진 하나 키울 길이 없었다.
   const pdfview = read('src/components/PdfView.jsx');
   const html = read('index.html');
-  assert.match(preview, /const ZOOM_KINDS = new Set\(\['image', 'pdf'\]\)/,
+  // 한글 파일(hwp)도 우리가 그리는 갈래다(2026-12-08 · HwpView)
+  assert.match(preview, /const ZOOM_KINDS = new Set\(\['image', 'pdf', 'hwp'\]\)/,
     '확대 갈래 목록이 없다(구글 틀·오피스 뷰어에는 붙이지 않는다 — 안쪽에 손댈 수 없다)');
   // 머리줄의 `－ 100% ＋` 버튼은 걷었다(사용자 결정 2026-09-14 — "150%, 200% 붙이지 말고
   // 손가락으로 펴고, 마우스로 휠로 펼 수 있게끔"). 배율은 연속이고 키우는 길은 셋이다 —

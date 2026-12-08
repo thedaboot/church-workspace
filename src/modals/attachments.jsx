@@ -628,6 +628,15 @@ export const AttachmentSection = ({ task, userId, isAdmin, onFileActivity, readO
     if (rows.length) setItems(prev => (prev.length >= rows.length ? prev : rows));
   }, [task.attachments]);
 
+  // 한글 파일이 있으면 그 렌더러(wasm 압축 약 3MB)를 한가할 때 미리 받아 둔다 — 눈을 누르는 순간에는
+  // 파일만 받으면 된다(components/HwpView). 기기마다 한 번이고 그다음은 캐시다.
+  const hasHwp = items.some(r => /\.hwpx?$/i.test(r.name || ''));
+  useEffect(() => {
+    if (!hasHwp) return undefined;
+    const handle = whenIdle(() => { import('../components/HwpView.jsx').then(m => m.prefetchHwp()).catch(() => {}); });
+    return () => cancelIdle(handle);
+  }, [hasHwp]);
+
   // 이미지 썸네일 서명 URL을 한 번에 발급 (이미지 없으면 스토리지 호출 없음)
   useEffect(() => {
     const need = items.filter(r => (r.mime_type || '').startsWith('image/') && r.storage_path && !thumbs[r.storage_path]).map(r => r.storage_path);
