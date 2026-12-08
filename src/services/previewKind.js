@@ -18,6 +18,7 @@ export const TEXT_EXT = ['txt', 'md', 'markdown', 'csv', 'tsv', 'json', 'log', '
 // allow-same-origin은 함께 주지 않는다 — 왜 그렇게 갈랐는지는 FilePreviewModal의
 // kind === 'html' 자리에 적어 두었다. 예전에는 TEXT_EXT에 들어 있어서 소스가 <pre>로 떴다.
 const HTML_EXT = ['html', 'htm'];
+export const HWP_EXT = ['hwp', 'hwpx'];
 export const OFFICE_EXT = ['doc', 'docx', 'ppt', 'pptx'];   // 앱이 못 그려서 구글 편집기 미리보기로 남는 것
 // 우리 표로 직접 그리는 것. csv는 파싱이 몇 줄이라 같이 본다.
 // **xlsm(매크로 엑셀)도 여기다**(첨부 실측 2026-10-02). 아래 COPY_TARGET과 스크립트(COPY_AS)는 xlsm에 시트 사본을
@@ -129,6 +130,9 @@ export function previewKind(row, { mobile = false } = {}) {
   // 고정이라 브라우저가 캐싱하고(서명 URL과 달리 두 번째부터는 요청이 안 나간다),
   // iframe 뷰어와 달리 사진 넘기기(이전/다음)가 된다.
   if (mime.startsWith('image/') || IMAGE_EXT.includes(ext)) return 'image';
+  // 한글 파일은 어디에 있든 우리가 그린다(components/HwpView · 2026-12-08). 드라이브 미리보기는
+  // 숨은 조판 부호를 글자로 찍었다. 그리기에 실패하면 FilePreviewModal이 예전 길로 돌린다.
+  if (HWP_EXT.includes(ext)) return 'hwp';
   // 엑셀·csv는 **구글이 그린 화면**을 iframe으로 띄운다(2026-08-29). 예전에는 우리가
   // 직접 표를 그렸는데, 구글이 .xlsx를 사람이 열 때 게을리 변환하는 것이 문제였고
   // 지금은 올릴 때 변환 사본을 만들어 두므로 기다릴 것이 없다(files.preview_file_id).

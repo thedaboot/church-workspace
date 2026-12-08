@@ -20,6 +20,9 @@ const DocLazy = lazy(() => import('./OfficeView.jsx').then(m => ({ default: m.Do
 const SlideLazy = lazy(() => import('./OfficeView.jsx').then(m => ({ default: m.SlideView })));
 const DocView = (props) => <Suspense fallback={<PreparingFrame />}><DocLazy {...props} /></Suspense>;
 const SlideView = (props) => <Suspense fallback={<PreparingFrame />}><SlideLazy {...props} /></Suspense>;
+// 한글 파일 — 렌더러(wasm)는 한글 파일을 열 때만 받는다(HwpView 머리말)
+const HwpLazy = lazy(() => import('./HwpView.jsx').then(m => ({ default: m.HwpView })));
+const HwpView = (props) => <Suspense fallback={<PreparingFrame />}><HwpLazy fallback={<PreparingFrame />} {...props} /></Suspense>;
 
 // 미리보기 실패 문구(Fallback에 선다) — 두 줄(§8), 원문은 콘솔에만.
 // 받기 실패만 '다시 시도'를 준다(2026-10-15 시안 C9) — 그리기 실패는 같은 바이트로 다시 그려도 같다(새 탭에서 열기뿐).
@@ -59,7 +62,7 @@ const httpFail = (r) => Object.assign(new Error('새 탭에서 열어보세요')
 import { previewKind, extOf, previewCopyUrl, copyEditUrl, previewCopyOf, slideThumbUrl, copyEditLabel } from '../services/previewKind.js';
 // 바이트를 받아 **우리가 직접 그리는** 형식들. 엑셀('sheet')은 여기 없다 — 표는 구글이
 // 그리므로 25MB를 통째로 받아 파싱하고 그 결과를 안 쓰는 낭비였다(2026-08-29).
-const BYTE_KINDS = new Set(['doc', 'slide']);
+const BYTE_KINDS = new Set(['doc', 'slide', 'hwp']);
 const MAX_TEXT_CHARS = 512 * 1024;      // 텍스트는 앞의 이만큼만 그린다(뒤는 잘렸다고 알린다)
 const OFFICE_TIMEOUT = 12000;    // 이 시간 안에 안 뜨면 안내로 대체
 // 구글 틀은 더 길게 잡는다 — 처음 열 때 실제로 오래 걸린다(DocEmbed의 SLOW_MS와 같은 값).
@@ -158,7 +161,12 @@ export function FilePreviewModal({ row, rows = null, initialSrc = null, onClose,
   // "넘긴다"는 느낌이 안 난다. 사진(첨부의 대부분)만 즉시 넘어간다.
   const [cur, setCur] = useState(row);
   // 폭 갈래를 같이 넘긴다 — 폰에서 슬라이드 사본만 'slide-card'로 갈라진다(§6-29-y-2).
-  const kind = useMemo(() => previewKind(cur, { mobile: isMobile }), [cur, isMobile]);
+  // 한글 파일을 못 그렸으면 그 파일만 예전 길로 — 드라이브는 드라이브 미리보기, 그 밖은 정보 + 내려받기
+  const [hwpFail, setHwpFail] = useState(null);
+  const kind = useMemo(() => {
+    const k = previewKind(cur, { mobile: isMobile });
+    return k === 'hwp' && hwpFail === cur.id ? (cur.source === 'drive' ? 'drive' : 'none') : k;
+  }, [cur, isMobile, hwpFail]);
   const gallery = useMemo(() => (rows || []).filter(r => previewKind(r) === 'image'), [rows]);
   const gi = gallery.findIndex(r => r.id === cur.id);
   const canNav = kind === 'image' && gi >= 0 && gallery.length > 1;
@@ -904,6 +912,10 @@ export function FilePreviewModal({ row, rows = null, initialSrc = null, onClose,
           )}
         </div>
       );
+    }
+    if (kind === 'hwp') {
+      if (!officeBlob) return <PreparingFrame pct={dlPct} />;
+      return <HwpView blob={officeBlob} onError={() => { setOfficeBlob(null); setHwpFail(cur.id); }} />;
     }
     // 워드·PPT는 우리가 그린다. 옛 형식(.doc·.ppt)만 구글 편집기로 남는다.
     if (kind === 'doc' || kind === 'slide') {

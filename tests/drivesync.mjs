@@ -757,6 +757,16 @@ check('승인 확인이 합친 계정을 따라간다(두 경로가 같은 헬�
   const drive = (name, extra = {}) => ({ name, mime_type: '', source: 'drive', drive_file_id: 'f1', ...extra });
   const copy = (name) => drive(name, { preview_file_id: 'COPY1' });
 
+  check('한글 파일은 우리가 그리고(hwp), 못 그리면 그 파일만 예전 길로', () => {
+    assert.strictEqual(previewKind(drive('2027 계획.hwp')), 'hwp', '드라이브 한글 파일이 구글 미리보기로 간다(조판 부호가 글자로 찍힌다)');
+    assert.strictEqual(previewKind(drive('양식.HWPX')), 'hwp', 'hwpx도');
+    assert.strictEqual(previewKind({ name: 'a.hwp', source: 'storage' }), 'hwp');
+    const modal = read('src/components/FilePreviewModal.jsx');
+    assert.ok(/k === 'hwp' && hwpFail === cur\.id \? \(cur\.source === 'drive' \? 'drive' : 'none'\)/.test(modal), '그리기 실패 때 예전 길로 돌리는 갈래가 없다');
+    assert.ok(/lazy\(\(\) => import\('\.\/HwpView\.jsx'\)/.test(modal), 'HwpView는 열 때만 불러야 한다(wasm 11MB)');
+    assert.ok(read('package.json').includes('"@rhwp/core": "0.8.7"'), '@rhwp/core는 0.8.7로 묶는다(0.9는 wasm 29MB)');
+  });
+
   check('사본이 있는 워드·PPT는 구글 화면(gdoc), 없으면 우리 렌더러', () => {
     assert.strictEqual(previewKind(copy('회의록.docx')), 'gdoc', '사본 있는 워드가 구글로 안 간다');
     assert.strictEqual(previewKind(copy('발표.pptx')), 'gdoc', '사본 있는 PPT가 구글로 안 간다');
