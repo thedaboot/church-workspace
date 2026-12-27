@@ -100,7 +100,7 @@ const ZOOM_TAP = 2;
 // 휠 한 칸(deltaY 100)이 얼마나 키우나 — exp(100 × 0.0025) ≈ 1.28배. 트랙패드 오므리기는
 // deltaY가 한 자리라 저절로 잘게 따라온다(크롬·사파리가 `ctrlKey: true`인 wheel로 준다).
 const WHEEL_ZOOM_K = 0.0025;
-const ZOOM_KINDS = new Set(['image', 'pdf']);
+const ZOOM_KINDS = new Set(['image', 'pdf', 'hwp']);
 // 확대하면 큰 그림으로 바꿔 끼운다(2026-10-15 · PITFALLS 56-c). 첫 화면은 `=s1600`인데 배율은 3배까지라
 // 키우면 글자가 뭉갰다. 처음 1을 넘는 순간 긴 변 2560(첨부가 올라갈 때 줄이는 크기 · image.js FILE_MAX_DIM과
 // 같다 — 그 위는 원본에도 없다)을 받아 두고, 다 받으면 같은 자리에 겹쳐 올린다. 층 크기(natural)는 첫 그림의
@@ -915,7 +915,12 @@ export function FilePreviewModal({ row, rows = null, initialSrc = null, onClose,
     }
     if (kind === 'hwp') {
       if (!officeBlob) return <PreparingFrame pct={dlPct} />;
-      return <HwpView blob={officeBlob} onError={() => { setOfficeBlob(null); setHwpFail(cur.id); }} />;
+      // 확대는 PDF와 같은 길이다 — 통(onBox)과 배율(zoom)을 넘긴다(HwpView 머리말)
+      return (
+        <HwpView blob={officeBlob} zoom={zoom} onBox={setZoomBox}
+          onToggleZoom={(px, py) => zoomTo(zoomRef.current > ZOOM_MIN ? ZOOM_MIN : ZOOM_TAP, px, py)}
+          onError={() => { setOfficeBlob(null); setHwpFail(cur.id); }} />
+      );
     }
     // 워드·PPT는 우리가 그린다. 옛 형식(.doc·.ppt)만 구글 편집기로 남는다.
     if (kind === 'doc' || kind === 'slide') {
