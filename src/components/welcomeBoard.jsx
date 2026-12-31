@@ -404,7 +404,7 @@ export function WelcomeBoard({ suns = [], members = [], people = [], meName = ''
           onAssign={async (group) => {
             // 순 편성과 같은 칸(group_members) — 지금 순이 있으면 옮기기(0120 welcome_assign_sun · 게스트는 groups.js 넣기·옮기기)
             const cur = sunOf(open.person_id);
-            const ok = await act(W.assignSun(open, group, cur).then(() => true), '순을 배정하지 못했어요');
+            const ok = await act(W.assignSun(open, group, cur).then(() => true), '나무를 배정하지 못했어요');
             if (!ok) return;
             showToast(`${open.name}님을 ${group.name}에 넣었어요`);
             onChanged?.();
@@ -561,7 +561,7 @@ function CardModal({ c, sun, suns, members, people, meName, pickFor, onMove, onA
 
             {showSuns && (
               <div ref={sunRef} data-welcome-suns="">
-                <h4 className="mt-5 mb-1.5 text-[12px] font-bold text-fg-muted">순</h4>
+                <h4 className="mt-5 mb-1.5 text-[12px] font-bold text-fg-muted">나무</h4>
                 {/* 순이 많아도 안쪽 스크롤을 따로 두지 않는다 — 창 본문 하나로만 구르고(겹친 스크롤은 폰에서 손가락이 갇힌다)
                     [배정 완료]는 본문 밖 바닥 줄이라 늘 보인다. 640부터는 두 줄로 세워 길이를 반으로 줄인다. */}
                 <div className="border border-line rounded-lg p-1.5 grid gap-0.5 sm:grid-cols-2">
@@ -572,12 +572,12 @@ function CardModal({ c, sun, suns, members, people, meName, pickFor, onMove, onA
                         className={`w-full h-10 flex items-center gap-2.5 px-2.5 rounded-md text-left transition-colors hover:bg-surface-hover ${on ? 'bg-accent-weak' : ''}`}>
                         {/* 한 줄 — 순이 많아도 목록이 길어지지 않게(이름 왼쪽 · 순장·인원 오른쪽) */}
                         <span className="shrink-0 text-[12.5px] font-semibold text-fg">{g.name}</span>
-                        <span className="flex-1 min-w-0 text-right text-[11px] text-fg-muted truncate tabular-nums">{[leaderName(g) && `순장 ${leaderName(g)}`, `${countOf(g)}명`].filter(Boolean).join(' · ')}</span>
+                        <span className="flex-1 min-w-0 text-right text-[11px] text-fg-muted truncate tabular-nums">{[leaderName(g) && `숲지기 ${leaderName(g)}`, `${countOf(g)}명`].filter(Boolean).join(' · ')}</span>
                         {busy === g.id ? <Loader2 size={14} className="animate-spin text-fg-muted" /> : on && <Check size={14} className="text-accent-text" />}
                       </button>
                     );
                   })}
-                  {!suns.length && <p className="px-2 py-2 text-[12px] text-fg-muted">올해 순이 아직 없어요</p>}
+                  {!suns.length && <p className="px-2 py-2 text-[12px] text-fg-muted">올해 나무가 아직 없어요</p>}
                 </div>
               </div>
             )}

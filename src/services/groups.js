@@ -7,6 +7,7 @@ import { downscaleImage, FILE_MAX_DIM } from './image.js';
 import { generateId } from '../utils.js';
 import { ensureClubDemo, renderReportFile, attachReports } from './clubReport.js';
 import { demoOn } from './opsDemo.js';
+import { sunText } from './sunWords.js';
 
 // ============================================================================
 // v2 모임 — 내 순 · 소모임(가입 신청 · 모임 출석) · 순 편성
@@ -243,7 +244,8 @@ export function notInGroup(people = [], group = null, members = []) {
 //   4. 아무 순에도 없음             → 세우고 이 순 구성원에 넣는다
 // 이전 순장은 그대로 순원으로 남는다 — 리더 자리만 바뀐다.
 export function leaderPlan({ group, personId, people = [], suns = [], members = [] } = {}) {
-  if (!group) return { ok: false, why: '순을 찾지 못했어요' };
+  const w = (s) => sunText(s, group?.year);
+  if (!group) return { ok: false, why: '나무를 찾지 못했어요' };
   // 비우기는 언제나 된다 — 구성원은 그대로 남는다
   if (!personId) return { ok: true, addMember: false, name: '' };
   if (personId === group.leader_person_id) return { ok: true, addMember: false, same: true, name: '' };
@@ -251,10 +253,10 @@ export function leaderPlan({ group, personId, people = [], suns = [], members = 
   const person = people.find(p => p.id === personId);
   const name = person?.name || '';
   if (!person) return { ok: false, why: '명단에서 그 청년을 찾지 못했어요' };
-  if (person.sun_exempt) return { ok: false, why: `${name}님은 순 편성 대상이 아니에요` };
+  if (person.sun_exempt) return { ok: false, why: `${name}님은 ${w('순 편성')} 대상이 아니에요` };
 
   const leads = suns.find(g => g.id !== group.id && g.leader_person_id === personId);
-  if (leads) return { ok: false, why: `${name}님은 이미 ${leads.name}의 순장이에요` };
+  if (leads) return { ok: false, why: `${name}님은 이미 ${leads.name}의 ${w('순장이에요')}` };
 
   const sunIds = new Set(suns.map(g => g.id));
   const here = members.some(m => m.group_id === group.id && m.person_id === personId);
@@ -263,7 +265,7 @@ export function leaderPlan({ group, personId, people = [], suns = [], members = 
   const elsewhere = members.find(m => m.person_id === personId && m.group_id !== group.id && sunIds.has(m.group_id));
   if (elsewhere) {
     const other = suns.find(g => g.id === elsewhere.group_id);
-    return { ok: false, why: `${name}님은 ${other?.name || '다른 순'} 순원이라, 먼저 이 순으로 순원 추가(이동)를 해 주세요` };
+    return { ok: false, why: `${name}님은 ${other?.name || w('다른 순')} ${w('순원이라, 먼저 이 순으로 순원 추가(이동)를')} 해 주세요` };
   }
   return { ok: true, addMember: true, name };
 }
@@ -278,7 +280,7 @@ export function leaderPlan({ group, personId, people = [], suns = [], members = 
 // 23505를 받고 우리는 그걸 다시 사람 말로 옮겨야 한다. 경합으로 그래도 위반이 오면
 // dupReason이 같은 문장을 얹는다.
 export const dupNameText = (type, year) => (type === 'sun'
-  ? `${year}년에 같은 이름의 순이 이미 있어요`
+  ? sunText(`${year}년에 같은 이름의 순이 이미 있어요`, year)
   : '같은 이름의 소모임이 이미 있어요');
 
 // 이미 있으면 그 이유 한 줄, 없으면 null. exceptId는 이름을 고치는 자기 자신이다.

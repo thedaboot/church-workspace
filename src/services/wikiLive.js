@@ -96,7 +96,7 @@ const GENERAL_TITLE = /(장|총무|회계|전도사|목사|간사)$/;
 // 회장('청년부 회장' → '회장') · 부회장 · 총무 · 회계 · 서기 · 부장 · 리더팀장 · 리더순장 · 예배팀장 처럼 '…장'인 직함.
 // 순장(순을 이끄는 사람 — 임원이 아니다) · 다른 팀의 '<팀>장' · 직함 아닌 말('여러 팀을 섬기는 팀원')은 뺀다.
 const OFFICER_TITLE = /^(?:총무|회계|서기|[가-힣]{0,4}장)$/;
-export const OFFICER_ORDER = ['회장', '부회장', '총무', '회계', '서기', '부장', '예배팀장', '리더팀장', '리더순장'];
+export const OFFICER_ORDER = ['회장', '부회장', '총무', '회계', '서기', '부장', '예배팀장', '리더팀장', '숲장', '리더순장'];
 export function teamPart(role, team, memberTeams = []) {
   const out = [];
   for (const raw of String(role || '').split(/\s*[·,/]\s*/).map(x => x.trim()).filter(Boolean)) {

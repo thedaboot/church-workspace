@@ -18,6 +18,7 @@ import { useAuth } from '../services/auth.jsx';
 import * as cloudSync from '../services/cloudSync.js';
 import { showToast } from './Toast.jsx';
 import { failText } from '../services/errorText.js';
+import { teamName } from '../services/sunWords.js';
 
 // ============================================================================
 // 리더만 보는 프로젝트(0092) — '리더만' 칩 · 자물쇠 버튼 + 토글 팝오버 (2026-10-12 시안 승인)
@@ -219,7 +220,7 @@ function ViewersPicker({ project, onSet, big = false, foot = null }) {
                 return (
                   <button key={t} type="button" onClick={() => setTeam(t)} aria-pressed={sel} data-viewer-team-chip={t}
                     className={`rounded-full font-bold border transition active:scale-95 ${big ? 'px-3 py-[5px] text-[12.5px]' : 'px-2.5 py-1 text-[11.5px]'} ${sel
-                      ? `${CONFIG.TEAMS[t]} border-transparent` : 'border-line text-fg-muted hover:bg-surface-hover'}`}>{t}</button>
+                      ? `${CONFIG.TEAMS[t]} border-transparent` : 'border-line text-fg-muted hover:bg-surface-hover'}`}>{teamName(t)}</button>
                 );
               })}
             </div>
@@ -248,7 +249,7 @@ function ViewersPicker({ project, onSet, big = false, foot = null }) {
               return (
                 <div key={t} data-viewer-team={t} className="min-w-0">
                   <div className="flex items-center justify-between px-1.5 pb-0.5 text-[11px] font-bold">
-                    <span className={CONFIG.TEAM_FG[t] || 'text-fg-muted'}>{t}</span>
+                    <span className={CONFIG.TEAM_FG[t] || 'text-fg-muted'}>{teamName(t)}</span>
                     <span className="text-fg-muted tabular-nums">{n}/{members.length}</span>
                   </div>
                   {members.map(p => person(p, `${t}:${p.name}`))}

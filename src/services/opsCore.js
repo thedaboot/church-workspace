@@ -153,8 +153,8 @@ export function auditText(row, roleLabel = (r) => r) {
     case 'restore_project': return '프로젝트를 복원했어요';
     case 'visibility': { const v = VIS_LABEL[d.to] || String(d.to || ''); return `보는 사람을 '${v}'${roParticle(v)} 변경했어요`; }
     case 'approve': return '가입을 승인했어요';
-    case 'role_add': { const l = roleLabel(d.role, d.team); return `직분을 '${l}'${roParticle(l)} 변경했어요`; }
-    case 'role_remove': return `'${roleLabel(d.role, d.team)}' 직분을 해제했어요`;
+    case 'role_add': { const l = roleLabel(d.role, d.team, d.year); return `직분을 '${l}'${roParticle(l)} 변경했어요`; }
+    case 'role_remove': return `'${roleLabel(d.role, d.team, d.year)}' 직분을 해제했어요`;
     default: return String(row?.action || '');
   }
 }

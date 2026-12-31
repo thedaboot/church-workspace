@@ -22,6 +22,7 @@ import { useEvents, guestBirthdays } from '../services/eventStore.js';
 import { useAuth } from '../services/auth.jsx';
 import { entryParam, useEntryQuery } from '../services/entryQuery.js';
 import { FadeRow } from '../hooks/useEdgeFade.js';
+import { teamName as teamLabel } from '../services/sunWords.js';
 
 // 대시보드와 프로젝트 화면은 제 파일로 갈랐다(2026-10-07 19차) — App이 이 파일 하나에서 가져가므로 이어서 내보낸다.
 export { DashboardView, DASH_FILTERS, DASH_FILTER_DEFAULT } from './dashboardView.jsx';
@@ -262,7 +263,7 @@ export const TeamView = React.memo(function TeamView({ teamName, onTaskClick, on
         <div className="min-w-0">
           <h2 className="text-[19px] md:text-[23px] font-extrabold text-fg mb-[3px] flex items-center gap-2" style={{ letterSpacing: '-0.7px' }}>
             <span className="w-[9px] h-[9px] rounded-[2px] shrink-0" style={{ background: teamColor(teamName) }} />
-            {teamName}
+            {teamLabel(teamName)}
           </h2>
           <p className="text-[12.5px] text-fg-muted tabular-nums">{leftCount}건 남음 · {teamProjects.length}개 프로젝트 참여</p>
         </div>

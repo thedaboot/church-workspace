@@ -37,7 +37,8 @@ const rosterSrc = readFileSync(new URL('src/services/roster.js', ROOT), 'utf8')
   .replace("from './people.js';", "from './people.mjs';")
   .replace("from '../utils.js';", `from '${new URL('src/utils.js', ROOT).href}';`)
   // 자리 겹침 판정(시안 2026-10-16) — import가 없는 순수 모듈이라 그대로 가리킨다
-  .replace("from './handover.js';", `from '${new URL('src/services/handover.js', ROOT).href}';`);
+  .replace("from './handover.js';", `from '${new URL('src/services/handover.js', ROOT).href}';`)
+  .replace("from './sunWords.js';", `from '${new URL('src/services/sunWords.js', ROOT).href}';`);
 writeFileSync(join(tmp, 'roster.mjs'), rosterSrc);
 const R = await import(pathToFileURL(join(tmp, 'roster.mjs')).href);
 
@@ -119,6 +120,7 @@ const roleMap = R.rolesByPerson([
   { person_id: 'p1', year: 2026, role: 'lead_team' },
   { person_id: 'p3', year: 2026, role: 'president' },
 ]);
+check('리더순장은 2027부터 숲장(그 전 해는 그대로)', R.roleName('lead_sunjang', 2026) === '리더순장' && R.personBadges(people[0], new Set(['lead_sunjang']), { year: 2027 }).join() === '숲장');
 check('갈라진 직분도 배지가 된다', R.personBadges(people[0], roleMap.get('p1')).join() === '리더팀장',
   JSON.stringify(R.personBadges(people[0], roleMap.get('p1'))));
 check('교역자 배지가 먼저 온다',
@@ -419,7 +421,7 @@ check('올해 순이 붙는다', rowOf(list, 'p1').sun === '꼬순' && rowOf(lis
 check('직분 배지 — 교역자·회장·리더순장·리더팀장',
   JSON.stringify(rowOf(list, 'p4').badges) === '["교역자"]'
   && JSON.stringify(rowOf(list, 'p5').badges) === '["회장"]'
-  && JSON.stringify(rowOf(list, 'p2').badges) === '["리더순장"]'
+  && JSON.stringify(rowOf(list, 'p2').badges) === JSON.stringify([R.roleName('lead_sunjang', YEAR)])
   && JSON.stringify(rowOf(list, 'p1').badges) === '["리더팀장"]',
   JSON.stringify(list.rows.map(r => [r.id, r.badges])));
 check('새신자 배지 — 석 달 안(강예은)에만 붙고 오래전(박 시현)에는 안 붙는다',
@@ -510,9 +512,12 @@ const panel = await ev(`(() => {
            cancel: btns.indexOf('취소') };
 })()`);
 // 묶음(교역자 | 부장 | 임원 | 팀장·예배팀장 | 비전 메이커 · services/handover.js · 0107) — 올해(2026)에는 예배팀장 칩이 팀장 뒤에 선다
+// 2027부터는 리더팀장·예배팀장이 고르는 줄에 안 선다(handover.LAST_OFFERED_YEAR · 사용자 결정)
+const wantChips = ['교역자', '부장', '회장', '총무', YEAR <= 2026 ? '리더순장' : '숲장', '리더팀장', '팀장', '예배팀장', '비전 메이커']
+  .filter(l => YEAR <= 2026 || !['리더팀장', '예배팀장'].includes(l));
 check('직분 칩이 교역자·부장·회장·총무·리더순장·리더팀장·팀장·예배팀장·비전 메이커 한 줄',
-  JSON.stringify((panel.chips || []).slice(-9))
-    === JSON.stringify(['교역자', '부장', '회장', '총무', '리더순장', '리더팀장', '팀장', '예배팀장', '비전 메이커']),
+  JSON.stringify((panel.chips || []).slice(-wantChips.length))
+    === JSON.stringify(wantChips),
   JSON.stringify(panel.chips));
 check('이름·생일·메모가 한 줄에 셋', JSON.stringify(panel.labels) === '["이름","생일","메모"]',
   JSON.stringify(panel.labels));
@@ -568,8 +573,11 @@ await sleep(300);
 // 6) 연도 — 세그먼트 컨트롤이다(값이 셋뿐이라 네이티브 select를 걷어냈다).
 //    직분은 그 해의 것만 보인다(교역자는 연도와 무관하다).
 const years = await ev(`[...document.querySelectorAll('[data-year]')].map(b => b.dataset.year)`);
-check('연도는 올해와 다음 두 해 세 칸',
-  JSON.stringify(years) === JSON.stringify([YEAR, YEAR + 1, YEAR + 2].map(String)), JSON.stringify(years));
+// 2026(명단의 첫 해)부터 내년까지 · 적어도 2028까지 — 해가 바뀌어도 지난해 직분을 볼 수 있다
+const wantYears = Array.from({ length: Math.max(2028, YEAR + 1) - 2025 }, (_, i) => String(2026 + i));
+check('연도는 2026부터 내년까지(지난해가 남는다)',
+  JSON.stringify(years) === JSON.stringify(wantYears), JSON.stringify(years));
+check('처음 고른 해는 올해', await ev(`document.querySelector('[data-year][aria-pressed="true"]')?.dataset.year`) === String(YEAR));
 check(`${YEAR + 1}년으로`, await pickYear(YEAR + 1));
 await sleep(800);
 list = await read();
@@ -976,9 +984,9 @@ await send('Emulation.clearDeviceMetricsOverride');
   await clickText('청년 명단'); await sleep(900);
   const row = await ev(`(() => { const r = ${inRow('p8')}; if (!r) return null;
     return { chip: !!r.querySelector('[data-badge="확인 전"]'), text: r.innerText, acts: [...r.querySelectorAll('[data-pending-actions] button')].map(b => b.textContent.trim()) }; })()`);
-  check("확인 전 줄: 칩 · '11월 29일 NFC 스티커로 출석 · 순 미정' · 버튼 둘", !!row && row.chip && row.text.includes('11월 29일 NFC 스티커로 출석 · 순 미정')
+  check("확인 전 줄: 칩 · '11월 29일 NFC 스티커로 출석 · 나무 미정' · 버튼 둘", !!row && row.chip && row.text.includes('11월 29일 NFC 스티커로 출석 · 나무 미정')
     && row.acts.join() === '기존 사람과 합치기,새가족으로 확인', JSON.stringify(row));
-  check('QR로 들어온 사람은 QR로 출석', (await ev(`${inRow('p9')}?.innerText || ''`)).includes('11월 29일 QR로 출석 · 순 미정'));
+  check('QR로 들어온 사람은 QR로 출석', (await ev(`${inRow('p9')}?.innerText || ''`)).includes('11월 29일 QR로 출석 · 나무 미정'));
   check('새가족으로 확인', await clickText('새가족으로 확인', inRow('p8')));
   await sleep(700);
   const p8 = (await stored('people')).find(p => p.id === 'p8');

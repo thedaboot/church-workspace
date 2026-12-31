@@ -24,6 +24,7 @@ import { showToast } from '../components/Toast.jsx';
 import { failText } from '../services/errorText.js';
 import { LeaderChip, LeaderLockButton, useSetVisibility } from '../components/leaderOnly.jsx';
 import { trashProject } from '../services/trash.js';
+import { teamName } from '../services/sunWords.js';
 
 // ── 프로젝트 화면 ─────────────────────────────────────────────────────────
 // 헤더(제목 · 메타 줄 · 참고 링크 · 리더만 보기·공유·삭제 · 새 업무) + 보기 전환(보드 · 캘린더 · 그래프 · 표) + 팀 칩.
@@ -316,7 +317,7 @@ export const ProjectView = React.memo(function ProjectView({ projectId, onTaskCl
                   fontWeight: on ? 700 : 500,
                 }}>
                 <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: teamColor(name) }} />
-                {name}
+                {teamName(name)}
                 <span className="text-[10.5px] tabular-nums" style={{ color: on ? teamColor(name) : 'var(--app-ink-muted)' }}>{teamCounts[name]}</span>
               </button>
             );

@@ -16,6 +16,7 @@ import { splitNoteSections } from '../services/noteTemplate.js';
 import { guidePickLabel } from '../services/sunGuide.js';
 import { imeComposing } from '../utils.js';
 import { useReducedMotion } from '../hooks/useReducedMotion.js';
+import { sunText, NAMU_FROM } from '../services/sunWords.js';
 
 // ============================================================================
 // 순 — 내 순 카드(구성원 · 최근 주일 예배 출석 · 공유된 예배 노트) · 순 편성 관리 구역
@@ -26,7 +27,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion.js';
 // 공유된 예배 노트는 **shared_to_sun을 켠 글만** 온다(결정 7 · 0036 same_sun). 순장에게
 // 순원의 비공개 노트를 보여주지 않는다 — '안 한 사람이 지목되는' 구조를 만들지 않는다.
 // **내 비공개 노트도 오지 않는다**(사용자 지시 2026-09-07) — 이 구역의 이름이
-// '내 순에 공유된 예배 노트'라서, 공유하지 않은 글이 서면 이름과 내용이 어긋난다.
+// '내 나무에 공유된 예배 노트'라서, 공유하지 않은 글이 서면 이름과 내용이 어긋난다.
 // 없는 줄은 그리지 않는다: 공유된 노트가 하나도 없으면 그 구역 자체가 없다.
 //
 // **폭은 대시보드 계열과 하나다**(사용자 지시 2026-09-01) — 내 순·소모임·순 편성이
@@ -54,7 +55,7 @@ export function MySunPanel({ myPerson, sun, people, members, service, present, l
   if (!sun) {
     return (
       <Empty className="mysun-empty" mark={<PeopleMark />}
-        title="올해 순 편성에 아직 이름이 올라 있지 않아요" />
+        title="올해 나무 편성에 아직 이름이 올라 있지 않아요" />
     );
   }
 
@@ -68,7 +69,7 @@ export function MySunPanel({ myPerson, sun, people, members, service, present, l
       <div className={`mysun-card dc-card p-4 ${CARD}`} style={CARD_STYLE}>
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <h2 className="mysun-name text-[17px] font-extrabold text-fg tracking-[-0.3px]">{sun.name}</h2>
-          {leaderName && <span className="mysun-leader text-[11.5px] text-fg-muted">순장 {leaderName}</span>}
+          {leaderName && <span className="mysun-leader text-[11.5px] text-fg-muted">숲지기 {leaderName}</span>}
           <span className="flex-1" />
           <span className="text-[11.5px] text-fg-muted">{list.length}명</span>
         </div>
@@ -92,7 +93,7 @@ export function MySunPanel({ myPerson, sun, people, members, service, present, l
               기준 예배가 없으면(위 service가 null) 아무에게도 붙지 않는다. */}
           {list.map(p => (
             <PersonTag key={p.id} person={p} className="mysun-member"
-              badge={p.id === sun.leader_person_id ? '순장' : null}
+              badge={p.id === sun.leader_person_id ? '숲지기' : null}
               tag={came(p.id) ? '출석' : null} />
           ))}
         </div>
@@ -102,7 +103,7 @@ export function MySunPanel({ myPerson, sun, people, members, service, present, l
   );
 }
 
-// ── 내 순에 공유된 예배 노트 ────────────────────────────────────────────────
+// ── 내 나무에 공유된 예배 노트 ────────────────────────────────────────────────
 // **카드 밖으로 나와 있다** — 이 섹션과 순모임 가이드는 같은 한 벌로 읽히고(캐시 키
 // groups:mine:…) 스켈레톤도 하나로 묶여야 해서, 부르는 쪽이 두 섹션을 나란히 세운다
 // (사용자 지적 2026-09-03 — "각각 따로 스켈레톤이 된다").
@@ -149,14 +150,14 @@ export function SunNotesSection({ notes = [], onShare, focus = null }) {
 
   return (
     <div ref={rootRef} className="mysun-notes mt-6 scroll-mt-3">
-      <SectionHead right={pick}>내 순에 공유된 예배 노트</SectionHead>
+      <SectionHead right={pick}>내 나무에 공유된 예배 노트</SectionHead>
       {rows.length > 0 ? (
         <div className="space-y-4">
           {rows.map(n => <NoteRow key={n.id} note={n} service={cur} onShare={onShare} />)}
         </div>
       ) : (
         <Empty className="mysun-note-empty" mark={<NoteMark />} minH="20vh"
-          title="아직 순에 공유된 예배 노트가 없어요" />
+          title="아직 나무에 공유된 예배 노트가 없어요" />
       )}
     </div>
   );
@@ -188,7 +189,7 @@ function NoteRow({ note, service, onShare }) {
   // 이미 그 상태인 쪽을 눌러도 아무 일도 일어나지 않는다(ShareToggle 머리말)
   const setShare = async (v) => {
     if (!onShare || v === !!note.shared || state === 'saving') return;
-    setSaid(v ? '우리 순에 공유할게요' : '나만 볼게요');
+    setSaid(v ? '우리 나무에 공유할게요' : '나만 볼게요');
     setState('saving');
     const ok = await onShare(note, v);
     setState(ok ? 'saved' : '');
@@ -214,7 +215,7 @@ function NoteRow({ note, service, onShare }) {
         {note.mine && (
           <span className="mysun-note-share w-full sm:w-auto sm:shrink-0 [&_button]:flex-1 sm:[&_button]:flex-none">
             <ShareToggle value={!!note.shared} disabled={state === 'saving'}
-              onChange={setShare} shareLabel="순에 공유하기" className="w-full sm:w-auto" />
+              onChange={setShare} shareLabel="나무에 공유하기" className="w-full sm:w-auto" />
           </span>
         )}
       </div>
@@ -328,12 +329,12 @@ export function SunAdminPanel({
           사람들이다 — 이미 편성된 사람을 새 순의 순장으로 세우면 두 순에 동시에 든다. */}
       {creating && (
         <div className={`sun-new ${closingCreate ? EXIT : 'dc-card'} relative z-20 p-2.5 mb-4 flex flex-wrap items-center gap-1.5 ${CARD}`} style={CARD_STYLE}>
-          <input value={name} onChange={e => setName(e.target.value)} aria-label="새 순 이름"
-            placeholder="예: 꼬순" autoFocus
+          <input value={name} onChange={e => setName(e.target.value)} aria-label={sunText('새 순 이름', year)}
+            placeholder={Number(year) >= NAMU_FROM ? '예: 수빈나무' : '예: 꼬순'} autoFocus
             onKeyDown={e => { if (imeComposing(e)) return; if (e.key === 'Enter' && name.trim()) submit(); }}
             className={`${FIELD} w-full sm:w-40`} />
-          <PersonPick label="새 순의 순장" people={unplaced} value={leaderId} onChange={setLeaderId}
-            placeholder="순장 지정" allowClear className="flex-1 min-w-[9rem] sm:max-w-[13rem]" />
+          <PersonPick label={sunText('새 순의 순장', year)} people={unplaced} value={leaderId} onChange={setLeaderId}
+            placeholder={sunText('순장 지정', year)} allowClear className="flex-1 min-w-[9rem] sm:max-w-[13rem]" />
           <button type="button" onClick={submit} disabled={!name.trim()}
             className={`sun-new-make shrink-0 ${BTN}`}>만들기</button>
           <span className="flex-1" />
@@ -353,7 +354,7 @@ export function SunAdminPanel({
           </div>
           {!suns.length && (
             <Empty className="sun-empty" mark={<PeopleMark />}
-              title={`${year}년 순 편성이 아직 비어 있어요`} />
+              title={sunText(`${year}년 순 편성이 아직 비어 있어요`, year)} />
           )}
         </>
       )}
@@ -362,6 +363,7 @@ export function SunAdminPanel({
 }
 
 function SunRow({ group, suns, people, members, unplaced, leaderPool, busy = false, onRename, onSetLeader, onAddMember, onMoveMember, onRemoveMember }) {
+  const w = (s) => sunText(s, group.year);
   const [draft, setDraft] = useState(group.name);
   useEffect(() => { setDraft(group.name); }, [group.name]);
 
@@ -391,10 +393,10 @@ function SunRow({ group, suns, people, members, unplaced, leaderPool, busy = fal
       <div className="flex flex-wrap items-center gap-2">
         <input value={draft} onChange={e => setDraft(e.target.value)} onBlur={commit}
           onKeyDown={e => { if (imeComposing(e)) return; if (e.key === 'Enter') e.currentTarget.blur(); }}
-          aria-label={`${group.name} 순 이름`}
+          aria-label={`${group.name} ${w('순 이름')}`}
           className={`sun-name ${FIELD} font-bold order-1 flex-1 sm:flex-none sm:w-[9.5rem]`} />
-        <PersonPick label={`${group.name} 순장`} people={leaderPool} value={group.leader_person_id || ''}
-          onChange={id => onSetLeader(group, id)} placeholder="순장 지정" allowClear
+        <PersonPick label={`${group.name} ${w('순장')}`} people={leaderPool} value={group.leader_person_id || ''}
+          onChange={id => onSetLeader(group, id)} placeholder={w('순장 지정')} allowClear
           className="sun-leader-pick order-3 basis-full sm:order-2 sm:basis-auto sm:w-[11rem]" />
         <span className="sun-count order-2 shrink-0 text-[11.5px] text-fg-muted sm:order-3 sm:ml-auto">{list.length}명</span>
       </div>
@@ -409,12 +411,12 @@ function SunRow({ group, suns, people, members, unplaced, leaderPool, busy = fal
           // data-pid·data-gid: 순을 옮긴 칩을 미끄러뜨릴 때 재는 자리(useMovedChips) — 상자는 만들지 않는다(contents)
           <div key={p.id} className="contents" data-pid={p.id} data-gid={group.id}>
           <PersonTag person={p} className="sun-member"
-            badge={p.id === group.leader_person_id ? '순장' : null}
+            badge={p.id === group.leader_person_id ? w('순장') : null}
             right={p.id === group.leader_person_id ? null : (
               <>
-                <MenuPick className="sun-move" quiet label={`${p.name} 순 옮기기`} items={others}
-                  empty="다른 순이 만들어지면 옮길 수 있어요"
-                  onPick={id => onMoveMember(group, id, p)}>순 옮기기</MenuPick>
+                <MenuPick className="sun-move" quiet label={`${p.name} ${w('순 옮기기')}`} items={others}
+                  empty={w('다른 순이 만들어지면 옮길 수 있어요')}
+                  onPick={id => onMoveMember(group, id, p)}>{w('순 옮기기')}</MenuPick>
                 <ConfirmPopover message={`${p.name}님을 ${group.name}에서 뺄까요?`} confirmLabel="빼기"
                   onConfirm={() => onRemoveMember(group, p)}>
                   <button type="button" aria-label={`${p.name} 빼기`} className={`sun-drop ${ICON_BTN}`}>
@@ -427,8 +429,8 @@ function SunRow({ group, suns, people, members, unplaced, leaderPool, busy = fal
         ))}
       </div>
 
-      <PersonPick label={`${group.name} 순원 추가`} people={unplaced} value=""
-        onChange={id => id && onAddMember(group, id)} placeholder="순원 추가"
+      <PersonPick label={`${group.name} ${w('순원 추가')}`} people={unplaced} value=""
+        onChange={id => id && onAddMember(group, id)} placeholder={w('순원 추가')}
         className="sun-add mt-3 w-full sm:w-64" />
     </div>
   );

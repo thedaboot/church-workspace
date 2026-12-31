@@ -1,5 +1,5 @@
 import { CONFIG } from '../config.js';
-import { ROLE_LABEL, PASTOR_LABEL, GRAD_LABEL, NEWCOMER_LABEL, PENDING_LABEL } from '../services/roster.js';
+import { ROLE_LABEL, roleName, PASTOR_LABEL, GRAD_LABEL, NEWCOMER_LABEL, PENDING_LABEL } from '../services/roster.js';
 
 // 직분 배지 색 한 벌 — 명단(roster.jsx)과 인수인계(handover.jsx · 홈 카드)가 같이 쓴다.
 // 배지 색은 토큰만 쓴다. 교역자는 CONFIG.TEAMS의 '교역자'와 같은 계열로 맞춘다.
@@ -9,6 +9,7 @@ export const BADGE_STYLE = {
   [ROLE_LABEL.president]: 'bg-tag-yellow text-tag-yellow-fg',
   [ROLE_LABEL.treasurer]: 'bg-tag-blue text-tag-blue-fg',
   [ROLE_LABEL.lead_sunjang]: 'bg-tag-purple text-tag-purple-fg',
+  [roleName('lead_sunjang', 2027)]: 'bg-tag-purple text-tag-purple-fg',
   [ROLE_LABEL.lead_team]: 'bg-tag-green text-tag-green-fg',
   // 예배팀장 — 찬양·엔지니어·워십에 걸친 자리라 한 팀의 색을 빌리지 않는다
   [ROLE_LABEL.worship_lead]: 'bg-tag-gray text-tag-gray-fg',

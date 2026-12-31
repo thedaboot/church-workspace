@@ -8,6 +8,7 @@ import { prefersReducedMotion } from '../hooks/useReducedMotion.js';
 import { ConfirmPopover } from '../components/ConfirmPopover.jsx';
 import { bucketOf, isOverdue, isStaleNoDue, STALE_NODUE_DAYS, personLoad, RECENT_DONE_DAYS } from '../services/taskCounts.js';
 import { staggerMs } from '../hooks/stagger.js';
+import { teamName } from '../services/sunWords.js';
 
 // ============================================================================
 // 리디자인 공용 조각 — 대시보드 / 내 업무 / 팀 보드가 같은 부품을 쓴다.
@@ -348,7 +349,7 @@ export function DueGroupList({ groups, projectsMap, today, onComplete, onOpen, s
                         <>
                           <span className="w-0.5 h-0.5 rounded-full shrink-0" style={{ background: 'var(--app-line)' }} />
                           <span className="text-[10.5px] font-semibold whitespace-nowrap shrink-0" style={{ color: teamColor(teams.lead) }}>
-                            {teams.lead}
+                            {teamName(teams.lead)}
                             {teams.more > 0 && <span className="font-medium opacity-75"> 외 {teams.more}팀</span>}
                           </span>
                         </>
@@ -426,7 +427,7 @@ export function TeamLeftGrid({ stats, onOpenTeam }) {
         <button key={s.name} onClick={() => onOpenTeam(s.name)} title={`${s.name} 보드로`}
           className="min-w-0 text-left hover:opacity-60 transition-opacity">
           <span className="flex items-baseline justify-between gap-1.5">
-            <span className="text-[11.5px] font-bold truncate" style={{ color: teamColor(s.name) }}>{s.name}</span>
+            <span className="text-[11.5px] font-bold truncate" style={{ color: teamColor(s.name) }}>{teamName(s.name)}</span>
             <span className="text-[11px] font-semibold text-fg tabular-nums shrink-0">{s.total - s.done}건</span>
           </span>
           <span className="block mt-[5px]"><Bar ratio={s.total ? s.done / s.total : 0} color={teamBar(s.name)} /></span>

@@ -1744,6 +1744,7 @@ import { loadSource, tmpDir, readSrc, readSplit } from './_load.mjs';
   // 다음 해 팀장은 지금 그 팀 팀원이어도 고른다(사용자 결정 2026-10-17) — 겹침은 그해부터.
   // 되돌리기: seatYearApplies를 늘 참으로 하면 첫 단정이, 명단 화면이 blockedLeadTeams로 돌아가면 둘째가 깨진다.
   assert.ok(H.leadTeamsBlocked(['찬양팀'], 2027, 2026).size === 0 && H.leadTeamsBlocked(['찬양팀'], 2026, 2026).has('찬양팀'), '다음 해 팀장은 지금 팀원이어도 고른다 · 올해는 막는다');
+  assert.ok(H.leadTeamsBlocked(['찬양팀'], 2026, 2027).size === 0, '지난해 팀장 줄은 지금 소속과 견주지 않는다(DB 0107도 올해 줄만)');
   assert.ok(/blocked=\{leadTeamsBlocked\(person\.teams \|\| \[\], year, new Date\(\)\.getFullYear\(\)\)\}/.test(rosterUi2)
     && /if \(team && now && teams && !seatsValid\(teams, team\)\) throw/.test(rosterSvc), '화면·저장도 그해부터만 막는다');
   // 문장 자리는 '찬양팀 팀장'(칩은 '찬양팀장' 그대로 · 사용자 결정 2026-10-17). 되돌리기: itemPhrases를 itemLabels로 돌리면 깨진다.

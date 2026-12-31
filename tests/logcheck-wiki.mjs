@@ -357,6 +357,15 @@ const askSource = () => ['../api/_wikiAsk.js', '../api/_wiki/evidence.js'].map(f
   ] };
   const pages = B.skeletons(D);
   const pg = (id) => pages.find(p => p.id === id);
+  // 해가 바뀌어도 지난해 설교·찬양 장이 남는다(사용자 결정 2026-12-31). 되돌리기: skeleton.js에서 올해 것만 만들면 깨진다.
+  {
+    const S = (id, d) => ({ id, kind: 'sunday', service_date: d, title: id, passage_ref: '', songs: [{ title: '가수 - 곡' }], published_at: `${d}T00:00:00Z` });
+    const svcPages = (today, services) => B.skeletons({ ...D, today, services }).filter(p => p.grp === '예배').map(p => [p.id, p.title, p.position, p.source_count]);
+    assert.deepStrictEqual(svcPages('2027-01-04', [S('a', '2026-12-20'), S('b', '2026-12-27'), S('c', '2027-01-03')]),
+      [['sermon', '2027 설교 본문', 0, 1], ['songs', '예배 찬양', 1, 1], ['sermon:2026', '2026 설교 본문', 2, 2], ['songs:2026', '2026 예배 찬양', 3, 2]]);
+    assert.deepStrictEqual(svcPages('2027-01-01', [S('a', '2026-12-20')]).map(p => p[0]), ['sermon:2026', 'songs:2026'], '새해 첫 주보 전에도 지난해 장은 남는다');
+    assert.ok(readFileSync(new URL('../src/services/wikiContext.js', import.meta.url), 'utf8').includes("SKIP_PAGES.has(p.id.replace(/:\\d{4}$/, ''))"), '지난해 찬양 장도 다붓이 기록에 싣지 않는다');
+  }
   const camp = pages.find(p => p.title === '하계 수련회');
   // 행사 기록(결산)이 맨 앞 · '준비' 머리 · 준비 업무는 그 아래(meta.prep)
   const keys = camp.blocks.map(b => b.key);
@@ -448,13 +457,13 @@ const askSource = () => ['../api/_wikiAsk.js', '../api/_wiki/evidence.js'].map(f
     const t = tk(q);
     assert.ok(t?.kind === 'feeling' && t.answer.endsWith(W.CARE_LINK) && t.answer.split(/(?<=[.!?])\s/).length === 3, q);
   }
-  assert.strictEqual(tk('죽고 싶어')?.answer, '그렇게까지 힘든 마음이라니 정말 걱정돼요. 지금 바로 순장님이나 임성빈 전도사님께 이야기해 주세요.', '위기 말은 지금 바로 이을 사람에게 · 109 없음');
-  assert.strictEqual(W.CARE_LINK, '순장님이나 임성빈 전도사님께 이야기해 보면 힘이 될 거예요.');
+  assert.strictEqual(tk('죽고 싶어')?.answer, '그렇게까지 힘든 마음이라니 정말 걱정돼요. 지금 바로 숲지기님이나 임성빈 전도사님께 이야기해 주세요.', '위기 말은 지금 바로 이을 사람에게 · 109 없음');
+  assert.strictEqual(W.CARE_LINK, '숲지기님이나 임성빈 전도사님께 이야기해 보면 힘이 될 거예요.');
   // 주보 근거 줄은 있는 자리까지 — '10월 4일 주보는 어디에 있나요?'(2026-10-05)
   assert.ok(A.serviceLine({ service_date: '2026-10-04', title: 'T', passage_ref: '사사기 17:6-13', songs: [] }).startsWith('10월 4일(일) 주보는 예배 탭에 있어요 · '), '주보 줄에 예배 탭');
   // 신앙 — 교리를 풀지 않는다 · 정해진 문장
   for (const q of ['하나님은 왜 고난을 주시나요?', '기도는 어떻게 해야 해?', '구원은 어떻게 받아?', '천국은 진짜 있어?', '예수님은 누구야?']) assert.strictEqual(tk(q)?.answer, W.FAITH_ANSWER, q);
-  assert.ok(W.FAITH_ANSWER.endsWith('이런 이야기는 임성빈 전도사님이나 순장님과 나누면 더 좋을 것 같아요.'));
+  assert.ok(W.FAITH_ANSWER.endsWith('이런 이야기는 임성빈 전도사님이나 숲지기님과 나누면 더 좋을 것 같아요.'));
   // 청년부 밖
   for (const q of ['내일 날씨 어때?', '맛집 추천해줘', '과제 좀 도와줘', '삼성전자 주식 살까?']) assert.strictEqual(tk(q)?.answer, '저는 더다붓 청년부에 있는 업무 일부만 알고 있어요!', q);
   // 기도제목 — 계속 거른다(이유 한 줄)
@@ -480,7 +489,7 @@ const askSource = () => ['../api/_wikiAsk.js', '../api/_wiki/evidence.js'].map(f
   assert.ok(ba.status === 'answered' && ba.verses.length === W.BIBLE_MAX && ba.sentences[0].text === '시편 23편 말씀이에요(개역한글).' && ba.sentences[1].text === '23편 전체는 말씀 탭에서 볼 수 있어요.', '여덟 절까지 + 말씀 탭');
   assert.strictEqual(W.bibleAnswer({ name: '요한복음', chapter: 3, from: 16, to: 16 }, verses.slice(0, 1)).sentences.length, 1, '짧으면 안내 없음');
   // 출석 — 주일 출석만(행사 참석 인원은 업무 질문) · 그 순이면 온 사람과 안 온 사람
-  for (const q of ['지난 주일 TT순에는 누가 왔나요?', '지난주 누가 안 왔어?', '9월 20일 꼬순 출석 알려줘', '우리 순 이번 주 출석 어땠어?', '지난주에 누가 출석 안 했어요?']) assert.ok(W.isAttendanceQuestion(q), q);
+  for (const q of ['지난 주일 TT순에는 누가 왔나요?', '지난주 누가 안 왔어?', '9월 20일 꼬순 출석 알려줘', '우리 순 이번 주 출석 어땠어?', '지난 주일 수빈나무에는 누가 왔나요?', '우리 나무 이번 주 출석 어땠어?', '지난주에 누가 출석 안 했어요?']) assert.ok(W.isAttendanceQuestion(q), q);
   for (const q of ['가을 체육대회 몇 명 참석했어?', '수련회 누가 왔어?', '출석 체크는 어떻게 해?', '월례회 누가 와?', '이번 주 월례회에 누가 왔어?', '지난주 수련회 몇 명 참석했어?', '찬양팀에는 누가 있나요?']) assert.ok(!W.isAttendanceQuestion(q), q);
   assert.strictEqual(W.attendanceAnswer({ day: '9월 27일(일)', group: 'TT순', present: ['가', '나'], absent: ['다', '신유리'] }), '9월 27일(일) 주일 TT순에는 가, 나 2명이 왔어요. 오지 않은 사람은 다, 신유리예요.');
   assert.strictEqual(W.attendanceAnswer({ day: 'D', group: 'TT순', present: ['가'], absent: ['허율'] }), 'D 주일 TT순에는 가 1명이 왔어요. 오지 않은 사람은 허율이에요.');
@@ -503,7 +512,7 @@ const askSource = () => ['../api/_wikiAsk.js', '../api/_wiki/evidence.js'].map(f
   assert.strictEqual(W.chipPool({ cueDate: '2026-10-04' }).length, 14, '순이 없으면 그 칩을 뺀다');
   assert.deepStrictEqual(pool.slice(0, 3), ['찬양 인도자는 누가 하고 있나요?', '10월 4일 예배 큐시트는 어디에 있나요?', '다음 월례회는 언제 하나요?']);
   for (const c of ['찬양팀에는 누가 있나요?', '이번 달에 생일자는 누가 있나요?', '지난 주일 TT순에는 누가 왔나요?', '지난 주 설교 본문은 어디인가요?', '예배 콘티는 언제 나오나요?', '오늘 매일 성경 QT 본문은 어디인가요?',
-    '가을 체육대회는 언제, 어디서 하나요?', '더다붓해지는 양육 2기는 어디까지 진행되었나요?', '믿음샘 양육은 어떻게 하나요?', '엔지니어팀은 어떤 역할을 하나요?', '순모임 장소는 어디인가요?', '주보는 어디에서 볼 수 있나요?']) assert.ok(pool.includes(c), c);
+    '가을 체육대회는 언제, 어디서 하나요?', '더다붓해지는 양육 2기는 어디까지 진행되었나요?', '믿음샘 양육은 어떻게 하나요?', '엔지니어팀은 어떤 역할을 하나요?', '나무모임 장소는 어디인가요?', '주보는 어디에서 볼 수 있나요?']) assert.ok(pool.includes(c), c);
   let r = { slots: [0, 1, 2], turn: 0, next: 3 };
   const seen = new Set(r.slots);
   for (let k = 0; k < 30; k++) {
@@ -779,7 +788,7 @@ const askSource = () => ['../api/_wikiAsk.js', '../api/_wiki/evidence.js'].map(f
   const attDb = fakeDb({ groups: [], services: [{ id: 's1', kind: 'sunday', service_date: '2026-09-27' }], people: [], attendance: [{ person_id: 'x' }], attendance_guests: [] });
   await assert.rejects(A.attendanceReply('지난주 누가 안 왔어?', { db: attDb, today: '2026-10-04' }), /출석 읽기 실패/);
   // 업무 줄에 맡은 팀 · 담당자 — '준비는 누가 해?'에 답할 재료(2026-10-04) · '순장'은 팀이 아니다
-  assert.strictEqual(A.cardWho(['임원진', '순장'], ['가나다']), '맡은 팀 임원진 · 순장도 함께 봐요 · 담당자 가나다');
+  assert.strictEqual(A.cardWho(['임원진', '순장'], ['가나다']), '맡은 팀 임원진 · 숲지기도 함께 봐요 · 담당자 가나다');
   assert.strictEqual(A.cardWho([], []), '');
   // 다붓이 댓글 조각도 위키와 같은 댓글 줄(쓴 사람 주어 · @는 부른 사람)로 간다
   {
@@ -1119,7 +1128,7 @@ const askSource = () => ['../api/_wikiAsk.js', '../api/_wiki/evidence.js'].map(f
     assert.strictEqual(called, '한 사람을 부를 때는 신효진 부장님, 정민경 리더순장님, 김승찬 형제, 조해리 총무님처럼 불러요.');
     const pastorRos = await A.loadRoster(fakeDb({ ...people, profiles: [...people.profiles, { id: 'u9', display_name: '임성빈', role_note: '전도사 · 담당 교역자', approved: true }], people: [...people.people, { id: 'p9', name: '임성빈', profile_id: 'u9', gender: 'm', is_pastor: true, removed_at: null }] }));
     assert.strictEqual(A.callFor(pastorRos.members.find(m => m.name === '임성빈')), '임성빈 전도사님', '교역자는 형제가 아니라 전도사님');
-    assert.ok(ask.includes(`'- 직분(부장·회장·총무·리더순장·리더팀장)이 있는 사람과 교역자는 형제·자매가 아니라 "이름 직함님"으로 불러라(예: "OOO 부장님").',`), '프롬프트 규칙 한 줄');
+    assert.ok(ask.includes(`'- 직분(부장·회장·총무·숲장·리더순장·리더팀장)이 있는 사람과 교역자는 형제·자매가 아니라 "이름 직함님"으로 불러라(예: "OOO 부장님").',`), '프롬프트 규칙 한 줄');
     const bday = await A.answerQuestion('신효진 생일 언제야?', { db: fakeDb({ ...people, people: people.people.map(p => (p.id === 'p1' ? { ...p, birthday: '03-02', profiles: { display_name: '신효진', role_note: '부장' } } : p)) }), key: '', today });
     assert.ok(bday.sentences[0].text.startsWith('신효진 부장님'), `생일 답도 직분 호칭: ${bday.sentences[0].text}`);
 
@@ -1948,7 +1957,7 @@ const askSource = () => ['../api/_wikiAsk.js', '../api/_wiki/evidence.js'].map(f
   // 말투 지침은 한 곳(TALK_VOICE) — 기록 쪽과 받아치기 둘 다 싣는다
   assert.strictEqual((ask.match(/export const TALK_VOICE = \[/g) || []).length, 1, '말투 지침은 한 곳');
   assert.ok(/const FULL_SYS = \[[\s\S]*?TALK_VOICE,[\s\S]*?\]\.join/.test(ask) && /const TALK_SYS = \[[\s\S]*?TALK_VOICE,[\s\S]*?\]\.join/.test(ask), '기록 쪽 · 받아치기 둘 다 TALK_VOICE');
-  assert.ok(A.TALK_VOICE.includes('해요체') && A.TALK_VOICE.includes('이름·날짜·숫자') && A.TALK_VOICE.includes('전도사님이나 순장님'), '말투 지침 — 해요체 · 기록에 없는 이름·날짜·숫자 · 교역자에게 잇기');
+  assert.ok(A.TALK_VOICE.includes('해요체') && A.TALK_VOICE.includes('이름·날짜·숫자') && A.TALK_VOICE.includes('전도사님이나 숲지기님'), '말투 지침 — 해요체 · 기록에 없는 이름·날짜·숫자 · 교역자에게 잇기');
 
   const SMALL = '아까 열심히 한다고 기도했는데 배고프고 졸리면 어떡해?';
   const PREV = '월례회 언제 해요?\n[답] 월례회는 11월 8일이에요.';
@@ -1998,7 +2007,7 @@ const askSource = () => ['../api/_wikiAsk.js', '../api/_wiki/evidence.js'].map(f
       const o = await A.answerQuestion(q, { db: fakeDb(people), key: 'k', today });
       assert.ok(o.sentences.length === 1 && o.sentences[0].text === a && !o.talk, `${q}: 고정 답`);
     }
-    assert.strictEqual(W.FEEL_ANSWERS.crisis, '그렇게까지 힘든 마음이라니 정말 걱정돼요. 지금 바로 순장님이나 임성빈 전도사님께 이야기해 주세요.');
+    assert.strictEqual(W.FEEL_ANSWERS.crisis, '그렇게까지 힘든 마음이라니 정말 걱정돼요. 지금 바로 숲지기님이나 임성빈 전도사님께 이야기해 주세요.');
     assert.strictEqual(calls.length, 0, '위기·만든 사람 답은 모델을 부르지 않는다');
     assert.ok(!W.talkKind('죽고 싶어').model && !W.talkKind('너 누가 만들었누').model && !W.talkKind('너 몇 살이야?').model, '위기 · 만든 사람 · 다붓이 설정은 model 아님');
 

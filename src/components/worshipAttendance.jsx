@@ -248,7 +248,7 @@ export function AttendanceScreen({
                 {g.people.map(p => (
                   <PersonChip key={p.id} person={p} on={present.has(p.id)} disabled={!can || !checkOpen} onToggle={onToggle} />
                 ))}
-                {!g.people.length && <p className="text-[12px] text-fg-faint py-1">이 순에 편성된 사람이 아직 없어요</p>}
+                {!g.people.length && <p className="text-[12px] text-fg-faint py-1">이 나무에 편성된 사람이 아직 없어요</p>}
               </div>
             )}
           </section>

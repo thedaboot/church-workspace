@@ -91,7 +91,7 @@ const NEXT_WEEK_NOTICE = '다음주예배위원';
 // 호칭으로 끝나는 **진짜 이름**을 잘라 먹는다(우리 명단에 있는 이름이다).
 // 주보 광고는 사람이 손으로 적는 자리라 넉넉히 받는다 — 여기 없는 호칭은 이름에 붙은
 // 채로 남고, 그러면 명단과 안 이어져서(동그라미가 안 붙어서) 적은 사람이 바로 안다.
-const HONORIFICS = /\s+(형제님|형제|자매님|자매|청년|전도사님|전도사|목사님|목사|사모님|부장님|부장|팀장님|팀장|회장님|회장|부회장|총무님|총무|서기|집사님|집사|권사님|권사|장로님|장로|강사님|간사님|간사|선생님|리더님|리더|순장님|순장|순원)\s*$/;
+const HONORIFICS = /\s+(형제님|형제|자매님|자매|청년|전도사님|전도사|목사님|목사|사모님|부장님|부장|팀장님|팀장|회장님|회장|부회장|총무님|총무|서기|집사님|집사|권사님|권사|장로님|장로|강사님|간사님|간사|선생님|리더님|리더|순장님|순장|순원|숲지기님|숲지기|숲장님|숲장)\s*$/;
 const bareName = (v) => String(v || '').replace(/[()（）]/g, ' ').trim().replace(HONORIFICS, '').trim();
 
 // 다음 주 담당자는 **지난 주보의 광고**에 있다(2026-09-22 사용자 지적 · 라이브 확인).
@@ -147,13 +147,13 @@ export function prefillRoles(services, { onDate, kind = SUNDAY_KIND, people = []
   return PREFILL_ROLES.map(r => byRole.get(roleKey(r))).filter(Boolean);
 }
 
-const UNASSIGNED = '순 미지정';
+const UNASSIGNED = '나무 미지정';
 // 순 묶음 **위**에 서는 두 묶음(2026-09-07). 부장·교역자는 어느 순에도 편성되어 있지 않아
-// '순 미지정'으로 떨어졌는데, 그 이름은 "아직 순을 못 정한 청년"이라는 뜻이라 어긋난다.
+// '나무 미지정'으로 떨어졌는데, 그 이름은 "아직 순을 못 정한 청년"이라는 뜻이라 어긋난다.
 // id가 uuid가 아니라 글자인 이유: 이 묶음은 groups 행이 아니라 **명단 속성으로 만든 묶음**이다.
 export const PASTOR_GROUP = 'pastor';
 export const DIRECTOR_GROUP = 'director';
-// 비전 메이커(0094 · 청년부 간사)는 부장님 묶음에 같이 선다 — 부장 먼저(사용자 결정 2026-10-19 '부장님·비전 메이커' · 김우한 집사님이 '순 미지정'에 있었다)
+// 비전 메이커(0094 · 청년부 간사)는 부장님 묶음에 같이 선다 — 부장 먼저(사용자 결정 2026-10-19 '부장님·비전 메이커' · 김우한 집사님이 '나무 미지정'에 있었다)
 const VISION_MAKER = 'vision_maker';
 const HEAD_GROUPS = new Map([[PASTOR_GROUP, '전도사님'], [DIRECTOR_GROUP, '부장님 · 비전 메이커']]);
 
@@ -347,7 +347,7 @@ export function worshipPerms({ isMaster = false, isAdmin = false, myPerson = nul
   return { canEdit, canCheckAll, canEditCue, ledGroupIds: led, canCheck: canCheckAll || led.length > 0 };
 }
 
-// 그 순을 내가 체크할 수 있나. '순 미지정'(groupId 없음)과 전도사님·부장님 묶음은
+// 그 순을 내가 체크할 수 있나. '나무 미지정'(groupId 없음)과 전도사님·부장님 묶음은
 // **전체 자격자만** 만진다 — 순장에게는 자기 순 청년뿐이고, 그 묶음들은 순이 아니다.
 export const canToggleGroup = (perms, groupId) =>
   !!perms?.canCheckAll
@@ -356,18 +356,18 @@ export const canToggleGroup = (perms, groupId) =>
 // 이름 가나다순은 people.js의 byName 한 벌이다(모임과 같이 쓴다).
 
 // 순별로 묶은 명단. 순장은 편성 명단에 없어도 자기 순에 세운다(0036 same_sun과 같다).
-// 어느 순에도 없는 사람은 맨 끝 '순 미지정' 묶음으로.
+// 어느 순에도 없는 사람은 맨 끝 '나무 미지정' 묶음으로.
 //
 // **맨 앞에는 전도사님·부장님 묶음이 선다**(사용자 지적 2026-09-07 — 신효진 부장·임성빈
-// 교역자가 '순 미지정'에 들어가 있었다). 교역자는 명단 속성(`people.is_pastor`)이고 부장은
+// 교역자가 '나무 미지정'에 들어가 있었다). 교역자는 명단 속성(`people.is_pastor`)이고 부장은
 // 그 해의 직분 줄(`people_roles.role='director'`)이라, 그 해 편성을 읽는 fetchRoster의
 // `roles`가 여기까지 와야 안다(호칭 규칙은 people.js honorific과 같은 재료다).
-// **그 사람들은 '순 미지정'에서 빠지되 순에 편성돼 있으면 순에도 그대로 선다** — 순 출석은
+// **그 사람들은 '나무 미지정'에서 빠지되 순에 편성돼 있으면 순에도 그대로 선다** — 순 출석은
 // 순장이 부르고, 이 묶음은 전체 자격자가 부르는 별도의 줄이다.
 //
 // **묶음 안 순서는 순장 먼저, 나머지는 가나다순**이다(사용자 결정 2026-09-02).
 // 예전에는 group_members가 돌아온 순서 그대로였는데, 그 순서는 DB가 보장하지 않아
-// 출석을 부를 때마다 사람 자리가 달라졌다. '순 미지정'도 같은 가나다순이다.
+// 출석을 부를 때마다 사람 자리가 달라졌다. '나무 미지정'도 같은 가나다순이다.
 export function groupRoster({ people = [], groups = [], members = [], roles = [] } = {}) {
   const byId = new Map(people.map(p => [p.id, p]));
   const placed = new Set();
@@ -380,7 +380,7 @@ export function groupRoster({ people = [], groups = [], members = [], roles = []
     ...people.filter(p => !p?.is_pastor && directorIds.has(p.id)).sort(byName),
     ...people.filter(p => !p?.is_pastor && !directorIds.has(p.id) && vmIds.has(p.id)).sort(byName),
   ];
-  // 이 사람들은 '순 미지정'에서 뺀다(순 편성 여부와 무관하다 — placed와는 다른 집합이다)
+  // 이 사람들은 '나무 미지정'에서 뺀다(순 편성 여부와 무관하다 — placed와는 다른 집합이다)
   const headed = new Set([...pastors, ...directors].map(p => p.id));
   const heads = [
     [PASTOR_GROUP, pastors],

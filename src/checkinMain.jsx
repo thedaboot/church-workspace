@@ -172,7 +172,7 @@ function App() {
   if (s.phase === 'choose') {
     return (
       <Shell date={d} phase="choose">
-        <h1 className="m-0 text-[clamp(21px,6.2vw,26px)] font-bold leading-snug">{s.name} 님, 어느 순이세요?</h1>
+        <h1 className="m-0 text-[clamp(21px,6.2vw,26px)] font-bold leading-snug">{s.name} 님, 어느 나무세요?</h1>
         <div className="flex flex-col gap-2.5" data-checkin="choose">
           {s.choices.map(c => (
             <button key={c.id} type="button" disabled={busy} onClick={() => run({ personId: c.id, name: s.name })}

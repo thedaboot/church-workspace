@@ -6,6 +6,7 @@ import { spreadLabels, spreadBoxes, scrollParentOf } from '../utils.js';
 import { useIsMobile } from '../hooks/useIsMobile.js';
 import { useForceGraph, hoverProps, textPx, appFont } from '../hooks/useForceGraph.js';
 import { Card } from '../views/dashboardParts.jsx';
+import { teamName } from '../services/sunWords.js';
 
 // 대시보드 맨 아래의 프로젝트 연결 지도(views/dashboardView.jsx만 쓴다 · 2026-10-07 dashboardParts에서 갈랐다).
 // ── 연결 지도 — 사람 · 팀 · 프로젝트 (0019·0020 회차의 #28) ──────────────────
@@ -402,7 +403,7 @@ export function NetworkMap({ members, teamsInUse, projects, teamProjects, teamLe
                 {...hoverOn(n.id)}
                 onClick={() => onOpenTeam(n.t)}
                 className="inline-flex items-center gap-1 pl-2 pr-[7px] py-[3px] rounded-full text-[10.5px] font-bold whitespace-nowrap bg-surface border border-line shadow-soft transition hover:opacity-70">
-                <span style={{ color: teamColor(n.t) }}>{n.t}</span>
+                <span style={{ color: teamColor(n.t) }}>{teamName(n.t)}</span>
                 {n.left > 0 && (
                   <span className="text-[10px] font-semibold tabular-nums text-fg-muted">{n.left}</span>
                 )}

@@ -15,7 +15,7 @@ import { useStore } from '../store/workspaceStore.js';
 import { selectTasksList, selectProjectsList, selectCurrentUser } from '../store/selectors.js';
 import { CONFIG } from '../config.js';
 import { objectParticle, failText, errorReason } from '../services/errorText.js';
-import { ROLE_LABEL, GRAD_LABEL, teamLeadLabel, teamLeadPhrase } from '../services/roster.js';
+import { roleName, GRAD_LABEL, teamLeadLabel, teamLeadPhrase } from '../services/roster.js';
 import { pairRoles, graduatesOf, buildHandovers, openTasksOf, TEAM_LEAD, DROP_SEAT } from '../services/handover.js';
 import {
   useHandover, applyHandover, resetHandover, viewAs, viewBack, guestRoster, handoverOn, FROM_YEAR, TO_YEAR,
@@ -46,7 +46,7 @@ const STEPS = [[1, '직분'], [2, '졸업'], [3, '인계 내용'], [4, '적용']
 export const slotLabel = (slot) => {
   if (slot === 'graduate') return GRAD_LABEL;
   const [role, team] = slot.split(':');
-  return role === TEAM_LEAD ? teamLeadLabel(team) : (ROLE_LABEL[role] || role);
+  return role === TEAM_LEAD ? teamLeadLabel(team) : roleName(role, TO_YEAR);
 };
 export const itemLabels = (it) => [...it.slots.map(slotLabel), ...(it.graduate ? [GRAD_LABEL] : [])];
 // 문장 자리(홈 인계 카드) — 팀장은 '찬양팀 팀장'처럼 띄어 쓴다(사용자 결정 2026-10-17 · 칩은 itemLabels 그대로 '찬양팀장')

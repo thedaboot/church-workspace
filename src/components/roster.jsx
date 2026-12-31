@@ -11,7 +11,7 @@ import { CONFIG, teamColor, teamBgColor, teamLine } from '../config.js';
 import { TEAM_CHIP_ROW } from '../views/viewParts.jsx';
 import { objectParticle } from '../services/errorText.js';
 import {
-  ROLE_LABEL, PASTOR_LABEL, GENDERS, GENDER_LABEL, TEAM_LEAD_LABEL, teamLeadLabel,
+  ROLE_LABEL, roleName, PASTOR_LABEL, GENDERS, GENDER_LABEL, TEAM_LEAD_LABEL, teamLeadLabel,
   parseBirthday, searchPeople, accountLinkState, sunNames, rolesByPerson, personBadges, teamLeadOf,
   NEWCOMER_LABEL, newcomerShown, kstToday, PENDING_LABEL, pendingLine,
 } from '../services/roster.js';
@@ -22,6 +22,7 @@ import { usePopover } from '../hooks/usePopover.js';
 import { rolesOffered, TEAM_LEAD, blockedSeats, leadTeamsBlocked, seatYearApplies } from '../services/handover.js';
 import { FadeRow } from '../hooks/useEdgeFade.js';
 import { staggerMs } from '../hooks/stagger.js';
+import { teamName } from '../services/sunWords.js';
 // ============================================================================
 // 청년 명단 구역의 부품 — 멤버 화면(views/membersView.jsx)의 '청년 명단' 탭이 쓴다
 // ----------------------------------------------------------------------------
@@ -280,7 +281,7 @@ function PersonForm({ initial = {}, submitLabel, onSubmit, onCancel, busy, withN
         </label>
         <FadeRow className={TEAM_CHIP_ROW}>
           {TEAM_CHIPS.map(([t, color]) => (
-            <Chip key={t} on={teams.includes(t)} disabled={!teams.includes(t) && blocked.has(t)} onClick={() => toggleTeam(t)} className={color}>{t}</Chip>
+            <Chip key={t} on={teams.includes(t)} disabled={!teams.includes(t) && blocked.has(t)} onClick={() => toggleTeam(t)} className={color}>{teamName(t)}</Chip>
           ))}
         </FadeRow>
       </div>
@@ -378,7 +379,7 @@ export function ProfileLinkPanel({ account, people = [], ready = true, busy = fa
             <span className="ml-auto flex items-center gap-1 shrink-0">
               {(p.teams || []).map(t => (
                 <span key={t} className="px-1.5 py-px rounded-xs text-[10px] font-bold"
-                  style={{ background: teamBgColor(t), color: teamColor(t) }}>{t}</span>
+                  style={{ background: teamBgColor(t), color: teamColor(t) }}>{teamName(t)}</span>
               ))}
             </span>
           </button>
@@ -450,7 +451,7 @@ function EditPanel({ person, linked, link, roleSet, team, year, busy, on }) {
                 <TeamLeadChip key={r} team={team} disabled={busy} blocked={leadTeamsBlocked(person.teams || [], year, new Date().getFullYear())} onPick={(t) => on.teamLead(person, t)} />
               ) : (
                 <Chip key={r} on={roleSet.has(r)} disabled={busy} className={BADGE_STYLE[ROLE_LABEL[r]]}
-                  onClick={() => on.role(person, r, !roleSet.has(r))}>{ROLE_LABEL[r]}</Chip>
+                  onClick={() => on.role(person, r, !roleSet.has(r))}>{roleName(r, year)}</Chip>
               )
             ))];
           })}
@@ -549,7 +550,7 @@ export function RosterPanel({
   const teamMap = useMemo(() => teamLeadOf(roles), [roles]);
   // 그 해 졸업으로 확정한 사람(인수인계 시안 · handoverStore) — 배지만 붙는다(앱은 그대로 쓴다)
   // 새신자 배지는 온 날부터 석 달만(services/roster.js newcomerShown) — 환송한 사람에게는 붙이지 않는다
-  const badgesOf = (p, roleSet) => [...(p.pending_via ? [PENDING_LABEL] : []), ...personBadges(p, roleSet, {
+  const badgesOf = (p, roleSet) => [...(p.pending_via ? [PENDING_LABEL] : []), ...personBadges(p, roleSet, { year,
     team: teamMap.get(p.id), graduate: !!graduates?.has(p.id), newcomer: !p.removed_at && newcomerShown(p.newcomer_at),
   })];
   const sunMap = useMemo(() => sunNames(suns, groupMembers), [suns, groupMembers]);
@@ -598,7 +599,7 @@ export function RosterPanel({
         <button type="button" className={`${BTN} shrink-0 whitespace-nowrap sm:order-3`} onClick={() => setAdding(v => !v)}>
           <Plus size={13} /> 명단 추가
         </button>
-        {/* 연도 — 고를 값이 셋뿐이라 세그먼트 컨트롤이다(탭 줄과 같은 짜임) */}
+        {/* 연도 — 고를 값이 몇 안 돼서 세그먼트 컨트롤이다(탭 줄과 같은 짜임) */}
         <div className="flex shrink-0 basis-full sm:basis-auto sm:order-2">
           <Segmented role="group" aria-label="연도" className="flex p-[3px] rounded-md shrink-0"
             value={year} onPick={y => on.year?.(y)}

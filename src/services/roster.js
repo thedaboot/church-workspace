@@ -2,6 +2,7 @@ import { supabase } from './supabaseClient.js';
 import { fetchPeople, fetchRoles, fetchGroups, fetchGroupMembers, guestStore, HONORIFIC } from './people.js';
 import { generateId } from '../utils.js';
 import { seatsValid, seatYearApplies } from './handover.js';
+import { sunText } from './sunWords.js';
 
 // ============================================================================
 // v2 명단(people) 쓰기 계층 — 멤버 화면의 '명단' 구역이 쓴다 (docs/V2.md §1 결정 1·13)
@@ -45,6 +46,8 @@ export const ROLE_LABEL = {
   lead_sunjang: '리더순장', lead_team: '리더팀장', worship_lead: '예배팀장', vision_maker: '비전 메이커',
 };
 // 예배팀장(worship_lead · 0107 · 사용자 결정 2026-10-17) — 팀 칸 없는 직분 · 리더진 · 2027부터 고르는 줄에 안 선다(handover.LAST_OFFERED_YEAR)
+// 그 해의 직분 이름 — 리더순장은 2027부터 숲장(services/sunWords.js)
+export const roleName = (role, year) => sunText(ROLE_LABEL[role] || role || '', year);
 export const YEAR_ROLES = ['director', 'president', 'treasurer', 'lead_sunjang', 'lead_team', 'worship_lead', 'vision_maker'];
 export const PASTOR_LABEL = '교역자';
 // ── 팀장(팀 하나)과 졸업 표시 (v5 1묶음 C · 0107) ──────────────────────────────
@@ -153,11 +156,11 @@ export function teamLeadOf(roles) {
 
 // 화면에 붙는 직분 배지. 교역자가 먼저고 그다음이 그 해의 직분이다(칩 묶음 순서 —
 // 부장 · 회장·총무·리더순장·리더팀장 · OO팀장·예배팀장 · 비전 메이커) · 그 해 졸업이면 맨 끝에 '졸업'.
-export function personBadges(person, roleSet, { team, graduate = false, newcomer = false } = {}) {
+export function personBadges(person, roleSet, { team, graduate = false, newcomer = false, year = null } = {}) {
   const out = person?.is_pastor ? [PASTOR_LABEL] : [];
   for (const r of YEAR_ROLES) {
     if (r === 'worship_lead' && team != null) out.push(teamLeadLabel(team));
-    if (roleSet?.has(r)) out.push(ROLE_LABEL[r]);
+    if (roleSet?.has(r)) out.push(roleName(r, year));
   }
   if (graduate) out.push(GRAD_LABEL);
   if (newcomer) out.push(NEWCOMER_LABEL);
@@ -172,7 +175,7 @@ const VIA_LABEL = { tag: 'NFC 스티커로 출석', qr: 'QR로 출석', link: '�
 // 줄 아래 설명 — '11월 23일 NFC 스티커로 출석 · 순 미정'(시안 그대로)
 export function pendingLine(person) {
   const [, m, d] = String(person?.newcomer_at || '').split('-');
-  return `${m ? `${Number(m)}월 ${Number(d)}일 ` : ''}${VIA_LABEL[person?.pending_via] || VIA_LABEL.link} · 순 미정`;
+  return `${m ? `${Number(m)}월 ${Number(d)}일 ` : ''}${VIA_LABEL[person?.pending_via] || VIA_LABEL.link} · 나무 미정`;
 }
 
 // ── 게스트 저장 자리 ────────────────────────────────────────────────────────

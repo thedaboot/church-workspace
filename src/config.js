@@ -19,6 +19,7 @@ export const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
 // 2026-09-14에 `순장`·`순원`을 더했다(사용자 결정). 이 표에 들어간 이름은 소속 고르기
 // 말고도 **팀 보드**(`team:순장`)와 대시보드 '팀별 남은 업무'에 같이 선다 — 그걸 알고
 // 고른 길이므로 막지 마세요.
+import { teamName } from './services/sunWords.js';
 export const CONFIG = {
   TEAMS: {
     '웰컴팀': 'bg-tag-pink text-tag-pink-fg',
@@ -131,7 +132,9 @@ export const teamLine = (teams = [], { primary = '', sun = '' } = {}) => {
   const plain = list.filter(t => !SUN_TAGS.includes(t));
   const head = primary && plain.includes(primary) ? primary : plain[0];
   const rest = plain.filter(t => t !== head).sort((a, b) => at(a) - at(b));
-  const sunPart = [sun, list.find(t => SUN_TAGS.includes(t))].filter(Boolean).join(' ');
+  // 2027부터 '수빈나무 숲지기' · 구성원은 나무 이름만('수빈나무 나무'라고 겹쳐 쓰지 않는다 · services/sunWords.js)
+  const seat = list.find(t => SUN_TAGS.includes(t));
+  const sunPart = [sun, sun.endsWith('나무') && seat === '순원' ? '' : teamName(seat)].filter(Boolean).join(' ');
   return [head, ...rest, sunPart].filter(Boolean);
 };
 

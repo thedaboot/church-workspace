@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronDown, Check } from 'lucide-react';
 import { CONFIG, teamColor, teamBgColor } from '../config.js';
+import { teamName } from '../services/sunWords.js';
 
 // ============================================================================
 // 업무 화면들(대시보드 · 프로젝트 · 전체 일정 · 내 업무 · 팀 보드)이 같이 쓰는 작은 셈과 부품.
@@ -82,7 +83,7 @@ export function TeamFilterBar({ teams, counts, total, shownCount, selected, onTo
                   className="w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-[7px] text-[13px] text-left"
                   style={{ background: on ? teamBgColor(name) : 'transparent', color: on ? teamColor(name) : 'var(--app-ink)', fontWeight: on ? 700 : 500 }}>
                   <span className="w-[7px] h-[7px] rounded-[2px] shrink-0" style={{ background: teamColor(name) }} />
-                  <span className="flex-1 truncate">{name}</span>
+                  <span className="flex-1 truncate">{teamName(name)}</span>
                   <span className="text-[11.5px] text-fg-muted tabular-nums">{counts[name]}</span>
                   {on && <Check size={13} className="shrink-0 [stroke-width:2.4px]" style={{ color: teamColor(name) }} />}
                 </button>

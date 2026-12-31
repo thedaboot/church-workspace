@@ -29,7 +29,7 @@ export const NOTIF_GROUPS = [
     { key: 'accepted', label: '소모임 수락', kinds: ['club_accepted'] },
     { key: 'new', label: '새로운 모임', kinds: ['meeting_new'] },
     { key: 'tomorrow', label: '내일 모임', kinds: ['meeting_tomorrow'] },
-    { key: 'guide', label: '순모임 가이드 고정', kinds: ['guide_pinned'] },
+    { key: 'guide', label: '나무모임 가이드 고정', kinds: ['guide_pinned'] },
     // 새가족(0121) — 받는 사람(새가족 탭을 보는 웰컴팀·리더진·교역자·마스터)에게만 칩이 선다(only · visibleGroups)
     { key: 'welcome', label: '새가족', kinds: ['welcome_new'], only: 'welcome' },
   ] },

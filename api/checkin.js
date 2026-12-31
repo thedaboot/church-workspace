@@ -50,7 +50,7 @@ async function sunOf(supabase, ids, year) {
     if (me) throw me;
     for (const m of mem || []) out.get(m.person_id)?.push(gname.get(m.group_id));
   }
-  return ids.map(id => ({ id, sun: out.get(id).join(', ') || '순 미정' }));
+  return ids.map(id => ({ id, sun: out.get(id).join(', ') || '나무 미정' }));
 }
 
 // 한 번의 출석 시도 — 테스트가 가짜 supabase로 그대로 부른다(logcheck-checkin)

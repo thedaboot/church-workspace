@@ -13,6 +13,9 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { sunText } from '../src/services/sunWords.js';
+// 편성 화면은 고른 해의 말로 선다(2027부터 나무·숲지기 · 2026년까지 순·순장) — 검사는 올해 해로 연다
+const W = (t) => sunText(t, new Date().getFullYear());
 const URL_BASE = process.argv[2] || 'http://localhost:4174';
 const CHROME = (process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe');
 const PORT = 9581;
@@ -826,12 +829,12 @@ const mine = await ev(`(() => ({
   hidden: document.body.innerText.includes('비공개라 모임 화면에'),
 }))()`);
 check('모임 화면이 열린다', mine.open === true);
-check('일반 순원에게는 탭이 둘', JSON.stringify(mine.tabs) === '["내 순","소모임"]', JSON.stringify(mine.tabs));
-check('내 순 카드에 순 이름과 순장', mine.name === '꼬순' && mine.leader === '순장 김윤주', `${mine.name}/${mine.leader}`);
+check('일반 순원에게는 탭이 둘', JSON.stringify(mine.tabs) === '["내 나무","소모임"]', JSON.stringify(mine.tabs));
+check('내 순 카드에 순 이름과 순장', mine.name === '꼬순' && mine.leader === '숲지기 김윤주', `${mine.name}/${mine.leader}`);
 // 아바타가 글자 원이라 텍스트 맨 앞에 첫 글자가 한 번 더 들어간다('김' + '김윤주')
 // 순장(김윤주) 다음은 **가나다순**이다 — 편성에 들어온 차례(천진영 → 김승찬)가 아니다
 check('구성원은 순장이 맨 앞이고 순장 표시가 붙는다',
-  mine.members.length === 3 && mine.members[0].includes('김윤주') && mine.members[0].includes('순장')
+  mine.members.length === 3 && mine.members[0].includes('김윤주') && mine.members[0].includes('숲지기')
   && mine.members[1].includes('김승찬'), JSON.stringify(mine.members));
 check('순 구성원은 순장 다음이 ㄱㄴㄷ',
   mine.members[1].includes('김승찬') && mine.members[2].includes('천진영'), JSON.stringify(mine.members));
@@ -845,7 +848,7 @@ const attTag = await ev(`(() => {
   const rows = [...document.querySelectorAll('.mysun-member')]
     .map(m => ({ t: m.textContent.trim(), on: !!m.querySelector('.person-tag-mark') }));
   const lead = [...document.querySelectorAll('.mysun-member')].find(m => m.textContent.includes('김윤주'));
-  const leadBadge = [...(lead?.querySelectorAll('span') || [])].find(s => s.textContent.trim() === '순장');
+  const leadBadge = [...(lead?.querySelectorAll('span') || [])].find(s => s.textContent.trim() === '숲지기');
   const attBadge = lead?.querySelector('.person-tag-mark');
   const kids = [...(lead?.children || [])];
   const box = (e) => e.getBoundingClientRect();
@@ -912,7 +915,7 @@ const myNote = await ev(`(() => {
 check('공유하지 않은 내 노트는 이 목록에 오지 않는다',
   myNote.rows === 1 && myNote.priv === false && myNote.lock === false, JSON.stringify(myNote));
 check('내가 공유한 줄에만 두 쪽짜리 토글이 서고 지금은 공유 쪽이다',
-  myNote.withToggle === 1 && myNote.segs === '나만 보기:false|순에 공유하기:true', myNote.segs);
+  myNote.withToggle === 1 && myNote.segs === '나만 보기:false|나무에 공유하기:true', myNote.segs);
 // 공유를 끄면 그 줄은 목록에서 사라진다(조회가 shared_to_sun만 본다) — 저장은 그대로 된다
 await ev(`(() => { const r = [...document.querySelectorAll('.mysun-note')]
   .find(x => x.innerText.includes('지난 주일에 나눈 노트'));
@@ -1087,7 +1090,7 @@ check('모바일 375px에서도 카드와 같은 열에 서고 종이가 가운�
   && Math.abs(gMob.pad) <= 1, JSON.stringify(gMob));
 check('모바일 375px에서 가로로 넘치지 않는다', gMobOver <= 0, String(gMobOver));
 check('종이 머리는 왼쪽 날짜 · 오른쪽 순모임 가이드다',
-  gSheet.date === guideDate(SUN_LAST) && gSheet.name === '순모임 가이드',
+  gSheet.date === guideDate(SUN_LAST) && gSheet.name === '나무모임 가이드',
   JSON.stringify({ date: gSheet.date, name: gSheet.name }));
 check('카드 위에 로고가 그려진다', gSheet.logo === true, String(gSheet.logo));
 // 위가 **넓은 돔**이다: 가로 반지름은 폭의 비율(46%)이라 375px에서도 1440px에서도
@@ -1315,7 +1318,7 @@ const gNone = await ev(`(() => {
   };
 })()`);
 check('가이드가 없으면 고를 주보를 줄로 펴고 머리줄 피커는 걷는다',
-  !gNone.err && gNone.head === '순모임 가이드' && gNone.pick === false
+  !gNone.err && gNone.head === '나무모임 가이드' && gNone.pick === false
   && JSON.stringify(gNone.dates) === JSON.stringify([svcLabel(SUN_LAST, ''), svcLabel(SUN_OLD, '')]),
   JSON.stringify(gNone));
 check('줄에는 날짜와 설교 제목이 같이 서고, 가이드가 없으니 꼬리표는 없다',
@@ -1478,7 +1481,7 @@ check('종이를 감싸는 화면은 테마를 따라간다',
 await enter({ personId: 'p3', isMaster: false, isAdmin: true, roles: [] });
 const adminTabs = await ev(TABS);
 // 관리자·교역자·리더진에게는 '새가족' 탭도 선다(0120 · can_see_welcome — 자격 갈래는 tests/welcome.mjs)
-check('관리자에게는 순 편성 탭이 보인다', adminTabs === '내 순,소모임,순 편성,새가족', adminTabs);
+check('관리자에게는 순 편성 탭이 보인다', adminTabs === '내 나무,소모임,나무 편성,새가족', adminTabs);
 // 0045부터 이름·설명과 명단이 같은 경계다 — 관리자는 남의 소모임에 사람을 넣고 뺀다.
 // **신청 수락만 아직 마스터·소모임장이다**(0035 club_applications_update) — p3은 통통의
 // 리더가 아니므로 리더 도구는 서되 가입 신청 구역은 없어야 한다.
@@ -1501,7 +1504,7 @@ await enter({ personId: 'p2', isMaster: false, isAdmin: false, roles: [] }, 'lig
   `g.people = g.people.map(p => (p.id === 'p2' ? { ...p, is_pastor: true } : p));`);
 const pastorTabs = await ev(TABS);
 check('교역자에게 순 편성 탭이 보인다(0045에서 돌아왔다)',
-  pastorTabs === '내 순,소모임,순 편성,새가족', pastorTabs);
+  pastorTabs === '내 나무,소모임,나무 편성,새가족', pastorTabs);
 
 // ── 1-2-b) 딸린 섹션도 자리를 잡고 나온다 (사용자 지적 2026-09-03) ─────────
 // "공유된 노트·순모임 가이드가 뒤늦게 뚝 나타난다." 첫 진입에는 그 자리에 스켈레톤을
@@ -1607,7 +1610,7 @@ await sleep(400);
 check('접힘이 끝나면 칸이 사라진다', (await ev(`!document.querySelector('.club-new')`)) === true);
 
 // 순 편성의 새 순 칸도 같은 결이다
-await tab('순 편성'); await sleep(800);
+await tab('나무 편성'); await sleep(800);
 await ev(`document.querySelector('.sun-new-open').click()`); await sleep(60);
 const sunMotion = await ev(`(() => {
   const box = document.querySelector('.sun-new');
@@ -1935,7 +1938,7 @@ check('남의 소모임에서는 멤버 추가 칸도 없다',
 check('남의 소모임에서는 리더 도구가 서지 않는다',
   (await ev(`!!document.querySelector('.club-leader-tools')`)) === false);
 check('소모임장이어도 순 편성 탭은 없다',
-  (await ev(`[...document.querySelectorAll('.groups-tab')].map(t => t.textContent.trim()).join(',')`)) === '내 순,소모임');
+  (await ev(`[...document.querySelectorAll('.groups-tab')].map(t => t.textContent.trim()).join(',')`)) === '내 나무,소모임');
 
 // ── 3-1) 가입 신청 QR (components/ClubQr.jsx) ───────────────────────────────
 // 여는 사람은 **그 소모임을 고칠 수 있는 사람**이다(canEditClub — 마스터·관리자·그
@@ -2306,8 +2309,8 @@ await ev(`${byText('목록으로')}.click()`); await sleep(500);
 // ── 5) 순 편성 (리더순장 — 마스터가 아니다) ─────────────────────────────────
 await enter({ personId: 'p3', isMaster: false, roles: ['lead_sunjang'] });
 const tabs = await ev(`[...document.querySelectorAll('.groups-tab')].map(t => t.textContent.trim())`);
-check('리더순장에게는 순 편성 탭이 보인다', JSON.stringify(tabs) === '["내 순","소모임","순 편성","새가족"]', JSON.stringify(tabs));
-await tab('순 편성'); await sleep(800);
+check('리더순장에게는 순 편성 탭이 보인다', JSON.stringify(tabs) === '["내 나무","소모임","나무 편성","새가족"]', JSON.stringify(tabs));
+await tab('나무 편성'); await sleep(800);
 const admin = await ev(`(() => ({
   open: !!document.querySelector('.sun-admin'),
   year: document.querySelector('.sun-year button')?.textContent.trim(),
@@ -2315,7 +2318,7 @@ const admin = await ev(`(() => ({
   members: [...document.querySelectorAll('.sun-row')].map(r => r.querySelectorAll('.sun-member').length),
 }))()`);
 const adminYears = await yearOpen();
-const adminAdd = await pickOptions('꼬순 순원 추가');
+const adminAdd = await pickOptions(W('꼬순 순원 추가'));
 check('순 편성 구역이 열리고 기본은 올해', admin.open === true && admin.year === String(Y), `${admin.year}`);
 check('지난 편성이 있는 해도 고를 수 있다', adminYears.includes(`${Y - 1}년`), JSON.stringify(adminYears));
 check('올해 순만 줄로 선다', JSON.stringify(admin.rows) === '["꼬순","TT순"]', JSON.stringify(admin.rows));
@@ -2324,7 +2327,7 @@ const sunShown = await ev(`(() => {
   const rows = [...document.querySelectorAll('.sun-row')];
   const tt = rows.find(r => r.querySelector('.sun-name').value === 'TT순');
   return { members: [...tt.querySelectorAll('.sun-member')].map(m => m.textContent.trim()),
-    move: !!document.querySelector('[aria-label="말감이 순 옮기기"]'),
+    move: !!document.querySelector('[aria-label="말감이 ${W('순 옮기기')}"]'),
     roster: document.querySelector('.sun-admin').innerText.includes('임재훈') };
 })()`);
 check('순 편성의 구성원·조작 라벨도 표시명을 쓴다',
@@ -2335,7 +2338,7 @@ check('순원 추가 후보는 어느 순에도 없는 사람뿐, 그리고 가�
   JSON.stringify(adminAdd) === '["양민혁","조해리"]', JSON.stringify(adminAdd));
 const leaderRow = await ev(`(() => {
   const rows = [...document.querySelectorAll('.sun-row')[0].querySelectorAll('.sun-member')];
-  return rows.map(r => [r.textContent.includes('순장'), !!r.querySelector('.sun-move'), !!r.querySelector('.sun-drop')]);
+  return rows.map(r => [r.textContent.includes('${W('순장')}'), !!r.querySelector('.sun-move'), !!r.querySelector('.sun-drop')]);
 })()`);
 check('순장은 옮기기·빼기 대상이 아니다(순장 칸에서 바꾼다)',
   JSON.stringify(leaderRow[0]) === '[true,false,false]' && JSON.stringify(leaderRow[1]) === '[false,true,true]',
@@ -2357,18 +2360,18 @@ const chevron = await ev(`(async () => {
 })()`, true);
 check('순장 칸의 화살표를 누르면 명단 전체가 열린다', chevron === '8/true', String(chevron));
 
-check('순원 추가는 이름을 쳐서 고른다', (await pickPerson('꼬순 순원 추가', '조해리')) === 'ok');
+check('순원 추가는 이름을 쳐서 고른다', (await pickPerson(W('꼬순 순원 추가'), '조해리')) === 'ok');
 await sleep(1000);
 const added = await ev(`(() => ({
   count: document.querySelectorAll('.sun-row')[0].querySelectorAll('.sun-member').length,
   stored: ${store('group_members')}.some(m => m.group_id === 'g1' && m.person_id === 'p7'),
 }))()`);
-const addedLeft = await pickOptions('꼬순 순원 추가');
+const addedLeft = await pickOptions(W('꼬순 순원 추가'));
 check('순원을 넣으면 그 줄과 후보 목록이 같이 움직인다',
   added.count === 4 && added.stored === true && JSON.stringify(addedLeft) === '["양민혁"]',
   `${JSON.stringify(added)} ${JSON.stringify(addedLeft)}`);
 
-check('순 옮기기도 우리 목록으로 고른다', (await pickMenu('조해리 순 옮기기', 'TT순')) === 'ok');
+check('순 옮기기도 우리 목록으로 고른다', (await pickMenu(W('조해리 순 옮기기'), 'TT순')) === 'ok');
 await sleep(1000);
 const moved = await ev(`(() => ({
   counts: [...document.querySelectorAll('.sun-row')].map(r => r.querySelectorAll('.sun-member').length),
@@ -2410,9 +2413,9 @@ const watchMove = (label, target, name, arm = '') => ev(`(async () => {
   const moving = (chip?.getAnimations() || []).some(a => String(a.effect?.getKeyframes?.()[0]?.transform || '').startsWith('translate'));
   await w(1200);
   mo.disconnect();
-  return { seen, moving, last: snap(), failed: document.body.innerText.includes('순을 옮기지 못했어요') };
+  return { seen, moving, last: snap(), failed: document.body.innerText.includes('${W('순을 옮기지 못했어요')}') };
 })()`, true);
-const fast = await watchMove('천진영 순 옮기기', 'TT순', '천진영');
+const fast = await watchMove(W('천진영 순 옮기기'), 'TT순', '천진영');
 const fastSeen = (fast.seen || []).map(s => JSON.parse(s));
 check('순을 옮기면 누르는 순간 옮겨 서고, 다시 읽는 동안 두 순의 줄이 흐리다 · 끝나면 걷힌다',
   fastSeen.some(s => JSON.stringify(s.counts) === '[2,4]' && JSON.stringify(s.busy) === '[true,true]')
@@ -2426,14 +2429,14 @@ const ARM_FAIL = `{ const g = Storage.prototype.getItem; Storage.prototype.getIt
     Storage.prototype.getItem = g;
     return JSON.stringify({ ...JSON.parse(v), group_members: 'x' });
   }; }`;
-const bad = await watchMove('김승찬 순 옮기기', 'TT순', '김승찬', ARM_FAIL);
+const bad = await watchMove(W('김승찬 순 옮기기'), 'TT순', '김승찬', ARM_FAIL);
 // 일부러 낸 실패의 콘솔 줄(run이 원문을 콘솔에 남긴다)은 '콘솔 오류 0'에서 뺀다
-for (let i = logs.length - 1; i >= 0; i--) if (/순을 옮기지 못했어요 실패: TypeError: guestRows/.test(logs[i])) logs.splice(i, 1);
+for (let i = logs.length - 1; i >= 0; i--) if (logs[i].includes(W('순을 옮기지 못했어요') + ' 실패: TypeError: guestRows')) logs.splice(i, 1);
 const badSeen = (bad.seen || []).map(s => JSON.parse(s));
 check('저장이 실패하면 옮겨 섰던 칩이 되돌아가고 토스트가 말한다',
   badSeen.some(s => JSON.stringify(s.counts) === '[1,5]') && JSON.parse(bad.last || '{}').counts?.join() === '2,4' && bad.failed, JSON.stringify(bad));
 // 앞 편성으로 되돌린다(아래 5-0이 '꼬순 = 김윤주·천진영·김승찬'을 기댄다)
-check('되돌려 옮기기', (await pickMenu('천진영 순 옮기기', '꼬순')) === 'ok');
+check('되돌려 옮기기', (await pickMenu(W('천진영 순 옮기기'), '꼬순')) === 'ok');
 await sleep(900);
 const sunBack = await ev(`[...document.querySelectorAll('.sun-row')].map(r => r.querySelectorAll('.sun-member').length).join()`);
 check('편성이 앞 모양으로 돌아왔다', sunBack === '3,3', sunBack);
@@ -2443,39 +2446,39 @@ check('편성이 앞 모양으로 돌아왔다', sunBack === '3,3', sunBack);
 // 바뀌어 있다." 지금은 저장하러 가기 전에 판정하고, 되는 경우에는 토스트도 성공이다.
 // 이 자리의 편성: 꼬순 = 김윤주(순장)·천진영·김승찬 / TT순 = 노준석(순장)·배현민·말감이
 const leaderOf = (id) => ev(`(${store('groups')}.find(g => g.id === ${JSON.stringify(id)}) || {}).leader_person_id || null`);
-await pickPerson('꼬순 순장', '노준석'); await sleep(900);
+await pickPerson(W('꼬순 순장'), '노준석'); await sleep(900);
 const asLeader = { toast: await toast(), stored: await leaderOf('g1') };
 check('① 다른 순의 순장은 세우지 못하고, 어느 순인지 말한다',
-  asLeader.stored === 'p1' && asLeader.toast.includes('순장을 지정하지 못했어요')
-  && asLeader.toast.includes('노준석님은 이미 TT순의 순장이에요'), JSON.stringify(asLeader));
+  asLeader.stored === 'p1' && asLeader.toast.includes(W('순장을 지정하지 못했어요'))
+  && asLeader.toast.includes(W('노준석님은 이미 TT순의 순장이에요')), JSON.stringify(asLeader));
 
-await pickPerson('꼬순 순장', '배현민'); await sleep(900);
+await pickPerson(W('꼬순 순장'), '배현민'); await sleep(900);
 const asMember = { toast: await toast(), stored: await leaderOf('g1') };
 check('③ 다른 순의 순원은 세우지 않고 먼저 옮기라고 말한다',
-  asMember.stored === 'p1' && asMember.toast.includes('배현민님은 TT순 순원이라'), JSON.stringify(asMember));
+  asMember.stored === 'p1' && asMember.toast.includes(W('배현민님은 TT순 순원이라')), JSON.stringify(asMember));
 
-await pickPerson('꼬순 순장', '천진영'); await sleep(1100);
+await pickPerson(W('꼬순 순장'), '천진영'); await sleep(1100);
 const swapped = await ev(`(() => ({
   toast: (document.querySelector('[data-toast]') || {}).innerText || '',
   leader: (${store('groups')}.find(g => g.id === 'g1') || {}).leader_person_id,
   members: ${store('group_members')}.filter(m => m.group_id === 'g1').map(m => m.person_id).sort(),
   badge: [...document.querySelectorAll('.sun-row')[0].querySelectorAll('.sun-member')]
-    .filter(r => r.textContent.includes('순장')).map(r => r.textContent.trim()),
+    .filter(r => r.textContent.includes('${W('순장')}')).map(r => r.textContent.trim()),
 }))()`);
 check('② 이 순의 순원은 그대로 순장이 되고 실패라고 하지 않는다',
-  swapped.leader === 'p2' && swapped.toast.includes('천진영님을 꼬순 순장으로 지정했어요')
+  swapped.leader === 'p2' && swapped.toast.includes(W('천진영님을 꼬순 순장으로 지정했어요'))
   && !swapped.toast.includes('못했'), JSON.stringify(swapped));
 check('순장이 바뀌어도 이전 순장은 그 순의 순원으로 남는다',
   JSON.stringify(swapped.members) === '["p1","p2","p3"]'
   && swapped.badge.length === 1 && swapped.badge[0].includes('천진영'), JSON.stringify(swapped));
 // 되돌려 둔다 — 뒤따르는 검사들이 '김윤주가 순장인 꼬순'을 본다
-await pickPerson('꼬순 순장', '김윤주'); await sleep(1000);
+await pickPerson(W('꼬순 순장'), '김윤주'); await sleep(1000);
 check('되돌리기도 같은 판정을 거쳐 그대로 된다', (await leaderOf('g1')) === 'p1');
 
 // 이름은 칸을 떠날 때 저장한다 — 포커스를 실제로 줬다 뺀다(focus 없이 blur()는 아무 일도 안 한다)
-await ev(`document.querySelector('input[aria-label="꼬순 순 이름"]').focus()`);
-await setText('input[aria-label="꼬순 순 이름"]', '꼬순이');
-await ev(`document.querySelector('input[aria-label="꼬순 순 이름"]').blur()`); await sleep(1000);
+await ev(`document.querySelector('input[aria-label="꼬순 ${W('순 이름')}"]').focus()`);
+await setText(W('input[aria-label="꼬순 순 이름"]'), '꼬순이');
+await ev(`document.querySelector('input[aria-label="꼬순 ${W('순 이름')}"]').blur()`); await sleep(1000);
 const renamed = await ev(`(() => ({
   rows: [...document.querySelectorAll('.sun-row')].map(r => r.querySelector('.sun-name').value),
   stored: ${store('groups')}.find(g => g.id === 'g1').name,
@@ -2484,9 +2487,9 @@ check('순 이름을 바꾸면 그대로 남는다',
   renamed.stored === '꼬순이' && renamed.rows[0] === '꼬순이', JSON.stringify(renamed));
 
 // 이름 수정도 같은 확인을 거친다 — 같은 해의 다른 순 이름으로 바꾸려 하면 막힌다
-await ev(`document.querySelector('input[aria-label="꼬순이 순 이름"]').focus()`);
-await setText('input[aria-label="꼬순이 순 이름"]', 'TT순');
-await ev(`document.querySelector('input[aria-label="꼬순이 순 이름"]').blur()`); await sleep(1000);
+await ev(`document.querySelector('input[aria-label="꼬순이 ${W('순 이름')}"]').focus()`);
+await setText(W('input[aria-label="꼬순이 순 이름"]'), 'TT순');
+await ev(`document.querySelector('input[aria-label="꼬순이 ${W('순 이름')}"]').blur()`); await sleep(1000);
 const renameDup = await ev(`(() => ({
   toast: (document.querySelector('[data-toast]') || {}).innerText || '',
   stored: (${store('groups')}.find(g => g.id === 'g1') || {}).name,
@@ -2494,20 +2497,20 @@ const renameDup = await ev(`(() => ({
 }))()`);
 check('이름 수정도 같은 이름이면 막고, 칸을 되돌린다',
   renameDup.stored === '꼬순이' && renameDup.shown === '꼬순이'
-  && renameDup.toast.includes('순 이름을 바꾸지 못했어요')
-  && renameDup.toast.includes(`${Y}년에 같은 이름의 순이 이미 있어요`), JSON.stringify(renameDup));
+  && renameDup.toast.includes(W('순 이름을 바꾸지 못했어요'))
+  && renameDup.toast.includes(`${Y}년에 같은 이름의 ${W('순이')} 이미 있어요`), JSON.stringify(renameDup));
 
 await ev(`document.querySelector('.sun-new-open').click()`); await sleep(450);
 // 한 줄 생성기 — 이름과 순장이 같은 줄에 선다(사용자 지적 2026-09-03
 // "쓸데없는 줄바꿈으로 나누지 말라")
 const sunNewRows = await rowsOf('.sun-new',
-  ['input[aria-label="새 순 이름"]', 'input[aria-label="새 순의 순장"]', ':scope > button']);
+  [W('input[aria-label="새 순 이름"]'), W('input[aria-label="새 순의 순장"]'), ':scope > button']);
 check('새 순 생성기는 데스크톱에서 한 줄이다', sunNewRows.rows === 1, JSON.stringify(sunNewRows));
 const sunNewMob = await (async () => {
   await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 780, deviceScaleFactor: 2, mobile: true });
   await sleep(500);
   const r = await rowsOf('.sun-new',
-    ['input[aria-label="새 순 이름"]', 'input[aria-label="새 순의 순장"]', ':scope > button']);
+    [W('input[aria-label="새 순 이름"]'), W('input[aria-label="새 순의 순장"]'), ':scope > button']);
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await sleep(500);
   return r;
@@ -2542,12 +2545,12 @@ check('순 카드 머리줄은 데스크톱에서 한 줄이다(이름 · 순장
   !headDesk.err && headDesk.oneLine && headDesk.withName, JSON.stringify(headDesk));
 check('모바일 375px — 인원 수는 순 이름 줄에 남는다(순장 칸에 딸린 숫자로 읽히지 않게)',
   !headMob.err && !headMob.oneLine && headMob.withName && !headMob.withPick, JSON.stringify(headMob));
-const newSunPool = await pickOptions('새 순의 순장');
+const newSunPool = await pickOptions(W('새 순의 순장'));
 check('새 순의 순장 후보는 아직 어느 순에도 없는 사람뿐(순 편성 제외자도 빠진다)',
   JSON.stringify(newSunPool) === '["양민혁","조해리"]', JSON.stringify(newSunPool));
 // 같은 해에 같은 이름은 막는다(0041) — 순은 해마다 다시 짜므로 해가 다르면 통과다.
 // 꼬순은 위에서 '꼬순이'로 바뀌었으니 아직 그대로인 TT순으로 본다.
-await setText('input[aria-label="새 순 이름"]', 'TT순');
+await setText(W('input[aria-label="새 순 이름"]'), 'TT순');
 await sleep(150);
 await ev(`document.querySelector('.sun-new-make').click()`); await sleep(900);
 const sunDup = await ev(`(() => ({
@@ -2557,11 +2560,11 @@ const sunDup = await ev(`(() => ({
 }))()`);
 check('같은 해 같은 이름의 순은 만들어지지 않고 어느 해인지 말한다',
   sunDup.count === 1 && sunDup.open === true
-  && sunDup.toast.includes('순을 만들지 못했어요')
-  && sunDup.toast.includes(`${Y}년에 같은 이름의 순이 이미 있어요`), JSON.stringify(sunDup));
+  && sunDup.toast.includes(W('순을 만들지 못했어요'))
+  && sunDup.toast.includes(`${Y}년에 같은 이름의 ${W('순이')} 이미 있어요`), JSON.stringify(sunDup));
 
-await setText('input[aria-label="새 순 이름"]', '새싹순');
-check('새 순의 순장도 자동완성 피커로 고른다', (await pickPerson('새 순의 순장', '양민혁')) === 'ok');
+await setText(W('input[aria-label="새 순 이름"]'), '새싹순');
+check('새 순의 순장도 자동완성 피커로 고른다', (await pickPerson(W('새 순의 순장'), '양민혁')) === 'ok');
 await sleep(200);
 await ev(`${byText('만들기')}.click()`); await sleep(1100);
 const madeSun = await ev(`(() => {
@@ -2575,14 +2578,14 @@ check('순장을 정하면 그 순의 구성원으로도 들어간다', madeSun.
 
 // ── 5-1) 팝오버는 카드 밖으로 온전히 보인다(잘림 0) ─────────────────────────
 // 순이 셋이라 맨 위 줄 아래에 카드가 두 장 있다 — 목록은 그 위로 나와야 한다.
-await ev(`(() => { const i = document.querySelector('input[aria-label="꼬순이 순원 추가"]');
+await ev(`(() => { const i = document.querySelector('input[aria-label="꼬순이 ${W('순원 추가')}"]');
   i.scrollIntoView({ block: 'center' }); i.focus(); })()`);
 await sleep(450);
 const addPop = await uncovered('.person-pick-menu');
 check('순원 추가 목록이 아래 순 카드에 잘리지 않는다', addPop === 'ok', addPop);
 await ev(`document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))`); await sleep(300);
 
-await ev(`(() => { const b = document.querySelector('[aria-label="천진영 순 옮기기"]');
+await ev(`(() => { const b = document.querySelector('[aria-label="천진영 ${W('순 옮기기')}"]');
   b.scrollIntoView({ block: 'center' }); b.click(); })()`);
 await sleep(400);
 const movePop = await uncovered('.menu-pick-menu');
@@ -2597,7 +2600,7 @@ check('순 편성 화면의 아이콘 버튼 정렬(잉크 상자 기준)', sunB
 const widthOf = (s) => ev(`(() => { const e = document.querySelector(${JSON.stringify(s)}); if (!e) return null;
   const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width)]; })()`);
 const wSun = await widthOf('.sun-admin');
-await tab('내 순'); await sleep(600);
+await tab('내 나무'); await sleep(600);
 const wMine = await widthOf('.mysun');
 await tab('소모임'); await sleep(600);
 const wClub = await widthOf('.club-list');
@@ -2608,7 +2611,7 @@ check('내 순·소모임·순 편성이 같은 폭에 선다',
 check('그 폭은 대시보드 계열과 같은 화면 폭이다(따로 좁히지 않는다)',
   JSON.stringify(wSun) === JSON.stringify(wMain), `${JSON.stringify(wSun)} vs ${JSON.stringify(wMain)}`);
 
-await tab('순 편성'); await sleep(700);
+await tab('나무 편성'); await sleep(700);
 
 // 연도를 바꾸는 동안 **연도 고르개가 사라지지 않는다.** 예전에는 그 해 편성이 오기
 // 전까지 구역째 스켈레톤으로 갈아 끼워서, 방금 누른 고르개가 통째로 없어졌다가 돌아왔다
@@ -2661,11 +2664,11 @@ await sleep(1100);
 const sunEmpty = await centered('.sun-empty');
 isCentered('순 편성이 빈 해', sunEmpty);
 check('빈 순 편성 문구에 고른 해가 들어간다',
-  sunEmpty.text === `${Y + 1}년 순 편성이 아직 비어 있어요`, sunEmpty.text);
+  sunEmpty.text === sunText(`${Y + 1}년 순 편성이 아직 비어 있어요`, Y + 1), sunEmpty.text);
 
 // 다른 해에는 같은 이름의 순이 서도 된다(순은 해마다 다시 짠다 — 0041의 coalesce(year,0))
 await ev(`document.querySelector('.sun-new-open').click()`); await sleep(450);
-await setText('input[aria-label="새 순 이름"]', 'TT순');
+await setText(W('input[aria-label="새 순 이름"]'), 'TT순');
 await sleep(150);
 await ev(`document.querySelector('.sun-new-make').click()`); await sleep(1200);
 const crossYear = await ev(`(() => ({
@@ -2682,15 +2685,15 @@ check('다른 해에는 같은 이름의 순을 만들 수 있다',
 // **한 번 열었던 피커는 자리를 기억한다** — 그래서 이 구역은 새로 들어와서 각 피커를
 // 딱 한 번씩만 연다. 두 번째 열기로 재면 고치기 전에도 통과한다.
 await enter({ personId: 'p3', isMaster: true, roles: ['lead_sunjang'] });
-await tab('순 편성'); await sleep(900);
+await tab('나무 편성'); await sleep(900);
 await noJump('순장 지정 목록',
   `document.querySelector('.sun-leader-pick .person-pick-toggle').dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))`,
   `document.querySelector('.person-pick-menu')`);
 await noJump('순원 추가 목록',
-  `document.querySelector('input[aria-label="꼬순 순원 추가"]').focus()`,
+  `document.querySelector('input[aria-label="꼬순 ${W('순원 추가')}"]').focus()`,
   `document.querySelector('.person-pick-menu')`);
 await noJump('순 옮기기 목록',
-  `document.querySelector('[aria-label="천진영 순 옮기기"]').click()`,
+  `document.querySelector('[aria-label="천진영 ${W('순 옮기기')}"]').click()`,
   `document.querySelector('.menu-pick-menu')`);
 // 확인 팝오버·연도 목록은 남의 파일(ConfirmPopover·layout.jsx)이라 자리만 본다 —
 // 그쪽은 이미 '열기 전에 place()'라서 첫 프레임이 제자리다. 우리가 따라간 패턴이다.
@@ -2698,7 +2701,7 @@ await noJump('빼기 확인 팝오버', `document.querySelector('[aria-label="�
 await noJump('연도 목록', `document.querySelector('.sun-year button').click()`, POPOVER, false);
 await ev(`document.querySelector('.sun-new-open').click()`); await sleep(350);
 await noJump('새 순의 순장 목록',
-  `document.querySelector('input[aria-label="새 순의 순장"]').focus()`,
+  `document.querySelector('input[aria-label="${W('새 순의 순장')}"]').focus()`,
   `document.querySelector('.person-pick-menu')`);
 await ev(`${byText('취소')}.click()`); await sleep(350);
 
@@ -2728,7 +2731,7 @@ await noJump('내보내기 확인 팝오버',
 // both로 `transform: none`을 남기는데, 애니메이션은 인라인 스타일을 이긴다(§6-1).
 // 되돌리기 확인: ConfirmPopover의 rAF 고리를 지우면 dl이 그대로 남아 이 검사가 깨진다.
 await enter({ personId: 'p3', isMaster: true, roles: ['lead_sunjang'] });
-await tab('순 편성'); await sleep(900);
+await tab('나무 편성'); await sleep(900);
 const followed = await ev(`(async () => {
   const raf = () => new Promise(r => requestAnimationFrame(r));
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
@@ -2777,7 +2780,7 @@ await sleep(300);
 await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 780, deviceScaleFactor: 2, mobile: true });
 await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
 await enter({ personId: 'p3', isMaster: true, roles: ['lead_sunjang'] });
-await tab('순 편성'); await sleep(900);
+await tab('나무 편성'); await sleep(900);
 // 칸 상자(FIELD)는 뿌리의 첫 자식이고 목록은 그 다음이다. 아래 카드가 얼마나 밀렸는지는
 // **칸 아래 ~ 다음 카드 위**로 잰다 — 화면이 스크롤돼도 흔들리지 않는 값이다
 // (여는 순간 rootRef.scrollIntoView가 한 번 돈다).
@@ -2851,7 +2854,7 @@ check('인라인 목록도 ↑↓·Enter로 고른다',
 // 되돌리기 확인: MenuPick의 toggle에 `isTouchNarrow()` 갈래를 되살리면 아래 둘이 깨진다.
 const flowMenu = await ev(`(async () => {
   const w = ms => new Promise(r => setTimeout(r, ms));
-  const btn = document.querySelector('[aria-label="천진영 순 옮기기"]');
+  const btn = document.querySelector('[aria-label="천진영 ${W('순 옮기기')}"]');
   if (!btn) return { err: 'no-btn' };
   btn.click(); await w(350);
   const menu = document.querySelector('.menu-pick-menu');
@@ -2949,7 +2952,7 @@ isCentered('공유된 노트가 없는 자리', noteEmpty, 120);
 
 await enter({ personId: 'p3', isMaster: false, isAdmin: false, roles: ['lead_sunjang'] }, 'light',
   `g.group_members = [...g.group_members, { group_id: 'g1', person_id: 'p7' }, { group_id: 'g2', person_id: 'p8' }];`);
-await tab('순 편성'); await sleep(900);
+await tab('나무 편성'); await sleep(900);
 const placed = await ev(`(() => ({
   block: !!document.querySelector('.sun-placed'),
   pickers: document.querySelectorAll('.sun-add').length,
@@ -3011,11 +3014,11 @@ const mobShare = await ev(`(() => {
 check('모바일 375px — 공유 토글이 줄 아래에서 폭을 채우고 두 쪽이 반씩',
   !mobShare.err && mobShare.left === 0 && Math.abs(mobShare.fill) <= 1
   && mobShare.below > 0 && mobShare.half <= 1, JSON.stringify(mobShare));
-await tab('순 편성'); await sleep(800);
+await tab('나무 편성'); await sleep(800);
 const mobSun = await ev(`document.documentElement.scrollWidth - document.documentElement.clientWidth`);
 check('모바일 375px — 순 편성도 넘치지 않는다', mobSun <= 0, `넘침 ${mobSun}px`);
 // 자동완성 목록도 375px 안에 들어와야 한다(네이티브 select를 걷어낸 자리라 우리 몫이다)
-await ev(`(() => { const i = document.querySelector('input[aria-label="꼬순 순원 추가"]'); i.scrollIntoView({ block: 'center' }); i.focus(); })()`);
+await ev(`(() => { const i = document.querySelector('input[aria-label="꼬순 ${W('순원 추가')}"]'); i.scrollIntoView({ block: 'center' }); i.focus(); })()`);
 await sleep(400);
 const mobPick = await ev(`(() => {
   const m = document.querySelector('.person-pick-menu');
@@ -3102,7 +3105,7 @@ await send('Emulation.clearDeviceMetricsOverride');
       toast: [...document.querySelectorAll('[data-toast]')].map(t => t.innerText) };
   })()`);
   check('모임 첫 읽기가 실패하면 탭 자리에 실패 두 줄과 다시 시도가 선다(D2 · 375)',
-    failed.box && failed.mark && failed.text.startsWith('내 순과 소모임을 불러오지 못했어요')
+    failed.box && failed.mark && failed.text.startsWith('내 나무와 소모임을 불러오지 못했어요')
     && failed.text.includes('다시 시도') && failed.tabs >= 2 && !failed.empty && failed.inView,
     JSON.stringify(failed));
   await sleep(500);
@@ -3175,7 +3178,7 @@ await send('Emulation.clearDeviceMetricsOverride');
     return { box: !!b, text: b?.innerText || '', chooser: !!document.querySelector('.sun-guide-choices'),
       create: !!document.querySelector('.sun-guide-create') }; })()`);
   check("가이드를 못 읽으면 '주보로 만들기' 대신 실패 자리(D2)",
-    guideFail.box && guideFail.text.startsWith('순모임 가이드를 불러오지 못했어요') && guideFail.text.includes('다시 시도')
+    guideFail.box && guideFail.text.startsWith('나무모임 가이드를 불러오지 못했어요') && guideFail.text.includes('다시 시도')
     && !guideFail.chooser && !guideFail.create, JSON.stringify(guideFail));
   await ev(`localStorage.setItem('church_sunguide_v1', JSON.stringify({ sun_guides: ${JSON.stringify(GUIDE_ROWS.one)} }))`);
   await ev(`document.querySelector('.sun-guide-load-failed .load-fail-retry')?.click()`);
@@ -3391,7 +3394,7 @@ await send('Emulation.clearDeviceMetricsOverride');
     const clubWide = await ev(`(() => { const g = document.querySelector('.club-people'); const card = g?.closest('.p-4');
       return { cells: [...document.querySelectorAll('.club-member')].map(c => Math.round(c.getBoundingClientRect().width)),
         card: card ? Math.round(card.getBoundingClientRect().width) : 0 }; })()`);
-    await tab('순 편성'); await poll(`!!document.querySelector('.sun-row .sun-member')`);
+    await tab('나무 편성'); await poll(`!!document.querySelector('.sun-row .sun-member')`);
     await sleep(300);
     const sunWide = await ev(`(() => { const row = document.querySelector('.sun-row'); const cells = [...row.querySelectorAll('.sun-member')];
       const far = cells.filter(c => c.querySelector('.sun-move')).map(c => Math.round(c.querySelector('.sun-drop').getBoundingClientRect().right - c.getBoundingClientRect().left));

@@ -274,7 +274,7 @@ check('토요일에 준비가 몰린다는 틀린 문장이 없다', !captured.s
 check('회계는 절차를 심지 않고 메뉴얼 업무를 가리킨다',
   captured.sys.includes('[돈이 걸린 업무]') && captured.sys.includes("'메뉴얼' 업무에 정리되어 있다")
   && !captured.sys.includes('두 분의 결재'));
-check('순과 조를 구분하라는 규칙이 있다', captured.sys.includes('순과 조는 다르다'));
+check('순과 조를 구분하라는 규칙이 있다', captured.sys.includes('나무(옛 순)와 조는 다르다'));
 check('워십팀이 찬양팀과 다르다는 것을 알려준다', captured.sys.includes('찬양팀과 다른 팀이다'));
 check('청년부 규모를 알려준다(약 55명 · 2026-09-25)', captured.sys.includes('약 55명') && !captured.sys.includes('약 40명'));
 check('예배팀장과 찬양팀장이 다른 자리라고 알려준다(결정 2)',
@@ -350,7 +350,7 @@ check('굵게와 형광펜의 역할이 갈려 있다',
   captured.sys.includes('**굵게**는 숫자다') && captured.sys.includes('==형광펜==은 판단이다')
   && captured.sys.includes('두세 곳까지'));
 check('우리 표현으로 바꾸라는 표가 있다',
-  captured.sys.includes('3층 본당') && captured.sys.includes('셀·소그룹 → 순'));
+  captured.sys.includes('3층 본당') && captured.sys.includes('셀·소그룹 → 나무'));
 check('원문에 없는 사람을 멘션하지 말라는 규칙이 있다', captured.sys.includes('원문에 나오지 않은 사람은 멘션하지 마라'));
 check('다듬기 프롬프트에 멘션 표기가 실린다', captured.prompt.includes('멘션은 @노준석'));
 // 예시 3·4의 사람은 지은 이름이다(2026-09-25) — 실명을 쓰면 모델이 그 사람을 다른 카드로 끌어왔고

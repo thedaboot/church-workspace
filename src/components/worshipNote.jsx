@@ -286,7 +286,7 @@ export function MyNote({ note, serviceId = '', serviceDate = '', passageRef = ''
           <button type="button" onClick={save} disabled={!dirty || !hasText || busy} className={`worship-note-save ${BTN}`}>저장</button>
         )}
         <span className="min-w-0">
-          <ShareChip state={shareState} label={shared ? '우리 순에 공유할게요' : '나만 볼게요'} />
+          <ShareChip state={shareState} label={shared ? '우리 나무에 공유할게요' : '나만 볼게요'} />
         </span>
         {/* 취소는 고치던 것이 있을 때만 뜬다(처음 쓰는 노트에는 되돌아갈 글이 없다).
             칸 자체는 늘 있어야 격자가 흔들리지 않는다. */}
@@ -296,7 +296,7 @@ export function MyNote({ note, serviceId = '', serviceDate = '', passageRef = ''
           )}
         </span>
         <ShareToggle className={NOTE_TOGGLE} value={shared} disabled={!saved || busy}
-          onChange={setShare} shareLabel="순에 공유하기" />
+          onChange={setShare} shareLabel="나무에 공유하기" />
       </div>
       {/* 공유·저장이 막힌 브라우저에서 마지막 갈래(hooks/useSheetShare.jsx) */}
       {img.overlay}
@@ -388,7 +388,7 @@ export function MyNotesScreen({ rows = null, failed = null, onBack, onOpenServic
                         {service.title || '설교 제목 미정'}
                       </span>
                       {note.shared_to_sun && (
-                        <span className="worship-mynote-shared shrink-0 mt-0.5 px-2 py-0.5 rounded-full bg-tag-green text-tag-green-fg text-[10.5px] font-bold whitespace-nowrap">순에 공유</span>
+                        <span className="worship-mynote-shared shrink-0 mt-0.5 px-2 py-0.5 rounded-full bg-tag-green text-tag-green-fg text-[10.5px] font-bold whitespace-nowrap">나무에 공유</span>
                       )}
                     </span>
                     <span className="worship-mynote-meta block mt-1 text-[12.5px] leading-relaxed text-fg-muted truncate">

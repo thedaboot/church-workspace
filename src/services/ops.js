@@ -3,7 +3,7 @@ import { isCloudEnabled, myUid } from './supabaseClient.js';
 import { client, unwrap } from './cloud/core.js';
 import { requestPush } from './cloud/notify.js';
 import { uploadFeedbackShot, driveImageFullUrl } from './cloud/drive.js';
-import { ROLE_LABEL } from './roster.js';
+import { roleName } from './roster.js';
 import { auditText } from './opsCore.js';
 import * as demo from './opsDemo.js';
 
@@ -172,7 +172,7 @@ const speedCell = cloud ? remote(fetchSpeed) : null;
 export const useSpeedList = cloud ? speedCell.use : () => ready(demo.speedSamples());
 
 // ── 기록 관리(admin_audit) ──────────────────────────────────────────────────
-export const roleLabel = (role, team) => (role === 'team_lead' ? `${team || ''}장` : ROLE_LABEL[role] || role || '');
+export const roleLabel = (role, team, year) => (role === 'team_lead' ? `${team || ''}장` : roleName(role, year));
 async function fetchAudit() {
   const rows = unwrap(await client().from('admin_audit')
     .select('id, at, actor_id, kind, action, target_label, detail, actor:profiles(display_name)')

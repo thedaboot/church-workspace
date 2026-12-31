@@ -393,7 +393,7 @@ check("'순 미지정'은 전체 자격자만 만진다", pure.toggleUnassigned 
 check('순장은 편성 명단에 없어도 자기 순에 선다', pure.buckets[0][1].startsWith('한결'), JSON.stringify(pure.buckets));
 check('순 안 순서는 순장 먼저, 나머지는 가나다순', pure.buckets[0][1] === '한결,가온,나리', JSON.stringify(pure.buckets));
 check("어느 순에도 없는 사람은 '순 미지정'으로, 거기도 가나다순",
-  JSON.stringify(pure.buckets[1]) === '["순 미지정","다솔,정후"]', JSON.stringify(pure.buckets));
+  JSON.stringify(pure.buckets[1]) === '["나무 미지정","다솔,정후"]', JSON.stringify(pure.buckets));
 // 신효진 부장·임성빈 교역자가 '순 미지정'에 들어가 있던 자리다(사용자 지적 2026-09-07).
 // **되돌리기**: groupRoster에서 heads를 앞에 붙이지 않거나 headed를 빼면 이 셋이 깨진다.
 // 비전 메이커는 부장님 묶음에 부장 다음으로(사용자 결정 2026-10-19) — 되돌리기: vmIds 갈래를 지우면 정후가 '순 미지정'으로 간다.
@@ -403,7 +403,7 @@ check('전도사님 · 부장님·비전 메이커 묶음이 순 묶음 위에 �
 check('순에 편성된 부장은 그 순에도 그대로 선다',
   JSON.stringify(pure.headed[2]) === '["g1","꼬순","한결,나리,다솔"]', JSON.stringify(pure.headed));
 check("교역자·부장·비전 메이커는 '순 미지정'에서 빠진다(거기 남는 것은 하람뿐)",
-  JSON.stringify(pure.headed[3]) === '["null","순 미지정","하람"]' && pure.headed.length === 4,
+  JSON.stringify(pure.headed[3]) === '["null","나무 미지정","하람"]' && pure.headed.length === 4,
   JSON.stringify(pure.headed));
 check('전도사님·부장님 묶음은 전체 자격자만 만진다',
   JSON.stringify(pure.toggleHead) === '[false,false,true]', JSON.stringify(pure.toggleHead));
@@ -1119,7 +1119,7 @@ check('전도사님·부장님 묶음이 순 묶음 위에 선다',
   att.groups.length === 5 && att.groups[0].includes('전도사님 0/1') && att.groups[1].includes('부장님 · 비전 메이커 0/1')
   && att.groups[2].includes('꼬순 1/3') && att.groups[3].includes('TT순 0/2')
   // 스티커로 스스로 등록한 '확인 전' 사람은 순이 없다 — 순 안이 아니라 맨 아래 '순 미지정'에 선다(사용자 지적 2026-11-28)
-  && att.groups[4].includes('순 미지정 0/1'), JSON.stringify(att.groups));
+  && att.groups[4].includes('나무 미지정 0/1'), JSON.stringify(att.groups));
 check('이미 체크된 사람이 켜져 있다', JSON.stringify(att.on) === '["천진영"]', JSON.stringify(att.on));
 // 순장(김윤주·노준석)이 맨 앞, 나머지는 가나다순 — 시드가 준 순서와 다르다
 // (꼬순은 천진영·김승찬 순으로 심었다)
@@ -1243,7 +1243,7 @@ check('비운 메모가 저장되면 읽기 상자 대신 편집기가 선다',
 
 // ── 4) 내 예배 노트 ─────────────────────────────────────────────────────────
 // **말씀의 내 묵상과 같은 구조**다(사용자 결정 2026-09-03): 편집기 아래
-// `[저장] … [나만 보기 | 순에 공유하기]`. 글은 저장 버튼으로만 나가고(빈 노트는 저장할
+// `[저장] … [나만 보기 | 나무에 공유하기]`. 글은 저장 버튼으로만 나가고(빈 노트는 저장할
 // 것이 없어 잠긴다), 공유는 **저장된 노트의 상태만** 그 자리에서 바꾼다.
 await ev(`${byText('주보로')}.click()`); await sleep(1200);
 await waitFor(`!!document.querySelector('.worship-note .tiptap')`);
@@ -1255,9 +1255,9 @@ const noteIdle = await ev(`(() => ({
 check('빈 노트에서는 저장할 것이 없다(버튼 잠김)', noteIdle.save === true, String(noteIdle.save));
 check('저장한 노트가 없으면 공유 세그먼트도 잠긴다', noteIdle.share === true, String(noteIdle.share));
 // 세그먼트는 **고를 것의 이름**을 그대로 둔다 — 바뀐 결과를 말하는 것은 옆의 초록
-// 칩이다('나만 볼게요' / '우리 순에 공유할게요' · 사용자 정정 2026-09-03)
-check("공유 세그먼트 라벨은 '나만 보기 | 순에 공유하기'",
-  JSON.stringify(noteIdle.labels) === '["나만 보기","순에 공유하기"]', JSON.stringify(noteIdle.labels));
+// 칩이다('나만 볼게요' / '우리 나무에 공유할게요' · 사용자 정정 2026-09-03)
+check("공유 세그먼트 라벨은 '나만 보기 | 나무에 공유하기'",
+  JSON.stringify(noteIdle.labels) === '["나만 보기","나무에 공유하기"]', JSON.stringify(noteIdle.labels));
 
 
 // 노트 칸은 **업무 본문과 같은 편집기**다 — 맨 textarea가 아니라 서식 바가 붙은
@@ -1423,14 +1423,14 @@ const shareRow = await ev(`(() => {
     pressed: [...document.querySelectorAll('.worship-note button[aria-pressed]')]
       .map(b => b.getAttribute('aria-pressed')) };
 })()`);
-check("'순에 공유하기'를 누르면 그 자리에서 저장된다",
+check("'나무에 공유하기'를 누르면 그 자리에서 저장된다",
   shareRow.shared === true && shareRow.body.includes('기쁨은'), JSON.stringify(shareRow));
-check('공유 칩이 확정형으로 말한다', shareRow.chip === '우리 순에 공유할게요', shareRow.chip);
+check('공유 칩이 확정형으로 말한다', shareRow.chip === '우리 나무에 공유할게요', shareRow.chip);
 check('고른 쪽이 눌린 상태로 남는다', JSON.stringify(shareRow.pressed) === '["false","true"]', JSON.stringify(shareRow.pressed));
 const shareLabels = await ev(`[...document.querySelectorAll('.worship-note button[aria-pressed]')]
   .map(b => b.textContent.trim())`);
 check('세그먼트 라벨은 고른 뒤에도 그대로다(바뀌는 것은 칩이다)',
-  JSON.stringify(shareLabels) === '["나만 보기","순에 공유하기"]', JSON.stringify(shareLabels));
+  JSON.stringify(shareLabels) === '["나만 보기","나무에 공유하기"]', JSON.stringify(shareLabels));
 
 // 되돌리면 칩도 되돌아 말한다 — 글은 그대로 남는다(services의 setNoteShared)
 await ev(`document.querySelectorAll('.worship-note button[aria-pressed]')[0].click()`);   // 나만 보기 쪽
@@ -1460,7 +1460,7 @@ check("'나만 보기'로 되돌리면 칩이 '나만 볼게요'다",
     stored: JSON.parse(await ev(`localStorage.getItem('church_worship_v1')`)).service_notes[0]?.shared_to_sun };
   check('① 순에 공유는 누르는 순간 바뀐다(서버를 기다리지 않는다)', JSON.stringify(sh1) === '["false","true"]', JSON.stringify(sh1));
   check('① 공유가 실패하면 저장된 값(나만 보기)으로 돌아가고 실패 토스트', JSON.stringify(sh2.pressed) === '["true","false"]'
-    && /노트를 순에 공유하지 못했어요/.test(sh2.toast) && sh2.stored === false, JSON.stringify(sh2));
+    && /노트를 나무에 공유하지 못했어요/.test(sh2.toast) && sh2.stored === false, JSON.stringify(sh2));
   // ② 저장
   await ev(`document.querySelector('.worship-note-edit')?.click()`); await sleep(700);
   await waitFor(`!!document.querySelector('.worship-note .tiptap')`);
@@ -2304,7 +2304,7 @@ const noticeHolders = await ev(`(() => ({
   body: document.querySelector('textarea[aria-label="광고 내용"]').placeholder,
 }))()`);
 check('광고 자리 글은 겨울 수련회 · 1월 20일',
-  noticeHolders.title.includes('겨울 수련회 신청') && noticeHolders.body.includes('1월 20일까지 순장에게 신청해주세요'),
+  noticeHolders.title.includes('겨울 수련회 신청') && noticeHolders.body.includes('1월 20일까지 숲지기에게 신청해주세요'),
   JSON.stringify(noticeHolders));
 
 // ── 8) 저장 · 발행 ──────────────────────────────────────────────────────────
@@ -2458,7 +2458,7 @@ const sunjang = await ev(`(() => {
 })()`);
 // 전도사님·부장님 묶음도 남의 순과 같다 — 순장은 자기 순 청년만 만진다(0053)
 check('순장은 자기 순만 누를 수 있고 나머지는 보이되 비활성',
-  JSON.stringify(sunjang) === '[["전도사님",false],["부장님 · 비전 메이커",false],["꼬순",true],["TT순",false],["순 미지정",false]]', JSON.stringify(sunjang));
+  JSON.stringify(sunjang) === '[["전도사님",false],["부장님 · 비전 메이커",false],["꼬순",true],["TT순",false],["나무 미지정",false]]', JSON.stringify(sunjang));
 
 // **순장도 출석 메모를 남긴다**(사용자 결정 2026-09-06: "출석 메모는 주보를 편집하는
 // 건 아니라고 생각해서"). 잠깐 주보 편집 자격자에게만 세웠던 칸이다 — 저장 자리가 주보

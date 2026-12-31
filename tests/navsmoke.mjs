@@ -351,8 +351,16 @@ check('lucide 아이콘 획이 1.4px로 통일', stroke.widths.every(w => w === 
 // ── 연도 고르기 (탭 줄 맨 앞) ──────────────────────────────────────────────
 // 되돌리기 검사: TopNav에서 <YearPicker/>를 지우면 첫 단정이 바로 깨진다.
 await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-// 앞 단계에서 다른 해 프로젝트를 열었으면 tab_year가 남아 있다 — 기본값을 보려면 지운다
-await ev(`localStorage.removeItem('tab_year')`);
+// 앞 단계에서 다른 해 프로젝트를 열었으면 고른 해가 남아 있다 — 기본값을 보려면 지운다.
+// 지난해에 고른 값(옛 열쇠 tab_year · 지난해 열쇠)은 심어 둔다 — 새해에는 올해로 열려야 한다(2026-12-31).
+// 되돌리기 검사: useProjectYear의 KEY를 'tab_year'로 되돌리면 '올해가 기본값'이 깨진다.
+await ev(`(() => { const y = new Date().getFullYear(); localStorage.removeItem('tab_year:' + y);
+  localStorage.setItem('tab_year', String(y + 1)); localStorage.setItem('tab_year:' + (y - 1), String(y + 1));
+  const s = JSON.parse(localStorage.getItem('church_app_v4')); s.projects.byId.p7.year = y + 1; localStorage.setItem('church_app_v4', JSON.stringify(s)); })()`);
+// 프로젝트를 열면 그 해로 따라가 버리므로 대시보드에서 본다
+await send('Page.navigate', { url: URL_BASE + '/?p=dashboard' }); await wait('Page.loadEventFired'); await sleep(1100);
+const newYear = await ev(`[...document.querySelectorAll('button')].find(b => b.title === '연도 고르기')?.textContent.trim()`);
+check('지난해에 고른 해는 새해에 잇지 않는다', newYear === String(new Date().getFullYear()), String(newYear));
 await send('Page.navigate', { url: URL_BASE + '/?p=p1' }); await wait('Page.loadEventFired');
 await sleep(1100);
 const yr = await ev(`(() => {
@@ -395,7 +403,7 @@ await ev(`(() => {
   s.projects.byId.p7.year = ${Number(nextYear)};
   s.projects.byId.p8.year = ${Number(nextYear)};
   localStorage.setItem('church_app_v4', JSON.stringify(s));
-  localStorage.removeItem('tab_year');
+  localStorage.removeItem('tab_year:' + new Date().getFullYear());
 })()`);
 await send('Page.navigate', { url: URL_BASE + '/?p=p1' }); await wait('Page.loadEventFired');
 await sleep(1100);
@@ -628,7 +636,7 @@ await send('Emulation.clearDeviceMetricsOverride');
   pids.forEach((pid, i) => { s2.projects.byId[pid].position = i + 1; });
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await send('Emulation.setTouchEmulationEnabled', { enabled: false });
-  await ev(`localStorage.setItem('church_app_v4', ${JSON.stringify(JSON.stringify(s2))}); localStorage.removeItem('tab_year');
+  await ev(`localStorage.setItem('church_app_v4', ${JSON.stringify(JSON.stringify(s2))}); localStorage.removeItem('tab_year:' + new Date().getFullYear());
     localStorage.removeItem('tab_order_v1')`);
   await send('Page.navigate', { url: URL_BASE + '/?p=p2' });
   await wait('Page.loadEventFired'); await sleep(1500);

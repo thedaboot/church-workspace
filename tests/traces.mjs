@@ -87,7 +87,7 @@ const plant = (extra = '') => ev(`(() => {
   localStorage.setItem('church_worship_v1', ${JSON.stringify(JSON.stringify(worship))});
   localStorage.setItem('church_groups_v1', ${JSON.stringify(JSON.stringify(groupsSeed))});
   localStorage.setItem('theme', 'light');
-  localStorage.removeItem('tab_year');
+  localStorage.removeItem('tab_year:' + new Date().getFullYear());
   ${extra}
 })()`);
 // 지난 방문을 12시간 전으로 심고 연다(앱이 열면서 지금으로 바꾼다)

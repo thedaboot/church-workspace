@@ -9,6 +9,7 @@ import { Avatar } from '../components/Avatar.jsx';
 import { DatePicker } from '../components/DatePicker.jsx';
 import { useAnchoredPos, popMotion } from '../components/ConfirmPopover.jsx';
 import { useDismiss } from '../hooks/useDismiss.js';
+import { teamName } from '../services/sunWords.js';
 
 // ============================================================================
 // 업무 창의 칸 — 속성 칸 한 벌(TaskProps: 상태·날짜·팀·담당자·선행 업무) · 담당자 고르기 둘(AssigneePicker 칸 ·
@@ -331,7 +332,7 @@ export function TaskProps({ data, set, members }) {
             return (
               <button key={team} type="button" onClick={() => toggleTeam(team)} aria-pressed={selected}
                 className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-all active:scale-95 ${selected ? colorClass + ' border-transparent shadow-soft' : 'bg-surface text-fg-muted border-line hover:bg-surface-hover'}`}>
-                {team}
+                {teamName(team)}
               </button>
             );
           })}

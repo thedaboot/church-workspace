@@ -452,7 +452,7 @@ function TodayWorshipCard({ service, open, att, leader = '', onOpen, onOpenSun, 
               </p>
             ) : null}
             <p className={`mt-1.5 text-[12px] text-fg-muted ${ONE_LINE}`}>
-              {['이번 주일', att.total ? `전체 ${att.total}명` : '', att.leaderName ? `순장 ${att.leaderName}` : ''].filter(Boolean).join(' · ')}
+              {['이번 주일', att.total ? `전체 ${att.total}명` : '', att.leaderName ? `숲지기 ${att.leaderName}` : ''].filter(Boolean).join(' · ')}
             </p>
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               {att.amLeader ? <button type="button" onClick={onOpen} className={LINE_BTN}><ClipboardCheck size={13} className="shrink-0" />출석 체크</button> : null}
@@ -859,7 +859,7 @@ export function HomeView({ onNavigate, onTaskClick, onOpenLink }) {
   const FAIL = {
     qt: { q: qtQ, label: '오늘의 QT', icon: BookOpen, title: '오늘 본문을 받지 못했어요' },
     worship: { q: svcQ, label: '예배', icon: Church, title: '예배 소식을 받지 못했어요' },
-    sun: { q: sunQ, label: '내 순', icon: Users, title: '내 순 소식을 받지 못했어요' },
+    sun: { q: sunQ, label: '내 나무', icon: Users, title: '내 나무 소식을 받지 못했어요' },
   };
 
   // 등장 방식은 **처음 그려질 때 한 번만** 정해지고 그 뒤로 바뀌지 않는다 — 클래스가
@@ -952,13 +952,13 @@ export function HomeView({ onNavigate, onTaskClick, onOpenLink }) {
     // 초점은 순 이름 + 순장이고, 메타는 우리 순의 사실 한 줄이다 — 인원 · 지난 주일
     // 참석 · 공유된 예배 노트 수. 남과 견주는 값이 아니다(docs/V2.md §1).
     sun: (delay, enter) => (
-      <LinkCard slot="sun" enter={enter} className="home-sun" label="내 순" icon={Users} delay={delay} title="모임으로"
+      <LinkCard slot="sun" enter={enter} className="home-sun" label="내 나무" icon={Users} delay={delay} title="모임으로"
         onOpen={() => onNavigate('groups')}
         focus={
           <span className="flex items-baseline gap-2">
             <span className={`home-sun-name ${ONE_LINE}`}>{church.sun.name}</span>
             {church.leaderName && (
-              <span className="home-sun-leader shrink-0 text-[11.5px] font-semibold text-fg-muted">순장 {church.leaderName}</span>
+              <span className="home-sun-leader shrink-0 text-[11.5px] font-semibold text-fg-muted">숲지기 {church.leaderName}</span>
             )}
           </span>
         }

@@ -738,7 +738,7 @@ export function WorshipView({ onOpenBible } = {}) {
       });
       showToast(fail(next ? `${who}님을 출석으로 표시하지 못했어요` : `${who}님의 출석을 취소하지 못했어요`, e, {
         23505: '이미 출석으로 표시되어 있어요\n새로고침해주세요',
-        42501: '내 순 청년만 출석을 만질 수 있어요\n다른 순은 리더순장·교역자가 체크해요',
+        42501: '내 나무 청년만 출석을 만질 수 있어요\n다른 나무는 숲장·교역자가 체크해요',
         23503: '이 주보나 명단이 이미 지워졌어요\n새로고침해주세요',
       }));
     }
@@ -782,7 +782,7 @@ export function WorshipView({ onOpenBible } = {}) {
   // 모임 화면의 '공유된 노트' 목록도 같은 함수를 쓰기로 했다(보고서의 계약).
   const shareNote = useCallback((shared) => {
     const wasShared = !!note?.shared_to_sun;
-    return attempt('예배 노트 공유 변경', shared ? '노트를 순에 공유하지 못했어요' : '노트를 나만 보기로 바꾸지 못했어요', {
+    return attempt('예배 노트 공유 변경', shared ? '노트를 나무에 공유하지 못했어요' : '노트를 나만 보기로 바꾸지 못했어요', {
       42501: '노트는 로그인한 본인만 바꿀 수 있어요',
       PGRST116: '이 노트가 이미 지워졌어요\n새로고침해주세요',
     }, async () => {

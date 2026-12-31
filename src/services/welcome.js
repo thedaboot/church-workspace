@@ -55,9 +55,9 @@ export function nextStep(c, sunName) {
     case 'visit2': return '웰컴팀이 컨택할 차례예요';
     case 'contact': return '교회 등록 여부를 정해요';
     case 'register': return '리더진이 케어해요';
-    case 'meet': return '순을 배정해요';
+    case 'meet': return '나무를 배정해요';
     case 'sun': return '잘 정착하는지 지켜봐요';
-    case 'settled': return sunName ? `${sunName} 순원` : '정착 완료';
+    case 'settled': return sunName ? (sunName.endsWith('나무') ? sunName : `${sunName} 나무`) : '정착 완료';
     default: return c.note || HOLD_LABEL;
   }
 }

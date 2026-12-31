@@ -6,6 +6,7 @@ import {
   cardCite, svcCite, pageCite, cardDate, byDate, projectTitle, recordDate, finishedTask,
   sectionOf, foldGap, supersededSnips, eventInfo, recurringLead, decideSnips,
 } from './excerpt.js';
+import { NAMU_FROM } from '../../src/services/sunWords.js';
 
 // ── 장 뼈대 — 장마다 블록을 세운다(사실은 코드가 · 모델 재료는 snips로) ─────────────────────
 // 위키에 싣지 않는 프로젝트(앱 개발 · 돈 — api/_wikiBuild.js 머리말)
@@ -191,12 +192,14 @@ export function skeletons(D) {
       ] });
   }
 
-  // 예배 — 올해 설교 본문(설교 카드: 날짜 → 제목 → 본문 → 한두 문장 → 고정된 가이드 세 마디) · 예배 찬양
-  const thisYear = svcs.filter(s => s.service_date.startsWith(year));
-  if (thisYear.length) {
-    const guideOf = new Map(D.guides.map(g => [g.service_id, g.body || {}]));
-    pages.push({ id: 'sermon', grp: '예배', title: `${year} 설교 본문`, kind: 'auto', position: 0, source: '주보', source_count: thisYear.length,
-      blocks: [...thisYear].reverse().map(s => {
+  // 해마다 한 벌 — 올해는 'sermon'·'songs', 지난해는 'sermon:2026'처럼 남는다(사용자 결정 2026-12-31 · 예전에는 새해에 지난해 장이 걷혔다)
+  // 예배 — 설교 본문(설교 카드: 날짜 → 제목 → 본문 → 한두 문장 → 고정된 가이드 세 마디) · 예배 찬양
+  const guideOf = new Map(D.guides.map(g => [g.service_id, g.body || {}]));
+  [...new Set(svcs.map(s => s.service_date.slice(0, 4)))].sort().reverse().forEach((yy, i) => {
+    const ofYear = svcs.filter(s => s.service_date.startsWith(yy));
+    const past = yy === year ? '' : `:${yy}`;
+    pages.push({ id: `sermon${past}`, grp: '예배', title: `${yy} 설교 본문`, kind: 'auto', position: i * 2, source: '주보', source_count: ofYear.length,
+      blocks: [...ofYear].reverse().map(s => {
         const g = guideOf.get(s.id);
         const points = (g?.points || []).map(p => strip(p.title)).filter(Boolean);
         const snips = [];
@@ -208,9 +211,9 @@ export function skeletons(D) {
         return { key: `s:${s.id}`, type: 'sermon', meta: { date: s.service_date, label: note, title: s.title || '', passage: s.passage_ref || '', points, guide: !!g, serviceId: s.id },
           cites: [svcCite(s, g ? '주보 · 가이드' : '주보')], items: [], snips, max: 2 };
       }) });
-    pages.push({ id: 'songs', grp: '예배', title: '예배 찬양', kind: 'auto', position: 1, source: '주보', source_count: thisYear.length,
+    pages.push({ id: `songs${past}`, grp: '예배', title: past ? `${yy} 예배 찬양` : '예배 찬양', kind: 'auto', position: i * 2 + 1, source: '주보', source_count: ofYear.length,
       // 주일마다 한 블록 — 곡은 번호 목록('부른 사람 - 곡'을 갈라 곡을 앞에 · 가독성 · 사용자 요청 2026-10-03)
-      blocks: [...thisYear].reverse().map(s => ({
+      blocks: [...ofYear].reverse().map(s => ({
         key: `s:${s.id}`, type: 'songs', meta: { date: s.service_date, label: sundayNote(s.service_date).replace(/^(둘째|마지막) 주 /, ''), sermon: s.title || '' },
         cites: [svcCite(s)], items: [],
         songs: (Array.isArray(s.songs) ? s.songs : []).map(x => strip(x?.title)).filter(Boolean).map(t => {
@@ -218,7 +221,7 @@ export function skeletons(D) {
           return m ? { title: m[2].trim(), by: m[1].trim() } : { title: t, by: '' };
         }),
       })) });
-  }
+  });
 
   // 말씀 — QT 본문 일정(이번 달 · 다음 달)
   if (D.qt.length) {
@@ -247,10 +250,10 @@ export function skeletons(D) {
   const suns = D.groups.filter(g => g.type === 'sun');
   if (suns.length) {
     const years = [...new Set(suns.map(g => g.year))].sort((a, b) => b - a);
-    pages.push({ id: 'suns', grp: '모임', title: '순 편성', kind: 'auto', position: 1, source: '모임', source_count: suns.filter(g => String(g.year) === year).length,
+    pages.push({ id: 'suns', grp: '모임', title: '나무 편성', kind: 'auto', position: 1, source: '모임', source_count: suns.filter(g => String(g.year) === year).length,
       blocks: years.map(yy => {
         const list = suns.filter(g => g.year === yy).sort((a, b) => (a.position ?? 99) - (b.position ?? 99));
-        return { key: `y:${yy}`, type: 'list', title: `${yy}년`, items: [{ key: `y${yy}`, text: `${yy}년 순은 ${list.length}개예요. ${list.map(g => g.name).join(' · ')}`, by: 'code' }] };
+        return { key: `y:${yy}`, type: 'list', title: `${yy}년`, items: [{ key: `y${yy}`, text: `${yy}년 ${Number(yy) >= NAMU_FROM ? '나무는' : '순은'} ${list.length}개예요. ${list.map(g => g.name).join(' · ')}`, by: 'code' }] };
       }) });
   }
   return pages;

@@ -952,7 +952,7 @@ function Block({ b, i, ctx, noTitle = false, no = '' }) {
       <div className="dc-row grid gap-2 min-w-0" style={anim}>
         <SubHead no={no} title={titleNode} meta={<>
           {b.meta?.when && <span className="wiki-when text-[12px] font-medium text-fg-muted tabular-nums">{b.meta.when}</span>}
-          {b.meta?.note && <span className="wiki-note text-[12px] font-medium text-fg-muted">{b.meta.note}</span>}
+          {b.meta?.note && <span className="wiki-note text-[12px] font-medium text-fg-muted">{b.meta.note.replace('순장도', '숲지기도')}</span>}
           {STATUS_TAG.has(status) && <Tag>{status}</Tag>}
         </>} />
         {visible.length ? (
@@ -1000,7 +1000,7 @@ function Block({ b, i, ctx, noTitle = false, no = '' }) {
                 className="wiki-chip max-w-full inline-flex items-center gap-1.5 min-h-[32px] px-2.5 py-1 rounded-full border border-line bg-surface text-[12.5px] text-fg text-left transition hover:bg-surface-hover active:scale-95">
                 {it.meta?.date && <span className="text-fg-muted tabular-nums shrink-0">{mdLabel(it.meta.date)}</span>}
                 <span className="min-w-0">{it.text}</span>
-                {it.meta?.note && <span className="wiki-note text-[11px] text-fg-muted shrink-0">{it.meta.note}</span>}
+                {it.meta?.note && <span className="wiki-note text-[11px] text-fg-muted shrink-0">{it.meta.note.replace('순장도', '숲지기도')}</span>}
               </button>
             </li>
           ))}

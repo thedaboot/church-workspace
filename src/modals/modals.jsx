@@ -50,6 +50,7 @@ import { showToast } from '../components/Toast.jsx';
 import { trackEditing } from '../services/presence.js';
 import { LeaderChip } from '../components/leaderOnly.jsx';
 import { BlurSwap } from '../components/BlurSwap.jsx';
+import { teamName } from '../services/sunWords.js';
 
 // ============================================================================
 // 업무 창 — 보기(TaskView · 기본) / 수정(TaskLive · 칸마다 저절로 저장) / 만들기 폼(TaskEditor · 새 업무) /
@@ -1008,7 +1009,7 @@ function TaskView({ task, commit, co, coPending, liveMd, editors = [], closed = 
               onPick={(s) => moveStatus(task.id, s, commit, cloudMode)} />
           </span>
         )}
-        {task.teams?.map(t => <span key={t} className={`tracking-[0.03em] ${CONFIG.TEAM_FG[t] || 'text-fg-muted'}`}>{t}</span>)}
+        {task.teams?.map(t => <span key={t} className={`tracking-[0.03em] ${CONFIG.TEAM_FG[t] || 'text-fg-muted'}`}>{teamName(t)}</span>)}
       </div>
       <h2 className="text-xl md:text-2xl font-extrabold text-fg leading-tight tracking-[-0.6px] break-words">{task.title}</h2>
       {/* 구분선은 묶음 사이 한 줄만(S4 · 수정 칸 TaskProps와 같은 묶음 · PITFALLS 73-c) — 누구·언제 | 무엇과 잇나.

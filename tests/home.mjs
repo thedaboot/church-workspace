@@ -523,7 +523,7 @@ const sun = await ev(`(() => ({
   meta: document.querySelector('.home-sun-meta')?.textContent.trim() || '',
 }))()`);
 check('내 순 — 초점은 순 이름 + 순장(같은 줄)',
-  sun.name === '꼬순' && sun.leader === '순장 김윤주', JSON.stringify(sun));
+  sun.name === '꼬순' && sun.leader === '숲지기 김윤주', JSON.stringify(sun));
 // 메타 한 줄 — 인원 · 지난 주일 참석 · 공유된 노트. 우리 순의 사실만 말한다.
 check('내 순 — 메타 줄에 인원과 지난 주일 참석이 한 줄로',
   sun.meta.startsWith('3명') && sun.meta.includes('지난 주일') && sun.meta.includes('참석'), sun.meta);
@@ -854,7 +854,7 @@ check('블록의 제목·설명이 사용자가 준 문구 그대로다',
   && JSON.stringify(show.descs) === JSON.stringify([
     '이번 주 주보를 확인하고 예배 중 예배 노트를 남겨요',
     '오늘 QT 본문을 읽고 묵상을 기록해요',
-    '우리 순, 우리 소모임의 명단과 순모임 가이드를 확인해요',
+    '우리 나무, 우리 소모임의 명단과 나무모임 가이드를 확인해요',
     '내가 맡은 업무와 프로젝트를 이어서 진행해요',
   ]), JSON.stringify(show.descs));
 // 모션 그래픽은 되살리지 말 것(사용자 결정 2026-09-03 — 글을 읽는 자리다)
@@ -1460,7 +1460,7 @@ check('1월 7일부터는 발자취 입구가 없다', await ev(`!document.query
   const all = await ev(`({ empty: !!document.querySelector('.home-empty'),
     fails: [...document.querySelectorAll('.home-cards [data-state="fail"]')].map(c => c.dataset.slot + ':' + c.querySelector('.load-fail-title').textContent) })`);
   check("못 읽은 것만 남으면 '아직 올라오지 않았어요'가 서지 않고 실패 카드가 선다",
-    !all.empty && all.fails.join('|') === 'worship:예배 소식을 받지 못했어요|sun:내 순 소식을 받지 못했어요', JSON.stringify(all));
+    !all.empty && all.fails.join('|') === 'worship:예배 소식을 받지 못했어요|sun:내 나무 소식을 받지 못했어요', JSON.stringify(all));
   // 일부러 낸 실패의 콘솔 줄은 이 검사의 몫이다
   const mine = logs.splice(logsBefore).filter(l => !/\[home\] (예배 목록|내 순)을 받지 못했어요/.test(l));
   logs.push(...mine);

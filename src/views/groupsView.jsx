@@ -35,6 +35,7 @@ import { ClipboardList, ChevronRight, QrCode } from 'lucide-react';
 import { WelcomeBoard } from '../components/welcomeBoard.jsx';
 import { JoinQrModal } from '../components/joinQr.jsx';
 import { ReceiptPicker } from '../components/receiptPicker.jsx';
+import { sunText } from '../services/sunWords.js';
 // ============================================================================
 // v2 모임 화면 — 내 순 · 소모임 · 순 편성 (docs/V2.md §1 결정 1·2·3·7 · §2 · §3)
 // ----------------------------------------------------------------------------
@@ -124,7 +125,7 @@ const MINE_SKELETON = (
 // 두면 자격이 하나 늘 때마다 이 줄이 뒤처져서, 아무것도 못 하는 화면이 아니라 **되지 않을
 // 버튼이 선 화면**이 된다. 탭 내용은 이 한 벌로 그리지 않는다 — 빈 목록이 '아직 없어요'로
 // 읽혀서, 그 자리에는 실패가 선다(baseFailed · D2).
-const BASE_FAIL = '내 순과 소모임을 불러오지 못했어요';
+const BASE_FAIL = '내 나무와 소모임을 불러오지 못했어요';
 const EMPTY_BUNDLE = { perms: groupPerms(), apps: [], people: [], suns: [], clubs: [], members: [], allGroups: [], nextMeet: {} };
 
 export function GroupsView() {
@@ -194,7 +195,7 @@ export function GroupsView() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseQ.error]);
   useEffect(() => {
-    if (adminQ.error) showToast(failText('그 해 순 편성을 불러오지 못했어요', adminQ.error));
+    if (adminQ.error) showToast(failText('그 해 나무 편성을 불러오지 못했어요', adminQ.error));
   }, [adminQ.error]);
 
   // ── 내 순의 딸린 섹션은 **한 벌로 읽는다** (사용자 지적 2026-09-03) ──────
@@ -670,14 +671,14 @@ export function GroupsView() {
   // 아직 없는 순이라 id가 없는 껍데기를 넘긴다 — 어느 구성원 줄과도 맞지 않는다.
   const newSun = useCallback(({ name, leaderPersonId }) => {
     const plan = leaderPlan({
-      group: { id: null, name, leader_person_id: null }, personId: leaderPersonId,
+      group: { id: null, name, leader_person_id: null, year }, personId: leaderPersonId,
       people: adminData?.people || [], suns: adminData?.suns || [], members: adminData?.members || [],
     });
-    if (!plan.ok) return refuse('순을 만들지 못했어요', plan.why);
+    if (!plan.ok) return refuse(sunText('순을 만들지 못했어요', year), plan.why);
     // 순은 **같은 해 안에서만** 유일하다(0041) — 지난 해에 같은 이름이 있어도 만든다
     const taken = duplicateName({ groups: state?.allGroups || [], type: 'sun', name, year });
-    if (taken) return refuse('순을 만들지 못했어요', taken);
-    return run('순을 만들지 못했어요',
+    if (taken) return refuse(sunText('순을 만들지 못했어요', year), taken);
+    return run(sunText('순을 만들지 못했어요', year),
       () => createGroup({ type: 'sun', name, year, leaderPersonId }),
       `${name}${objectParticle(name)} 만들었어요`, dupNameText('sun', year));
   }, [run, refuse, year, adminData, state]);
@@ -686,9 +687,9 @@ export function GroupsView() {
     const taken = duplicateName({
       groups: state?.allGroups || [], type: 'sun', name, year: group.year, exceptId: group.id,
     });
-    if (taken) return refuse('순 이름을 바꾸지 못했어요', taken);
-    return run('순 이름을 바꾸지 못했어요',
-      () => saveGroup(group.id, { name }), '순 이름을 바꿨어요', dupNameText('sun', group.year));
+    if (taken) return refuse(sunText('순 이름을 바꾸지 못했어요', group.year), taken);
+    return run(sunText('순 이름을 바꾸지 못했어요', group.year),
+      () => saveGroup(group.id, { name }), sunText('순 이름을 바꿨어요', group.year), dupNameText('sun', group.year));
   }, [run, refuse, state]);
 
   // 순장 지정 — **저장하러 가기 전에 네 갈래를 판정한다**(groups.js leaderPlan · 사용자
@@ -701,12 +702,12 @@ export function GroupsView() {
       group, personId, people: adminData?.people || [],
       suns: adminData?.suns || [], members: adminData?.members || [],
     });
-    if (!plan.ok) return refuse('순장을 지정하지 못했어요', plan.why);
+    if (!plan.ok) return refuse(sunText('순장을 지정하지 못했어요', group.year), plan.why);
     if (plan.same) return true;
-    return run('순장을 지정하지 못했어요', async () => {
+    return run(sunText('순장을 지정하지 못했어요', group.year), async () => {
       await saveGroup(group.id, { leader_person_id: personId || null });
       if (plan.addMember) await addMember(group.id, personId);
-    }, plan.name ? `${plan.name}님을 ${group.name} 순장으로 지정했어요` : '순장을 비웠어요');
+    }, plan.name ? `${plan.name}님을 ${group.name} ${sunText('순장으로', group.year)} 지정했어요` : sunText('순장을 비웠어요', group.year));
   }, [run, refuse, adminData]);
 
   // **순 편성의 넣기·옮기기·빼기는 먼저 화면에 선다**(2026-10-15 · PITFALLS 55-f). 예전에는 쓰기 + 한 벌 다시 읽기를 다
@@ -731,17 +732,17 @@ export function GroupsView() {
 
   const addSunMember = useCallback((group, personId) => {
     const name = state?.people.find(p => p.id === personId)?.name || '';
-    return runSunOp({ to: group.id, personId }, '순원을 넣지 못했어요', () => addMember(group.id, personId),
-      name ? `${name}님을 ${group.name}에 넣었어요` : '순원을 넣었어요',
-      name ? `${name}님은 이미 ${group.name} 순원이에요` : '이미 그 순의 순원이에요');
+    return runSunOp({ to: group.id, personId }, sunText('순원을 넣지 못했어요', group.year), () => addMember(group.id, personId),
+      name ? `${name}님을 ${group.name}에 넣었어요` : sunText('순원을 넣었어요', group.year),
+      name ? `${name}님은 이미 ${group.name} ${sunText('순원이에요', group.year)}` : sunText('이미 그 순의 순원이에요', group.year));
   }, [runSunOp, state]);
 
   const moveSunMember = useCallback((group, toGroupId, person) => runSunOp({ from: group.id, to: toGroupId, personId: person.id },
-    '순을 옮기지 못했어요', () => moveMember(group.id, toGroupId, person.id), `${person.name}님의 순을 옮겼어요`,
-    `${person.name}님은 이미 그 순의 순원이에요`), [runSunOp]);
+    sunText('순을 옮기지 못했어요', group.year), () => moveMember(group.id, toGroupId, person.id), `${person.name}님의 ${sunText('순을', group.year)} 옮겼어요`,
+    `${person.name}님은 ${sunText('이미 그 순의 순원이에요', group.year)}`), [runSunOp]);
 
   const dropSunMember = useCallback((group, person) => runSunOp({ from: group.id, personId: person.id },
-    '순원을 빼지 못했어요', () => removeMember(group.id, person.id), `${person.name}님을 순에서 뺐어요`), [runSunOp]);
+    sunText('순원을 빼지 못했어요', group.year), () => removeMember(group.id, person.id), `${person.name}님을 ${sunText('순에서', group.year)} 뺐어요`), [runSunOp]);
 
   // ── QR·알림으로 들어온 자리 ───────────────────────────────────────────────
   // `/?p=groups&g=<소모임 id>`면 그 소모임 상세를 열고, `&apply=1`이면 신청까지 한다.
@@ -841,8 +842,8 @@ export function GroupsView() {
   );
 
   const tabs = useMemo(() => {
-    const list = [['mine', '내 순'], ['club', '소모임']];
-    if (perms?.canManageSun) list.push(['sun', '순 편성']);
+    const list = [['mine', '내 나무'], ['club', '소모임']];
+    if (perms?.canManageSun) list.push(['sun', '나무 편성']);
     // 새가족 정착 보드 — 웰컴팀·리더진·교역자·마스터만(groups.groupPerms canSeeWelcome · DB는 0120 can_see_welcome)
     if (perms?.canSeeWelcome) list.push(['welcome', '새가족']);
     return list;
@@ -884,7 +885,7 @@ export function GroupsView() {
         {active === 'sun' && !creating && (
           <button type="button" onClick={() => setCreating('sun')}
             className={`sun-new-open ${WITH_ICON} px-3 py-1.5 rounded-md bg-accent text-white text-[11.5px] font-semibold transition active:scale-95`}>
-            <Plus size={13} /><span>새 순</span>
+            <Plus size={13} /><span>{sunText('새 순', year)}</span>
           </button>
         )}
       </div>

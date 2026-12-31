@@ -75,11 +75,12 @@ const TABS = [['account', '가입자'], ['roster', '청년 명단']];
 const HANDOVER_TAB = ['handover', '인수인계'];
 ensureHandoverDemo();
 const THIS_YEAR = new Date().getFullYear();
-// 직분(people_roles)과 순 편성(groups)은 연도별이다. 고를 수 있는 해는 **올해와 다음 두
-// 해**다(사용자 지시 2026-09-05 — 2026·2027·2028). 명단이 시작된 2026보다 앞선 해는
+// 직분(people_roles)과 순 편성(groups)은 연도별이다. 고를 수 있는 해는 명단이 시작된
+// 2026부터 **내년까지**이고 적어도 2028까지다(사용자 지시 2026-09-05 — 2026·2027·2028).
+// 해가 바뀌어도 지난해 직분을 볼 수 있게 앞을 자르지 않는다(2026-12-31). 2026보다 앞선 해는
 // 두지 않는다 — 그 해에는 아무 줄도 없어서 빈 화면이 거짓말처럼 읽힌다(0035·0037).
 const ROSTER_FIRST_YEAR = 2026;
-const YEARS = [0, 1, 2].map(i => Math.max(THIS_YEAR, ROSTER_FIRST_YEAR) + i);
+const YEARS = Array.from({ length: Math.max(2028, THIS_YEAR + 1) - ROSTER_FIRST_YEAR + 1 }, (_, i) => ROSTER_FIRST_YEAR + i);
 const byName = (a, b) => String(a.name).localeCompare(String(b.name), 'ko');
 
 const Section = ({ title, count, children, hint }) => (
@@ -216,7 +217,7 @@ export function MembersView({ isAdmin, isMaster, onNavigate }) {
   const [admins, setAdmins] = useState(null);
   const [busy, setBusy] = useState({});         // { profileId|email|personId|'add': true }
   const [pickOpen, setPickOpen] = useState(false);   // 관리자로 지정할 사람 고르기
-  const [year, setYear] = useState(YEARS[0]);
+  const [year, setYear] = useState(THIS_YEAR);
   // 명단 한 벌. **어느 해의 것인지 같이 들고 있는다** — 연도를 바꾼 첫 프레임에 지난 해의
   // 값이 스치지 않게(§6의 캐시 훅 한 프레임 함정과 같은 이유. groupsParts.useSettled).
   const [book, setBook] = useState(null);       // { key, data } | null
@@ -480,7 +481,7 @@ export function MembersView({ isAdmin, isMaster, onNavigate }) {
 
     // 겹침은 올해 팀장 줄만 본다 — 다음 해 팀장은 지금 그 팀 팀원이어도 된다(1월 1일 적용이 뺀다 · handover.seatYearApplies)
     save: (p, patch) => write(p.id, () => roster.updatePerson(p.id, patch, {
-      ledTeam: year > THIS_YEAR ? null : (shownBook?.roles || []).find(r => r.person_id === p.id && r.role === roster.TEAM_LEAD)?.team || null,
+      ledTeam: year !== THIS_YEAR ? null : (shownBook?.roles || []).find(r => r.person_id === p.id && r.role === roster.TEAM_LEAD)?.team || null,
     }), () => {
       patchPerson(p.id, patch);
       showToast(`${patch.name || p.name} 정보를 저장했어요`);
@@ -523,7 +524,7 @@ export function MembersView({ isAdmin, isMaster, onNavigate }) {
     }, next ? '교역자로 지정하지 못했어요' : '교역자 지정을 해제하지 못했어요'),
 
     role: (p, role, next) => write(p.id, () => roster.setYearRole(p.id, year, role, next), () => {
-      const label = roster.ROLE_LABEL[role];
+      const label = roster.roleName(role, year);
       editBook(prev => ({
         ...prev,
         roles: next

@@ -15,6 +15,7 @@ import { useLeave } from '../hooks/useExit.js';
 import { Segmented } from '../components/segmented.jsx';
 import { retitleForYear, copyOrder, droppedOf, keptOf } from '../services/projectCopy.js';
 import { blockedSeats } from '../services/handover.js';
+import { teamName } from '../services/sunWords.js';
 
 // ============================================================================
 // 설정 창 — 내 정보(사진·이름·소속·연결된 계정) / 프로젝트 만들기·이름 수정·복제(시안 2026-10-16)
@@ -191,7 +192,7 @@ export function ProfileModal({ onClose, onSave }) {
                 key={t} type="button" onClick={() => toggleTeam(t)} disabled={off}
                 className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xs text-[11px] font-semibold border transition active:scale-95 disabled:opacity-40 disabled:pointer-events-none ${on ? colorClass + ' border-transparent' : 'bg-surface text-fg-muted border-line hover:bg-surface-hover'}`}
               >
-                {on && <Check size={11} className="shrink-0" />}{t}
+                {on && <Check size={11} className="shrink-0" />}{teamName(t)}
               </button>
             );
           })}
@@ -306,7 +307,7 @@ export function ProjectModal({ onClose, onSave, onArchive, onDuplicate, project 
         <label className="block text-xs font-semibold text-fg-muted mb-1.5">프로젝트 이름</label>
         <input
           type="text" value={title} onChange={e => onTitleChange(e.target.value)} aria-label="프로젝트 이름"
-          placeholder="예: 2026 하계 수련회"
+          placeholder="예: 2027 하계 수련회"
           className="w-full border border-transparent p-2.5 rounded-xs mb-4 text-[13px] bg-surface-hover text-fg placeholder:text-fg-faint focus:ring-2 focus:ring-accent outline-none"
           autoFocus
           onKeyDown={e => { if (imeComposing(e)) return; if (e.key === 'Enter') submit(); }}
@@ -436,7 +437,7 @@ function DuplicateStep({ project, thisYear, onCancel, onConfirm }) {
               <p className="text-[13px] font-semibold text-fg truncate">{t.title || '제목 없음'}</p>
               <p className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-fg-muted">
                 {(t.teams || []).map(n => (
-                  <span key={n} className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full" style={{ background: teamColor(n) }} />{n}</span>
+                  <span key={n} className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full" style={{ background: teamColor(n) }} />{teamName(n)}</span>
                 ))}
                 {subs > 0 && <span className="inline-flex items-center gap-1"><ListTree size={11} />하위 업무 {subs}</span>}
                 {String(kept.content).trim() && <span className="inline-flex items-center gap-1"><FileText size={11} />상세 내용</span>}

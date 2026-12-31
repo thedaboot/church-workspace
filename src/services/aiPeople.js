@@ -25,7 +25,7 @@
 // 여기서 부를 수 없다 — 바꾸면 둘 다 고친다). '회장'은 role_note 쪽 글자(청년부 회장)를 따른다.
 export const ROLE_TITLE = {
   director: '부장', president: '청년부 회장', treasurer: '총무',
-  lead_sunjang: '리더순장', lead_team: '리더팀장', worship_lead: '예배팀장',
+  lead_sunjang: '숲장', lead_team: '리더팀장', worship_lead: '예배팀장',
 };
 export const PASTOR_TITLE = '전도사';
 // 직함이 없는 가입자를 부르는 말 — HANDOFF §8: AI 문구는 '청년' 그대로다(2026-09-14)
@@ -40,7 +40,7 @@ const uniq = (a) => [...new Set(a.filter(Boolean))];
 // 나머지(싱어·일렉·팀원·담당 교역자)는 **맡은 일**이다. 괄호 속 직함도 읽는다 —
 // 옛 글 '담당 교역자(전도사님)'가 그 모양이었다. 뒤에 붙은 '님'은 뗀다('부장님' → '부장').
 // '교역자'는 직함으로 안 본다 — 사용자 결정: 교역자는 사실이지만 부르는 말은 '전도사님'.
-const TITLE_TAIL = /(장|총무|회계|서기|전도사|목사|강도사|간사)$/;
+const TITLE_TAIL = /(장|총무|회계|서기|전도사|목사|강도사|간사|숲지기)$/;
 function asTitle(s) {
   const clean = String(s || '').trim().replace(/님$/, '').trim();
   if (!clean) return '';
@@ -90,7 +90,7 @@ export function titlesOf(member, info = null) {
 }
 
 // ── 업무가 어떤 자리인가 ────────────────────────────────────────────────────
-export const isSunTitle = (t) => /순장$/.test(String(t || '').replace(/\s+/g, ''));
+export const isSunTitle = (t) => /(?:순장|숲지기|숲장)$/.test(String(t || '').replace(/\s+/g, ''));
 // 순 일의 신호는 두 세기다.
 //   · 센 신호 — 담당 팀에 순장·순원이 있거나 **제목**이 순을 말한다('순별 양육 미수료자').
 //   · 약한 신호 — 본문이 순을 **세 번 이상** 말한다. 한두 번은 곁가지다: 라이브 카드에서 수련회
@@ -99,7 +99,7 @@ export const isSunTitle = (t) => /순장$/.test(String(t || '').replace(/\s+/g, 
 //     약한 신호는 **업무 팀의 직함이 없을 때만** 순장을 고른다(pickTitle).
 // '리더순장'은 직함이라 걷고 센다(리더 모임 참석자 줄에 적힌다). 순 이름(TT순·선착순…)은
 // 신호로 쓰지 않는다 — '선착순 20명'처럼 흔한 말과 겹친다.
-const SUN_WORDS = /순모임|순원|순장|순별|순\s?편성|순\s?배정|순\s?나눔|내\s순|각\s순|우리\s순|순\s모임/g;
+const SUN_WORDS = /순모임|순원|순장|순별|순\s?편성|순\s?배정|순\s?나눔|내\s순|각\s순|우리\s순|순\s모임|나무모임|숲지기|나무\s?편성|내\s나무|각\s나무|우리\s나무/g;
 const sunCount = (s) => (String(s || '').replace(/리더\s?순장/g, '').match(SUN_WORDS) || []).length;
 export const SUN_TEXT_MIN = 3;
 export function isSunTask({ teams = [], title = '' } = {}) {
@@ -180,8 +180,8 @@ export function rosterIndex(roster, members = []) {
 //    'OO순(TT순)' · 'OO이가'가 걸리고, 두 이름을 띄어 쓰지 않고 붙인 것은 못 잡는다(놓치는 쪽을 골랐다).
 //  · **흔한 낱말과 같은 두 글자**(COMMON)는 사람 자리일 때만 — '@시온' · '(시온)' · 사람에게만 붙는 말
 //    (형제·님·이가·한테…)이 뒤따를 때. '시온의 영광'은 찬양 가사다.
-const NAME_TAIL = '(?:형제|자매|님|씨|청년|팀장|순장|이가|이는|이랑|이한테|이도|이와|이의|이에게|이께|이네|이|가|는|랑|한테|도|와|과|에게|께|순|아|야|은|을|를|의)';
-const PERSON_TAIL = '(?:\\s?(?:형제|자매|님|씨|청년|팀장|순장)|이가|이랑|이한테|이에게|랑|한테|에게|께서)';
+const NAME_TAIL = '(?:형제|자매|님|씨|청년|팀장|순장|숲지기|이가|이는|이랑|이한테|이도|이와|이의|이에게|이께|이네|이|가|는|랑|한테|도|와|과|에게|께|순|아|야|은|을|를|의)';
+const PERSON_TAIL = '(?:\\s?(?:형제|자매|님|씨|청년|팀장|순장|숲지기)|이가|이랑|이한테|이에게|랑|한테|에게|께서)';
 // 지금 가입자 가운데 걸리는 것은 '시온' 하나다. 나머지는 명단에 있는 이름(현재·미정·유지·성령)이거나
 // 흔한 교회 말이다 — 그 사람이 가입하는 날 바로 틀리지 않게 미리 둔다.
 export const COMMON_GIVEN = new Set(['시온', '현재', '미정', '유지', '성령', '은혜', '하늘', '소망', '사랑', '기쁨', '평강', '한결']);

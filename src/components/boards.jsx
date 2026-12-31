@@ -18,6 +18,7 @@ import { useAnchoredPos, popMotion } from './ConfirmPopover.jsx';
 import { useEnterStagger } from '../hooks/useEnterStagger.js';
 import { isOverdue, todayIso } from '../services/taskCounts.js';
 import { FadeRow } from '../hooks/useEdgeFade.js';
+import { teamName } from '../services/sunWords.js';
 
 // ============================================================================
 // 칸반 보드 (dnd-kit) — 카드 · 상태 칩 · 컬럼 · 상시 줄
@@ -85,7 +86,7 @@ const TaskCardInner = React.memo(({ task, projectsMap, showProjectBadge, action 
         <span className="flex items-center gap-1.5 mb-[3px] min-w-0">
           <span className="flex-1 min-w-0 flex flex-wrap gap-x-1.5">
             {task.teams.map(t => (
-              <span key={t} className="text-[10px] font-bold" style={{ letterSpacing: '.02em', color: teamColor(t) }}>{t}</span>
+              <span key={t} className="text-[10px] font-bold" style={{ letterSpacing: '.02em', color: teamColor(t) }}>{teamName(t)}</span>
             ))}
           </span>
           {/* 지금 이 업무 창을 열어 둔 사람(본인 제외·최대 3명). 팀 이름 칸이 flex-1이라

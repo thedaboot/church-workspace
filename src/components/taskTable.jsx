@@ -19,6 +19,7 @@ import {
 } from '../services/projectViews.js';
 import { staggerMs } from '../hooks/stagger.js';
 import { BlurSwap } from './BlurSwap.jsx';
+import { teamName } from '../services/sunWords.js';
 
 // ============================================================================
 // 프로젝트 '표' 보기 (v5 2묶음 '업무 편의' · 사용자 승인 시안 mock/b3 · 2026-10-18 · 서버 없음 — 화면만)
@@ -101,7 +102,7 @@ function TeamsCell({ teams = [] }) {
   return (
     <span className="inline-flex items-center gap-1.5 min-w-0">
       <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: teamColor(teams[0]) }} />
-      <span className="text-[12px] truncate" style={{ color: teamColor(teams[0]) }}>{teams[0]}</span>
+      <span className="text-[12px] truncate" style={{ color: teamColor(teams[0]) }}>{teamName(teams[0])}</span>
       {teams.length > 1 && <span className="text-[11px] text-fg-muted tabular-nums shrink-0">+{teams.length - 1}</span>}
     </span>
   );

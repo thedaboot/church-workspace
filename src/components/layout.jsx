@@ -164,7 +164,7 @@ export function ProfileMenu({ onOpenProfile, className = 'inline-flex shrink-0',
           {demo && isMaster && (
             <button className={`${item} mt-1 border-t border-line rounded-t-none`} data-demo-role={demoRole}
               onClick={go(() => setDemoRole(demoRole === 'master' ? 'member' : 'master'))}>
-              <UserRound size={15} /> {demoRole === 'master' ? '순원 화면으로 전환' : '관리자 화면으로 전환'}
+              <UserRound size={15} /> {demoRole === 'master' ? '구성원 화면으로 전환' : '관리자 화면으로 전환'}
             </button>
           )}
           {enabled && session && (

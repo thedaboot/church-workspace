@@ -591,7 +591,7 @@ export function NoticesEdit({ rows, onChange }) {
               </Field>
               <Field label="내용">
                 <textarea className={`${INPUT} w-full resize-y min-h-[3.5rem]`} value={n.body || ''} aria-label="광고 내용"
-                  onChange={e => list.set(i, { body: e.target.value })} placeholder="예: 1월 20일까지 순장에게 신청해주세요" />
+                  onChange={e => list.set(i, { body: e.target.value })} placeholder="예: 1월 20일까지 숲지기에게 신청해주세요" />
               </Field>
             </div>
           </li>

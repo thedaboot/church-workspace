@@ -6,6 +6,7 @@ import { visitOrder, agoLabel, lastVisitOf } from '../utils.js';
 import { usePresence } from '../services/presence.js';
 import { useMinuteTick } from '../hooks/useMinuteTick.js';
 import { Card } from '../views/dashboardParts.jsx';
+import { teamName } from '../services/sunWords.js';
 
 // 대시보드 사람 칸과 가입한 사람 창(views/dashboardView.jsx만 쓴다 · 2026-10-07 dashboardParts에서 갈랐다).
 // ── 사람 칸 (0019) ────────────────────────────────────────────────────────────
@@ -95,7 +96,7 @@ export function PeopleStrip({ members, myName, seen, birthdays, joined, onOpenMe
       {/* 새로 온 사람 — 사흘만. 환영은 한 번 지나가면 되고, 오래 남으면 인사가 낡는다 */}
       {jShown.map(m => (
         <PersonLine key={m.id || m.name} member={m} text="님이 함께하게 되었어요"
-          right={m.team || ''} rightColor={m.team ? teamColor(m.team) : undefined} />
+          right={teamName(m.team || '')} rightColor={m.team ? teamColor(m.team) : undefined} />
       ))}
       <OverflowLine rest={jRest} text="더 함께하게 되었어요" />
     </Card>

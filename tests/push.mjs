@@ -639,14 +639,14 @@ assert.ok(/^\S+ \S+ \* \* \*$/.test(cron.schedule), '마감 임박은 하루 한
 assert.equal(notify.notifLine('worship_today', '더다붓'), '오늘 예배가 있어요');
 assert.ok(notify.isSystemNotif('worship_today'), '예배 당일 알림은 배치가 만든다 — 누가가 없다');
 assert.equal(notify.notifLine('service_published', '노준석'), '노준석님이 이번 주 주보를 발행했어요');
-assert.equal(notify.notifLine('note_shared', '김윤주'), '김윤주님이 예배 노트를 우리 순에 공유했어요');
+assert.equal(notify.notifLine('note_shared', '김윤주'), '김윤주님이 예배 노트를 우리 나무에 공유했어요');
 assert.equal(notify.notifArea('worship_today'), 'worship');
 assert.equal(notify.notifArea('service_published'), 'worship');
 assert.equal(notify.notifArea('note_shared'), 'worship');
 // 가이드 고정(0077) — 사용자 문구 그대로 · 누가 고정했는지 말하지 않는 시스템 갈래 · 모임 아이콘.
 // DB의 CHECK와 INSERT 정책 **둘 다** 넓혀야 한다(0007에서 밟은 함정) — 고정은 마스터가 앱에서 만드는
 // 알림이라 INSERT 정책에 있어야 한다. 되돌리기 검사: 0077의 정책 목록에서 'guide_pinned'를 지우면 깨진다.
-assert.equal(notify.notifLine('guide_pinned', '노준석'), '이번 예배 순모임 가이드가 도착했어요!');
+assert.equal(notify.notifLine('guide_pinned', '노준석'), '이번 예배 나무모임 가이드가 도착했어요!');
 assert.ok(notify.isSystemNotif('guide_pinned'));
 assert.equal(notify.notifArea('guide_pinned'), 'group');
 {

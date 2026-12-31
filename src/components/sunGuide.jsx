@@ -200,7 +200,7 @@ function Sheet({ guide, dateLabel, sheetRef }) {
         <p className="sun-guide-head-date flex-1 min-w-0 px-1 pb-2 text-[17px] md:text-[19px] leading-tight tabular-nums truncate"
           style={{ color: INK }}>{dateLabel}</p>
         <p className="sun-guide-head-name shrink-0 pl-3 md:pl-4 pb-2 text-[17px] md:text-[19px] font-extrabold leading-tight"
-          style={{ borderLeft: `1px solid ${LINE}`, color: INK }}>순모임 가이드</p>
+          style={{ borderLeft: `1px solid ${LINE}`, color: INK }}>나무모임 가이드</p>
       </div>
 
       <article className="sun-guide-page mt-3 px-5 md:px-8 pt-[46px] md:pt-[54px] pb-7"
@@ -382,7 +382,7 @@ const textHash = (str) => {
 };
 
 // 가이드 읽기 실패의 첫 줄 — 실패 자리의 제목과 토스트의 첫 줄이 같은 글이다(D2)
-const GUIDE_FAIL = '순모임 가이드를 불러오지 못했어요';
+const GUIDE_FAIL = '나무모임 가이드를 불러오지 못했어요';
 
 // ── 패널 ────────────────────────────────────────────────────────────────────
 // props (모임 화면과의 계약):
@@ -527,7 +527,7 @@ export function SunGuidePanel({
       await saveGuide(selectedId, draft);
       setDraft(null);
       await reread();
-      showToast('순모임 가이드를 저장했어요');
+      showToast('나무모임 가이드를 저장했어요');
     } catch (e) {
       console.error('[sunGuide] 가이드를 저장하지 못했어요:', e);
       showToast(failText('가이드를 저장하지 못했어요', e));
@@ -542,7 +542,7 @@ export function SunGuidePanel({
       // (고정은 이미 됐다). 한 가이드에 한 번만 가는 것도 그 안에서 가른다.
       if (on) void notifyGuidePinned(selected);
       await reread();
-      showToast(on ? '순모임 가이드를 고정했어요' : '순모임 가이드 고정을 풀었어요');
+      showToast(on ? '나무모임 가이드를 고정했어요' : '나무모임 가이드 고정을 풀었어요');
     } catch (e) {
       console.error('[sunGuide] 가이드를 고정하지 못했어요:', e);
       showToast(failText(on ? '가이드를 고정하지 못했어요' : '고정을 풀지 못했어요', e));
@@ -564,7 +564,7 @@ export function SunGuidePanel({
   const img = useSheetShare({
     refs: [sheetRef], background: PAPER,
     key: `${selectedId || ''}:${guide ? textHash(JSON.stringify(guide)) : 0}`,
-    fileName: `순모임 가이드 ${guideDateLabel(selected?.service_date)}`.trim(),
+    fileName: `나무모임 가이드 ${guideDateLabel(selected?.service_date)}`.trim(),
     what: '이미지를 저장하지 못했어요',
   });
 
@@ -670,13 +670,13 @@ export function SunGuidePanel({
           데스크톱 — 예전처럼 머리줄 오른쪽에 다 선다(넷 이상이면 접히므로 wrapRight). */}
       {isMobile ? (
         <>
-          <SectionHead right={pick}>순모임 가이드</SectionHead>
+          <SectionHead right={pick}>나무모임 가이드</SectionHead>
           <div className="sun-guide-actions-row -mt-1 mb-2.5 flex items-center gap-1.5 overflow-x-auto scrollbar-hide x-scroll-lock">
             {actionButtons}
           </div>
         </>
       ) : (
-        <SectionHead right={actions} wrapRight>순모임 가이드</SectionHead>
+        <SectionHead right={actions} wrapRight>나무모임 가이드</SectionHead>
       )}
       <div className="sun-guide-body-wrap w-full max-w-[560px] mx-auto">
         {showSkeleton && SKELETON}

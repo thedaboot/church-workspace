@@ -529,9 +529,18 @@ import { loadSource, readSplit, readSrc } from './_load.mjs';
   // 소속 한 줄 차례(사용자 결정 2026-10-19 · 목업 ⑤) — 대표 → 나머지 팀(TEAMS 차례) → 순 이름 순장/순원.
   // 되돌리기: teamLine의 rest 정렬이나 sunPart를 지우면 깨진다.
   const { teamLine } = await import(new URL('../src/config.js', import.meta.url).href);
-  assert.deepStrictEqual(teamLine(['미디어팀', '순원', '웰컴팀'], { sun: '꼬순' }), ['미디어팀', '웰컴팀', '꼬순 순원'], '명단: 대표 → 팀 → 순 순원');
-  assert.deepStrictEqual(teamLine(['순원', '미디어팀', '웰컴팀', '찬양팀']), ['미디어팀', '웰컴팀', '찬양팀', '순원'], '대표가 없으면 첫 팀 · 나머지는 TEAMS 차례');
-  assert.deepStrictEqual(teamLine(['웰컴팀', '찬양팀', '순장'], { primary: '찬양팀' }), ['찬양팀', '웰컴팀', '순장'], '계정 대표 팀이 앞');
+  assert.deepStrictEqual(teamLine(['미디어팀', '순원', '웰컴팀'], { sun: '꼬순' }), ['미디어팀', '웰컴팀', '꼬순 나무'], '명단: 대표 → 팀 → 순 순원');
+  assert.deepStrictEqual(teamLine(['순원', '미디어팀', '웰컴팀', '찬양팀']), ['미디어팀', '웰컴팀', '찬양팀', '나무'], '대표가 없으면 첫 팀 · 나머지는 TEAMS 차례');
+  assert.deepStrictEqual(teamLine(['웰컴팀', '찬양팀', '순장'], { primary: '찬양팀' }), ['찬양팀', '웰컴팀', '숲지기'], '계정 대표 팀이 앞');
+  // 순 → 나무(2027 · 사용자 결정 2026-12-31) — 저장 값은 그대로, 찍을 때만 바뀐다. 되돌리기: sunWords.js teamName·sunText를 그대로 돌려주면 깨진다.
+  assert.deepStrictEqual([teamLine(['순원', '찬양팀'], { sun: '수빈나무' }), teamLine(['순장'], { sun: '수빈나무' })], [['찬양팀', '수빈나무'], ['수빈나무 숲지기']], '나무 이름 뒤에 나무를 겹쳐 쓰지 않는다');
+  {
+    const { sunText, teamName } = await import('../src/services/sunWords.js');
+    assert.deepStrictEqual(['순장', '순원', '찬양팀'].map(teamName), ['숲지기', '나무', '찬양팀']);
+    const olds = ['리더순장', '새 순의 순장', '순원 추가', '순을 만들지 못했어요', '2027년에 같은 이름의 순이 이미 있어요', '이미 그 순의 순원이에요', '순장으로', '먼저 이 순으로 순원 추가', '꼬순을 만들었어요', 'TT순의 자리', '선착순'];
+    assert.deepStrictEqual(olds.map(s => sunText(s, 2027)), ['숲장', '새 나무의 숲지기', '구성원 추가', '나무를 만들지 못했어요', '2027년에 같은 이름의 나무가 이미 있어요', '이미 그 나무의 구성원이에요', '숲지기로', '먼저 이 나무로 구성원 추가', '꼬순을 만들었어요', 'TT순의 자리', '선착순']);
+    assert.deepStrictEqual(olds.map(s => sunText(s, 2026)), olds, '2026년 기록은 옛 말 그대로');
+  }
   assert.deepStrictEqual(teamLine([], { sun: '고구마순' }), ['고구마순'], '소속이 없어도 순 이름');
 
   // 설명 문장(목업 문구 그대로)

@@ -9,8 +9,9 @@ import { projectYear } from '../utils.js';
 // 워크스페이스 스토어에 섞지 않는 이유는 presence.js와 같다 — LOAD_STATE가 상태를
 // 통째로 갈아치우므로 재조회 때마다 고른 해가 사라진다.
 // 사람마다 다르고 서버가 알 필요가 없는 값이라 localStorage에 남긴다.
-const KEY = 'tab_year';
 const thisYear = () => String(new Date().getFullYear());
+// 열쇠에 올해를 붙인다 — 지난해에 고른 값이 남아 새해에도 지난해 탭으로 열리지 않게(2026-12-31). 새해 첫날은 누구나 올해다.
+const KEY = `tab_year:${thisYear()}`;
 
 let value = (() => {
   try { return localStorage.getItem(KEY) || thisYear(); } catch { return thisYear(); }

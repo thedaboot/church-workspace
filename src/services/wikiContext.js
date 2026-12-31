@@ -64,7 +64,7 @@ export function wikiRows(pages = [], edits = [], { exclude = [], cards = null } 
   // 팀 장 소개 줄은 더다붓 소개 › 팀 카드의 지금 글(wikiCore.withTeamCards)
   const now = hideUnseenBlocks(withTeamCards([...(pages || [])].sort(pageOrder).map(raw => { const pe = by.get(raw.id) || []; const o = overlayTitles(raw, pe); return { ...o, blocks: overlayEdits(o.blocks, pe) }; })), cards);
   for (const p of now) {
-    if (SKIP_PAGES.has(p.id)) continue;
+    if (SKIP_PAGES.has(p.id.replace(/:\d{4}$/, ''))) continue;   // 지난해 찬양 장(songs:2026)도 뺀다
     for (const b of p.blocks) {
       if (!TEXT_TYPES.has(b.type) || skipBlock.has(b.key)) continue;
       for (const it of b.items || []) {

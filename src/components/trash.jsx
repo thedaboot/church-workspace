@@ -12,6 +12,7 @@ import { useLeave } from '../hooks/useExit.js';
 import { BTN_SOFT } from './buttons.js';
 import { showToast } from './Toast.jsx';
 import { teamColor } from '../config.js';
+import { teamName } from '../services/sunWords.js';
 
 // ============================================================================
 // 휴지통(0104 · 사용자 승인 시안 2026-10-17) — 지운 업무·프로젝트를 30일 동안 보고 '복원'한다. 저장 자리는 services/trash.js
@@ -79,7 +80,7 @@ function TrashRow({ item, who }) {
           {isProject && <span className="shrink-0 px-1.5 py-px rounded-xs bg-surface-hover text-[10.5px] font-semibold text-fg-muted">프로젝트</span>}
           {teams.slice(0, 2).map(t => (
             <span key={t} className="shrink-0 inline-flex items-center gap-1 text-[10.5px] text-fg-muted">
-              <span className="w-1.5 h-1.5 rounded-full" style={{ background: teamColor(t) }} />{t}
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: teamColor(t) }} />{teamName(t)}
             </span>
           ))}
         </span>

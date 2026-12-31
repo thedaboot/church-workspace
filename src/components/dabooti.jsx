@@ -557,6 +557,6 @@ function Thumb({ m, v, onRate }) {
 // 처음 화면의 질문 칩 — 사용자 문구 15개(2026-10-04 · wikiCore.chipPool). 큐시트 칩 날짜는 설교 장의 마지막 주보 날,
 // 묻는 사람의 순 칩은 자리표(SUN_MARK)로 두고 AskPanel이 순을 읽어 채운다(순이 없거나 게스트면 뺀다).
 export function chipsFrom(pages) {
-  const sermon = pages.find(p => p.id === 'sermon');
+  const sermon = pages.find(p => p.id === 'sermon') || pages.find(p => p.id.startsWith('sermon:'));   // 새해 첫 주보 전에는 지난해 장
   return chipPool({ cueDate: sermon?.blocks?.[0]?.meta?.date || '', sun: SUN_MARK });
 }
