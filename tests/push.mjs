@@ -398,10 +398,10 @@ assert.equal(notified[0].meta.kind, 'reply');
   // 같은 종류를 다시 누르면 취소 — 남의 것은 그대로 남는다
   list = sync.toggleReaction(list, 'heart', me);
   assert.deepStrictEqual(list, [other], '다시 누르면 내 것만 빠진다');
-  // 네 종류를 모두 누를 수 있다(화나요는 0130)
+  // 다섯 종류를 모두 누를 수 있다
   let three = [];
   for (const k of sync.REACTION_KINDS) three = sync.toggleReaction(three, k, me);
-  assert.deepStrictEqual(three.map(r => r.kind), ['heart', 'thumbsup', 'check', 'angry']);
+  assert.deepStrictEqual(three.map(r => r.kind), ['heart', 'thumbsup', 'check', 'sad', 'angry']);
   // 모르는 종류는 아무 일도 하지 않는다(DB 체크 제약이 막는 값이 화면에서 먼저 걸린다)
   assert.strictEqual(sync.toggleReaction(three, 'fire', me), three);
   // 로그인 전(userId 없음)에는 아무것도 담지 않는다 — 주인 없는 반응이 생기면 안 된다
@@ -409,7 +409,7 @@ assert.equal(notified[0].meta.kind, 'reply');
 
   const sum = sync.reactionSummary(three.concat(other), 'u1');
   assert.deepStrictEqual(sum.map(s => [s.kind, s.count, s.mine]),
-    [['heart', 2, true], ['thumbsup', 1, true], ['check', 1, true], ['angry', 1, true]]);
+    [['heart', 2, true], ['thumbsup', 1, true], ['check', 1, true], ['sad', 1, true], ['angry', 1, true]]);
   // 안 누른 사람에게는 mine이 전부 false여야 한다(그래야 화면에서 색이 안 켜진다)
   assert.ok(sync.reactionSummary(three, 'u9').every(s => !s.mine));
   assert.deepStrictEqual(sync.reactionSummary(three.concat(other), 'u1')[0].people.map(p => p.userId),
@@ -474,8 +474,10 @@ assert.deepStrictEqual(notified, []);
   assert.ok(/kind: 'heart',[^\n]*label: '좋아요'/.test(table), "heart 라벨은 '좋아요'다");
   assert.ok(/kind: 'thumbsup',[^\n]*label: '최고'/.test(table), "thumbsup 라벨은 '최고'다('좋아요'와 겹치면 안 된다)");
   assert.ok(/kind: 'check',[^\n]*label: '확인'/.test(table), "check 라벨은 '확인'이다");
-  // 화나요(0130) — 주황, 얼굴은 채우지 않는다. 화면 종류·순서는 저장 쪽 목록(REACTION_KINDS)과 같아야 한다(다르면 하트로 그려진다)
-  assert.ok(/kind: 'angry',[^\n]*label: '화나요',[^\n]*fill: false,[^\n]*bg-tag-orange/.test(table), '화나요는 주황이고 채우지 않는다');
+  // 슬퍼요(보라)·화나요(주황) — 누르면 채워지고 눈·입은 칩 바탕색으로 남는다. 화면 종류·순서는 저장 쪽 목록(REACTION_KINDS)과 같아야 한다(다르면 하트로 그려진다)
+  assert.ok(/kind: 'angry',[^\n]*label: '화나요',[^\n]*fill: true,[^\n]*bg-tag-orange/.test(table), '화나요는 주황이다');
+  assert.ok(/kind: 'sad',[^\n]*label: '슬퍼요',[^\n]*fill: true,[^\n]*bg-tag-purple/.test(table), '슬퍼요는 보라다');
+  assert.ok(/const SadFace = face\('var\(--app-tag-purple\)'/.test(uiSrc) && /const AngryFace = face\('var\(--app-tag-orange\)'/.test(uiSrc), '채운 얼굴의 눈·입 색이 칩 바탕과 다르다');
   assert.deepStrictEqual([...table.matchAll(/kind: '(\w+)'/g)].map(m => m[1]), sync.REACTION_KINDS, '화면 반응 표와 저장 종류가 어긋난다');
   assert.ok(!/label: '하트'/.test(uiSrc), "'하트'는 화면 라벨이 아니다");
   assert.ok(!/label: '따봉'/.test(uiSrc), "화면에 '따봉'을 쓰지 않는다(§8)");
@@ -539,9 +541,9 @@ assert.ok(!withCheck.includes("'due_soon'"), 'due_soon은 INSERT 정책에 넣�
   assert.ok(/primary key \(comment_id, user_id, kind\)/.test(m32),
     '같은 종류를 두 번 못 누르게 막는 것은 이 기본키다');
   assert.ok(/check \(kind in \('heart', 'thumbsup', 'check'\)\)/.test(m32), '반응 종류가 셋이 아니다');
-  // 마지막 제약(0130)이 앱의 종류를 다 받아야 한다 — 빠지면 누른 반응이 저장되지 않는다
-  const m130 = readFileSync(join(ROOT, 'supabase', 'migrations', '0130_reaction_angry.sql'), 'utf8');
-  assert.ok(m130.includes(`check (kind in (${sync.REACTION_KINDS.map(k => `'${k}'`).join(', ')}))`), '0130 제약이 앱의 반응 종류와 다르다');
+  // 마지막 제약(0131)이 앱의 종류를 다 받아야 한다 — 빠지면 누른 반응이 저장되지 않는다
+  const m131 = readFileSync(join(ROOT, 'supabase', 'migrations', '0131_reaction_sad.sql'), 'utf8');
+  assert.ok(m131.includes(`check (kind in (${sync.REACTION_KINDS.map(k => `'${k}'`).join(', ')}))`), '0131 제약이 앱의 반응 종류와 다르다');
   assert.ok(/comment_reactions_select on public\.comment_reactions\s+for select using \(public\.is_approved\(\)\)/.test(m32),
     '읽기가 승인된 사용자로 막혀 있지 않다');
   assert.ok(/for insert with check \(public\.is_approved\(\) and user_id = auth\.uid\(\)\)/.test(m32),

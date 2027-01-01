@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { Angry, Pencil, Trash2, Heart, ThumbsUp, Check, Pin, PinOff, CircleCheck, CircleDashed, Ellipsis, ChevronDown } from 'lucide-react';
+import { Pencil, Trash2, Heart, ThumbsUp, Check, Pin, PinOff, CircleCheck, CircleDashed, Ellipsis, ChevronDown } from 'lucide-react';
 import { formatDate, isMobileViewport, imeComposing, coarsePointer } from '../utils.js';
 import { prefersReducedMotion } from '../hooks/useReducedMotion.js';
 import { Avatar } from '../components/Avatar.jsx';
@@ -33,18 +33,30 @@ import { Fold } from '../components/Fold.jsx';
 // ============================================================================
 
 // ── 댓글 반응 (0032) ────────────────────────────────────────────────────────
-// 네 종류뿐이고(화나요는 0130 · 사용자 요청 2027-01-02) **이모지가 아니라 lucide 아이콘**이다(§4.2 — 이모지 아이콘 금지).
+// 다섯 종류뿐이고(화나요 0130 · 슬퍼요 0131 · 사용자 요청 2027-01-02) **이모지가 아니라 lucide 아이콘**이다(§4.2 — 이모지 아이콘 금지).
 // 색은 토큰만 쓴다(Tailwind 기본 팔레트는 다크 모드에서 그대로 튄다 — §8).
 // 문구는 담백하게: 화면에 '따봉' 같은 말을 쓰지 않는다.
 // 라벨(2026-08-30 사용자 지적): 하트는 **'좋아요'** 다 — 모달 머리줄이 "하트 1명"으로
 // 떴는데 "좋아요 1명"을 기대했다. 그래서 thumbsup은 겹치지 않게 **'최고'** 로 옮겼다.
 // fill: 눌렀을 때 속을 채우는 아이콘. **체크는 채우지 않는다** — 선으로만 그린 모양이라
-// 채우면 갈고리가 뭉개져 딴 도형처럼 보인다(실제로 그렇게 보였다). 얼굴도 채우면 눈·입이 사라진다.
+// 채우면 갈고리가 뭉개져 딴 도형처럼 보인다(실제로 그렇게 보였다).
+// 얼굴 둘은 직접 그린다 — lucide Angry는 이 크기에서 눈썹이 안 보여 시무룩한 얼굴로 읽혔다(사용자 지적 2027-01-02).
+// 누르면(fill) 얼굴이 채워지고 눈·입은 칩 바탕색(bg)으로 남는다. 선 굵기는 다른 아이콘과 같다(index.css svg.lucide).
+const face = (bg, lines) => ({ size, fill, className = '', ...rest }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...rest} className={`lucide ${className}`}>
+    <circle cx="12" cy="12" r="10" fill={fill || 'none'} />
+    <path d={lines} {...(fill ? { stroke: bg, strokeWidth: 2 } : {})} />
+  </svg>
+);
+const SadFace = face('var(--app-tag-purple)', 'M6.5 10.5 10 9M17.5 10.5 14 9M10 17.3c.6-1.1 1.5-1.6 2.7-1.6s2.1.5 2.7 1.6M7.2 14v2');
+const AngryFace = face('var(--app-tag-orange)', 'M6.5 8l4 3M17.5 8l-4 3M8.5 17c.9-1.5 2-2.2 3.5-2.2s2.6.7 3.5 2.2');
 const REACTIONS = [
   { kind: 'heart', Icon: Heart, label: '좋아요', fill: true, on: 'bg-tag-red text-tag-red-fg border-tag-red' },
   { kind: 'thumbsup', Icon: ThumbsUp, label: '최고', fill: true, on: 'bg-tag-blue text-tag-blue-fg border-tag-blue' },
   { kind: 'check', Icon: Check, label: '확인', fill: false, on: 'bg-tag-green text-tag-green-fg border-tag-green' },
-  { kind: 'angry', Icon: Angry, label: '화나요', fill: false, on: 'bg-tag-orange text-tag-orange-fg border-tag-orange' },
+  { kind: 'sad', Icon: SadFace, size: 14, label: '슬퍼요', fill: true, on: 'bg-tag-purple text-tag-purple-fg border-tag-purple' },
+  { kind: 'angry', Icon: AngryFace, size: 14, label: '화나요', fill: true, on: 'bg-tag-orange text-tag-orange-fg border-tag-orange' },
 ];
 const reactionMeta = (kind) => REACTIONS.find(r => r.kind === kind) || REACTIONS[0];
 
@@ -98,7 +110,7 @@ const ReactionRow = ({ reactions, myKey, onToggle, onOpen }) => {
   // 걸리지 않는다(프로젝트 탭·상태 칩과 같은 결). 스크롤바는 숨긴다.
   <div className="flex items-center gap-1.5 mt-1.5 flex-nowrap max-w-full overflow-x-auto scrollbar-hide x-scroll-lock">
     {reactionSummary(reactions, myKey).map(({ kind, count, mine, people }) => {
-      const { Icon, label, on, fill } = reactionMeta(kind);
+      const { Icon, size = 12, label, on, fill } = reactionMeta(kind);
       const shown = people.slice(0, FACES_MAX);
       const extra = count - shown.length;
       return (
@@ -109,7 +121,7 @@ const ReactionRow = ({ reactions, myKey, onToggle, onOpen }) => {
             title={mine ? `${label} 취소` : label} aria-label={mine ? `${label} 취소` : label}
             className="flex items-center justify-center w-6 h-6 rounded-full transition active:scale-95 hover:bg-surface-hover"
           >
-            <Icon size={12} {...(mine && fill ? { fill: 'currentColor' } : {})}
+            <Icon size={size} {...(mine && fill ? { fill: 'currentColor' } : {})}
               className={popKind === kind ? 'dc-react-pop' : undefined}
               onAnimationEnd={() => setPopKind(null)} />
           </button>
@@ -143,7 +155,7 @@ const ReactionRow = ({ reactions, myKey, onToggle, onOpen }) => {
 // **body 포털이 기본**(§6-1): 업무 창은 transform 애니메이션이 걸린 조상이라
 // 그냥 fixed로 두면 뷰포트가 아니라 그 안쪽을 기준으로 박힌다.
 function ReactionPeopleModal({ kind, people, onClose }) {
-  const { Icon, label, on, fill } = reactionMeta(kind);
+  const { Icon, size = 12, label, on, fill } = reactionMeta(kind);
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', onKey);
@@ -156,7 +168,7 @@ function ReactionPeopleModal({ kind, people, onClose }) {
       <div className="bg-surface rounded-lg shadow-elevated border border-line w-full max-w-xs max-h-[80dvh] flex flex-col dc-dialog">
         <div className="px-5 pt-5 pb-3 shrink-0 flex items-center gap-2">
           <span className={`inline-flex w-6 h-6 rounded-full border items-center justify-center shrink-0 ${on}`}>
-            <Icon size={12} {...(fill ? { fill: 'currentColor' } : {})} />
+            <Icon size={size} {...(fill ? { fill: 'currentColor' } : {})} />
           </span>
           <h3 className="font-bold text-fg tracking-[-0.25px]">{label} {people.length}명</h3>
         </div>

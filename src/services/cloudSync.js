@@ -420,8 +420,8 @@ const commentToApp = (c, reactionsBy) => ({
 });
 
 // ── 댓글 반응 (0032) ────────────────────────────────────────────────────────
-// 네 종류뿐이고(DB 제약은 0130) 순서도 화면 순서다. 여기가 원본이라 화면·검사가 같은 목록을 본다.
-export const REACTION_KINDS = ['heart', 'thumbsup', 'check', 'angry'];
+// 다섯 종류뿐이고(DB 제약은 0131) 순서도 화면 순서다. 여기가 원본이라 화면·검사가 같은 목록을 본다.
+export const REACTION_KINDS = ['heart', 'thumbsup', 'check', 'sad', 'angry'];
 
 // 반응 배열 → 종류별 요약. myKey는 클라우드면 auth user id, 게스트면 'guest'다.
 // **이름으로 판정하지 않는다** — 표시명은 로그인 직후 흔들릴 수 있고, 동명이인이면
@@ -438,7 +438,7 @@ export function reactionSummary(reactions = [], myKey = '') {
   });
 }
 
-// 다시 누르면 취소, 다른 종류는 각각 따로 쌓인다(한 사람이 넷 다 누를 수 있다).
+// 다시 누르면 취소, 다른 종류는 각각 따로 쌓인다(한 사람이 다섯 다 누를 수 있다).
 // 낙관적 반영과 서버 쓰기가 같은 판정을 보게 순수 함수 하나로 둔다.
 export function toggleReaction(reactions = [], kind, me) {
   if (!me?.userId || !REACTION_KINDS.includes(kind)) return reactions;
