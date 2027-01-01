@@ -51,15 +51,15 @@ check('생일 형식이 DB 체크와 같은 식', R.MMDD.source === dbRe, `${R.M
 // 직분 값이 DB(0043의 role 체크)와 **같은 집합**이어야 한다 — 화면에만 있는 값은
 // 저장이 조용히 막히고, DB에만 있는 값은 배지가 안 붙는다.
 // 0094가 비전 메이커(vision_maker)를, 0107이 팀장(team_lead — setTeamLead 길)·예배팀장(worship_lead)을 더했다 — 가장 늦은 CHECK를 본다
-const roleSql = readFileSync(new URL('supabase/migrations/0107_team_lead_and_seats.sql', ROOT), 'utf8');
+const roleSql = readFileSync(new URL('supabase/migrations/0129_coordinator_role.sql', ROOT), 'utf8');
 const dbRoles = [...(/add constraint people_roles_role_check\s*\n?\s*check \(role in \(([^)]+)\)\)/.exec(roleSql) || [, ''])[1]
   .matchAll(/'([a-z_]+)'/g)].map(m => m[1]);
 check('직분 값이 DB 체크와 같은 집합',
   [...R.YEAR_ROLES, R.TEAM_LEAD].sort().join(',') === [...dbRoles].sort().join(','),
   `${R.YEAR_ROLES.join(',')}+${R.TEAM_LEAD} / ${dbRoles.join(',')}`);
-check('직분 라벨 여덟 — 교역자·부장·회장·총무·리더순장·리더팀장·예배팀장·비전 메이커',
+check('직분 라벨 아홉 — 교역자·부장·회장·총무·리더순장·리더팀장·예배팀장·비전 메이커·간사',
   R.PASTOR_LABEL === '교역자'
-  && R.YEAR_ROLES.map(r => R.ROLE_LABEL[r]).join('·') === '부장·회장·총무·리더순장·리더팀장·예배팀장·비전 메이커',
+  && R.YEAR_ROLES.map(r => R.ROLE_LABEL[r]).join('·') === '부장·회장·총무·리더순장·리더팀장·예배팀장·비전 메이커·간사',
   R.YEAR_ROLES.map(r => R.ROLE_LABEL[r]).join('·'));
 check("'임원'은 더 이상 없다(0043이 부장·총무·리더팀장으로 갈랐다)",
   !('officer' in R.ROLE_LABEL) && !dbRoles.includes('officer'), JSON.stringify(dbRoles));
@@ -114,6 +114,9 @@ const sunMap = R.sunNames(
   [{ group_id: 'g1', person_id: 'p1' }, { group_id: 'g2', person_id: 'p2' }, { group_id: 'gX', person_id: 'p3' }],
 );
 check('사람마다 올해 순이 붙는다', sunMap.get('p1')[0] === 'TT순' && sunMap.get('p2')[0] === '꼬순');
+// 순 자리는 그 해 편성이 정한다(사용자 2027-01-01) — 되돌리기: sunSeats의 leader 줄을 지우면 깨진다
+const seats = (y) => R.sunSeats([{ id: 'g1', name: '수빈나무', leader_person_id: 'p1' }], [{ group_id: 'g1', person_id: 'p1' }, { group_id: 'g1', person_id: 'p2' }], y);
+check('이끄는 사람은 2026 순장 · 2027 숲지기, 구성원은 이름만', seats(2026).get('p1') === '수빈나무 순장' && seats(2027).get('p1') === '수빈나무 숲지기' && seats(2026).get('p2') === '수빈나무' && !seats(2027).has('p3'));
 check('그 해에 없는 순은 안 붙는다', sunMap.get('p3') === undefined);
 
 const roleMap = R.rolesByPerson([
@@ -416,7 +419,7 @@ check('청년 명단이 뜬다(함께하는 6명 · 환송 1명)',
 check('이름·생일·팀이 한 줄에',
   rowOf(list, 'p1').text.includes('김윤주') && rowOf(list, 'p1').text.includes('2월 13일')
   && rowOf(list, 'p1').text.includes('엔지니어팀'), rowOf(list, 'p1').text);
-check('올해 순이 붙는다', rowOf(list, 'p1').sun === '꼬순' && rowOf(list, 'p5').sun === 'TT순',
+check('올해 순이 붙는다', rowOf(list, 'p1').sun.startsWith('꼬순') && rowOf(list, 'p5').sun.startsWith('TT순'),
   JSON.stringify([rowOf(list, 'p1').sun, rowOf(list, 'p5').sun]));
 check('직분 배지 — 교역자·회장·리더순장·리더팀장',
   JSON.stringify(rowOf(list, 'p4').badges) === '["교역자"]'
@@ -513,7 +516,7 @@ const panel = await ev(`(() => {
 })()`);
 // 묶음(교역자 | 부장 | 임원 | 팀장·예배팀장 | 비전 메이커 · services/handover.js · 0107) — 올해(2026)에는 예배팀장 칩이 팀장 뒤에 선다
 // 2027부터는 리더팀장·예배팀장이 고르는 줄에 안 선다(handover.LAST_OFFERED_YEAR · 사용자 결정)
-const wantChips = ['교역자', '부장', '회장', '총무', YEAR <= 2026 ? '리더순장' : '숲장', '리더팀장', '팀장', '예배팀장', '비전 메이커']
+const wantChips = ['교역자', '부장', '회장', '총무', YEAR <= 2026 ? '리더순장' : '숲장', '리더팀장', '팀장', '예배팀장', YEAR <= 2026 ? '비전 메이커' : '간사']
   .filter(l => YEAR <= 2026 || !['리더팀장', '예배팀장'].includes(l));
 check('직분 칩이 교역자·부장·회장·총무·리더순장·리더팀장·팀장·예배팀장·비전 메이커 한 줄',
   JSON.stringify((panel.chips || []).slice(-wantChips.length))

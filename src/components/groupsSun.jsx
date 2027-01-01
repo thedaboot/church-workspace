@@ -417,9 +417,9 @@ function SunRow({ group, suns, people, members, unplaced, leaderPool, busy = fal
                 <MenuPick className="sun-move" quiet label={`${p.name} ${w('순 옮기기')}`} items={others}
                   empty={w('다른 순이 만들어지면 옮길 수 있어요')}
                   onPick={id => onMoveMember(group, id, p)}>{w('순 옮기기')}</MenuPick>
-                <ConfirmPopover message={`${p.name}님을 ${group.name}에서 뺄까요?`} confirmLabel="빼기"
+                <ConfirmPopover message={`${p.name}님을 ${group.name}에서 제외할까요?`} confirmLabel="제외"
                   onConfirm={() => onRemoveMember(group, p)}>
-                  <button type="button" aria-label={`${p.name} 빼기`} className={`sun-drop ${ICON_BTN}`}>
+                  <button type="button" aria-label={`${p.name} 제외`} className={`sun-drop ${ICON_BTN}`}>
                     <Trash2 size={13} />
                   </button>
                 </ConfirmPopover>

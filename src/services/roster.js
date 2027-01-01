@@ -2,7 +2,7 @@ import { supabase } from './supabaseClient.js';
 import { fetchPeople, fetchRoles, fetchGroups, fetchGroupMembers, guestStore, HONORIFIC } from './people.js';
 import { generateId } from '../utils.js';
 import { seatsValid, seatYearApplies } from './handover.js';
-import { sunText } from './sunWords.js';
+import { sunText, leaderWord } from './sunWords.js';
 
 // ============================================================================
 // v2 명단(people) 쓰기 계층 — 멤버 화면의 '명단' 구역이 쓴다 (docs/V2.md §1 결정 1·13)
@@ -43,12 +43,14 @@ const COLS = 'id, name, birthday, teams, gender, is_pastor, profile_id, note, re
 // 두지만 아무 권한도 주지 않는다(has_role은 값을 보고, 줄만 보던 is_officer는 0094가 뺐다). 다붓이는 '이름 집사님'으로 부른다.
 export const ROLE_LABEL = {
   director: '부장', president: '회장', treasurer: '총무',
-  lead_sunjang: '리더순장', lead_team: '리더팀장', worship_lead: '예배팀장', vision_maker: '비전 메이커',
+  lead_sunjang: '리더순장', lead_team: '리더팀장', worship_lead: '예배팀장', vision_maker: '비전 메이커', coordinator: '간사',
 };
+// 간사(coordinator · 0129 · 사용자 결정 2027-01-01)는 2027부터 서는 **새 직책**이다 — 2026의 비전 메이커를 이어받은 자리가 아니라
+// 값도 따로다(인수인계에서 짝짓지 않는다). 리더진이고 임원진은 아니다 · 부르는 말은 '이름 집사님'.
 // 예배팀장(worship_lead · 0107 · 사용자 결정 2026-10-17) — 팀 칸 없는 직분 · 리더진 · 2027부터 고르는 줄에 안 선다(handover.LAST_OFFERED_YEAR)
 // 그 해의 직분 이름 — 리더순장은 2027부터 숲장(services/sunWords.js)
 export const roleName = (role, year) => sunText(ROLE_LABEL[role] || role || '', year);
-export const YEAR_ROLES = ['director', 'president', 'treasurer', 'lead_sunjang', 'lead_team', 'worship_lead', 'vision_maker'];
+export const YEAR_ROLES = ['director', 'president', 'treasurer', 'lead_sunjang', 'lead_team', 'worship_lead', 'vision_maker', 'coordinator'];
 export const PASTOR_LABEL = '교역자';
 // ── 팀장(팀 하나)과 졸업 표시 (v5 1묶음 C · 0107) ──────────────────────────────
 // 팀장은 people_roles의 team_lead + team 칸이다(0107 — 팀장일 때만 팀이 있다). setYearRole(켜고 끄기)과 길이 달라서
@@ -123,6 +125,14 @@ export function accountLinkState({ profiles, people, ready = true } = {}) {
   if (!ready) return { status: 'loading', candidates: [] };
   const candidates = unlinkedProfiles(profiles, people);
   return { status: candidates.length ? 'pick' : 'none', candidates };
+}
+
+// person_id → '꼬순 순장' · '수빈나무 숲지기' · 구성원은 이름만('꼬순'). 명단 줄의 순 자리 — 소속 칩이 아니라 **그 해 편성**이 정한다
+// (사용자 2027-01-01 — 2026 명단이 'OO순 나무 · OO순 숲지기'로 보였다).
+export function sunSeats(suns, groupMembers, year) {
+  const out = new Map([...sunNames(suns, groupMembers)].map(([id, names]) => [id, names.join(', ')]));
+  for (const g of suns || []) if (g.leader_person_id) out.set(g.leader_person_id, `${g.name} ${leaderWord(year)}`);
+  return out;
 }
 
 // person_id → ['꼬순', …]. 한 사람이 두 순에 있을 일은 없지만 배열로 둔다.

@@ -91,7 +91,7 @@ import { loadSource, tmpDir, readSrc, readSplit } from './_load.mjs';
     ...['serviceView.js', 'noteTemplate.js', 'honorific.js', 'cueDigest.js'].map(f => `src/services/${f}`),
   ];
   const { honorific, honorificsOf } = await loadSource('src/services/people.js', { src: strip(readSrc('src/services/people.js')), dir, siblings });
-  const { pastSunday, recentSongs, recentByWeek, weeksAgoOf, songKey, prefillRoles, PREFILL_ROLES, cueNameFor, pickLastCue } = await loadSource('src/services/worship/pure.js', { src: strip(readSrc('src/services/worship/pure.js')).replace(/from '\.\.\//g, "from './"), dir });
+  const { pastSunday, recentSongs, recentByWeek, weeksAgoOf, songKey, prefillRoles, PREFILL_ROLES, parsePlan, planOf, fillBlanks, cueNameFor, pickLastCue } = await loadSource('src/services/worship/pure.js', { src: strip(readSrc('src/services/worship/pure.js')).replace(/from '\.\.\//g, "from './"), dir });
 
   // 지난 큐시트로 바로 편집(2026-10-02) — 이름의 날짜는 이 주보 날짜로, 고르는 것은 이 날짜 **앞**의 가장 가까운 큐시트
   assert.strictEqual(cueNameFor('20260920_더다붓청년예배 큐시트.docx', '2026-09-20', '2026-10-04'), '20261004_더다붓청년예배 큐시트.docx');
@@ -276,6 +276,23 @@ import { loadSource, tmpDir, readSrc, readSplit } from './_load.mjs';
     prefillRoles([{ kind: 'sunday', status: 'published', service_date: '2026-09-20',
       notices: [{ title: '교우동정', body: '없음' }] }], { onDate: '2026-09-27' }), [],
     '광고에 위원이 안 적혀 있으면 지어내지 않는다');
+  // ── 예배 순서표(구글 시트 · 2027-01-01) — 순서표 이름이 먼저, 빈 자리만 광고에서 ──
+  // 되돌리기: nextWeekOnly 조건을 빼면 '먼 주일', fillBlanks의 빈 이름 조건을 빼면 '덮지 않는다'가 깨진다.
+  const CSV = [',제목,,,,,,,', ',"쉼표, 든 ""안내"" 줄\n둘째 줄",,,,,,,', ',날짜,요일,예배 구분,말씀본문,기도순서,봉헌자,상태,비고',
+    ',2026-09-27,일,주일예배,누가복음 2:8-20,정민경 자매,,확정,', ',2026-10-04,일,주일예배,에베소서4:25-32,이수빈,조해리,확정,', ',2026-10-11,일,주일예배,,김승찬,,,'].join('\r\n');
+  const PLAN = parsePlan(CSV);
+  assert.deepStrictEqual(PLAN.map(p => [p.date, p.passage, p.names['대표기도'], p.names['헌금봉헌']]),
+    [['2026-09-27', '누가복음 2:8-20', '정민경', ''], ['2026-10-04', '에베소서 4:25-32', '이수빈', '조해리'], ['2026-10-11', '', '김승찬', '']]);
+  assert.deepStrictEqual(parsePlan('<html>로그인</html>'), [], '시트가 아니면 빈 목록');
+  const seedOf = (onDate) => prefillRoles(RSVCS, { onDate, people: PEOPLE, plan: planOf(PLAN, { onDate }) }).map(r => [r.role, r.name, r.personId]);
+  assert.deepStrictEqual(seedOf('2026-09-27'), [['대표기도', '정민경', null], ['헌금봉헌', '윤현서', null]], '봉헌자가 비었으면 지난 주보 광고에서');
+  assert.deepStrictEqual(seedOf('2026-10-04'), [['대표기도', '이수빈', 'p-su'], ['헌금봉헌', '조해리', null]], '순서표가 먼저');
+  assert.deepStrictEqual(seedOf('2026-10-11'), [['대표기도', '김승찬', null]], '먼 주일에는 광고의 봉헌자를 앉히지 않는다');
+  assert.strictEqual(planOf(PLAN, { onDate: '2026-10-04', kind: '성탄절 예배' }), null, '주일 예배에만');
+  const oct4 = planOf(PLAN, { onDate: '2026-10-04' });
+  assert.deepStrictEqual(fillBlanks({ passage_ref: '', roles: [{ role: '대표기도', name: '다른이', personId: null }, { role: '헌금 봉헌', name: '', personId: null }] }, oct4),
+    { passage_ref: '에베소서 4:25-32', roles: [{ role: '대표기도', name: '다른이', personId: null }, { role: '헌금 봉헌', name: '조해리', personId: null }] }, '빈 칸만 · 적은 값은 덮지 않는다');
+  assert.strictEqual(fillBlanks({ passage_ref: '시편 1', roles: [] }, oct4), null, '채울 것이 없거나 지운 줄은 그대로');
   // 호칭은 넉넉히 뗀다(2026-09-22 사용자 요청 — "OOO 청년"으로 적어도 잡히게).
   // **띄어쓰기 한 칸은 반드시 있어야 한다**: 붙여 쓴 것까지 떼면 '강꽃님'처럼 호칭으로
   // 끝나는 진짜 이름을 잘라 먹는다(우리 명단에 있는 이름이다).
@@ -596,6 +613,7 @@ import { loadSource, tmpDir, readSrc, readSplit } from './_load.mjs';
   // 되돌리기: honorific의 VISION_MAKER 줄을 지우면 '김우한 형제'가 나와 여기가 깨진다.
   assert.strictEqual(honorific('김우한', { roles: ['vision_maker'], gender: 'm' }), '김우한 집사님',
     '비전 메이커는 형제가 아니라 집사님');
+  assert.strictEqual(honorific('박한나', { roles: ['coordinator'], gender: 'f' }), '박한나 집사님', '2027 간사도 집사님');
   assert.strictEqual(honorific('김우한', { isPastor: true, roles: ['vision_maker'] }), '김우한 전도사님', '교역자가 먼저다');
   assert.strictEqual(honorific('임성빈', { isPastor: true, gender: 'f' }), '임성빈 전도사님',
     '교역자가 성별보다 먼저다');
@@ -1610,6 +1628,10 @@ import { loadSource, tmpDir, readSrc, readSplit } from './_load.mjs';
   assert.ok(!H.rolesOffered(2027).flat().includes('lead_team') && H.rolesOffered(2026).flat().includes('lead_team'), '리더팀장은 2026까지만 고른다');
   assert.ok(H.rolesOffered(2027, new Set(['lead_team'])).flat().includes('lead_team'), '그 해 이미 가진 사람에게는 칩이 남는다');
   assert.deepStrictEqual(H.rolesOffered(2026).map(g => g.length), [1, 1, 4, 2, 1], '묶음 다섯 — 교역자 | 부장 | 임원 | 팀장·예배팀장 | 비전 메이커');
+  // 간사(0129 · 사용자 결정 2027-01-01)는 2027부터 서는 새 직책 — 비전 메이커와 짝짓지 않는다. 되돌리기: FIRST_OFFERED_YEAR 조건을 빼면 2026 단정이 깨진다.
+  const last = (y) => H.rolesOffered(y).at(-1).join();
+  assert.deepStrictEqual([last(2026), last(2027)], ['vision_maker', 'coordinator'], '2026 비전 메이커 · 2027 간사');
+  assert.deepStrictEqual(H.pairRoles([{ person_id: 'a', role: 'vision_maker' }], [{ person_id: 'b', role: 'coordinator' }], {}, [], { toYear: 2027 }).map(p => p.kind), ['drop', 'new'], '넘겨받은 자리가 아니라 새로 맡은 자리');
   // 예배팀장(0107 · 사용자 결정 2026-10-17) — 리더팀장과 같은 자리(LAST_OFFERED_YEAR 한 표)에서 2027부터 빠진다 · 가진 사람에게는 남는다.
   // 되돌리기: LAST_OFFERED_YEAR에서 worship_lead 줄을 빼면 첫 단정이 깨진다.
   assert.ok(!H.rolesOffered(2027).flat().includes('worship_lead') && H.rolesOffered(2026).flat().includes('worship_lead'), '예배팀장은 2026까지만 고른다');

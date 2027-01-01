@@ -123,18 +123,17 @@ export const teamPaint = (teams = [], strong = false) => {
 // 팀 색 한 가지를 실제 색값으로 (대시보드 막대 등). 팀이 없으면 회색.
 // 한 사람의 소속 한 줄 — 어디서나 같은 차례(사용자 결정 2026-10-19 · 목업 ⑤): 대표 소속 → 나머지 팀(위 TEAMS 차례) → 순 이름 + 순장/순원.
 // 대표 소속은 primary(계정의 대표 팀)가 있으면 그것, 없으면 teams의 첫 팀(설정·명단이 고른 차례 그대로 저장한다 — 0111).
-// 순 이름(sun)을 주면 '꼬순 순원'처럼 한 칸으로 붙는다. 명단의 생일은 이 줄 앞에 그대로 선다(부르는 쪽).
+// 순 자리 글자(sun · roster.sunSeats '꼬순 순장' · '수빈나무 숲지기' · 구성원은 이름만)를 주면 소속의 순장·순원 대신 그 글자만 선다. 명단의 생일은 이 줄 앞에 그대로 선다(부르는 쪽).
 const SUN_TAGS = ['순장', '순원'];
-export const teamLine = (teams = [], { primary = '', sun = '' } = {}) => {
+export const teamLine = (teams = [], { primary = '', sun = null } = {}) => {
   const order = Object.keys(CONFIG.TEAMS);
   const at = (t) => { const i = order.indexOf(t); return i < 0 ? order.length : i; };
   const list = [...new Set((teams || []).filter(Boolean))];
   const plain = list.filter(t => !SUN_TAGS.includes(t));
   const head = primary && plain.includes(primary) ? primary : plain[0];
   const rest = plain.filter(t => t !== head).sort((a, b) => at(a) - at(b));
-  // 2027부터 '수빈나무 숲지기' · 구성원은 나무 이름만('수빈나무 나무'라고 겹쳐 쓰지 않는다 · services/sunWords.js)
-  const seat = list.find(t => SUN_TAGS.includes(t));
-  const sunPart = [sun, sun.endsWith('나무') && seat === '순원' ? '' : teamName(seat)].filter(Boolean).join(' ');
+  // sun이 ''이면 그 해에 순·나무가 없는 사람이다 — 소속에 남은 '순장'으로 자리를 지어내지 않는다
+  const sunPart = sun ?? teamName(list.find(t => SUN_TAGS.includes(t)));
   return [head, ...rest, sunPart].filter(Boolean);
 };
 

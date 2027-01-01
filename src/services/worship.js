@@ -24,6 +24,7 @@ export * from './worship/files.js';
 export * from './worship/attendance.js';
 export * from './worship/notes.js';
 export * from './worship/api.js';
+export * from './worship/plan.js';
 // 종류 이름·찬양팀 이름은 순수 모듈(serviceView.js)이 정본이다 — 공개 보기(서버·공개 페이지)도 같은 글자를 쓴다
 export { SUNDAY_KIND, kindLabel, PRAISE_TEAM } from './serviceView.js';
 export { copyExportAs } from './cueDigest.js';

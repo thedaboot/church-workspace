@@ -26,6 +26,7 @@
 export const ROLE_TITLE = {
   director: '부장', president: '청년부 회장', treasurer: '총무',
   lead_sunjang: '숲장', lead_team: '리더팀장', worship_lead: '예배팀장',
+  coordinator: '간사',
 };
 export const PASTOR_TITLE = '전도사';
 // 직함이 없는 가입자를 부르는 말 — HANDOFF §8: AI 문구는 '청년' 그대로다(2026-09-14)

@@ -6,7 +6,7 @@
 // 짝·졸업·인계 묶기는 화면(useHandoverModel)과 마스터의 목록 내리기(handoverStore.cloudSync)가 같은 함수를 부른다.
 //
 // 직분 줄의 묶음(사용자 요청 "기존 직분들 정렬도 구분되게" · 2026-10-16 순서 확정):
-//   교역자  |  부장  |  임원 — 회장·총무·리더순장(·리더팀장)  |  팀장(팀 하나)  |  비전 메이커
+//   교역자  |  부장  |  임원 — 회장·총무·리더순장(·리더팀장)  |  팀장(팀 하나)  |  비전 메이커(2026까지) · 간사(2027부터)
 // 리더팀장(lead_team)은 지우지 않는다 — **2027부터 고르는 줄에 안 서고**(사용자 결정) 지난해 줄은 그대로다.
 // 그 해에 이미 리더팀장 줄이 있는 사람에게는 칩이 남는다(풀 길이 있어야 한다).
 //
@@ -24,7 +24,9 @@ export const WORSHIP_LEAD = 'worship_lead';
 
 // 고르는 줄에서 빠지는 해 — 이 표 한 곳이 정한다(리더팀장 · 예배팀장 모두 2027부터 안 선다 · 사용자 결정 2026-10-16 · 10-17).
 // 그 해 줄이 이미 있는 사람에게는 칩이 남는다(풀 길이 있어야 한다) · 지난해 줄(기록)은 그대로 보인다.
-export const LAST_OFFERED_YEAR = { lead_team: LEAD_TEAM_LAST_YEAR, [WORSHIP_LEAD]: 2026 };
+export const LAST_OFFERED_YEAR = { lead_team: LEAD_TEAM_LAST_YEAR, [WORSHIP_LEAD]: 2026, vision_maker: 2026 };
+// 고르는 줄에 서기 시작하는 해 — 간사(0129)는 비전 메이커를 이어받은 자리가 아닌 새 직책이라 값도 짝도 따로다(사용자 결정 2027-01-01)
+export const FIRST_OFFERED_YEAR = { coordinator: 2027 };
 
 // 칩 묶음 — 'pastor'는 연도와 무관한 명단 속성(is_pastor)이고 나머지는 people_roles 값이다
 export const ROLE_GROUPS = [
@@ -32,12 +34,13 @@ export const ROLE_GROUPS = [
   ['director'],
   ['president', 'treasurer', 'lead_sunjang', 'lead_team'],
   [TEAM_LEAD, WORSHIP_LEAD],
-  ['vision_maker'],
+  ['vision_maker', 'coordinator'],
 ];
 
 // 그 해 고르는 줄에 설 칩(묶음 모양 그대로). held = 그 사람이 그 해 이미 가진 값(Set)
 export function rolesOffered(year, held = new Set()) {
-  return ROLE_GROUPS.map(g => g.filter(r => !(r in LAST_OFFERED_YEAR) || Number(year) <= LAST_OFFERED_YEAR[r] || held.has(r)));
+  return ROLE_GROUPS.map(g => g.filter(r => held.has(r)
+    || (Number(year) <= (LAST_OFFERED_YEAR[r] ?? Infinity) && Number(year) >= (FIRST_OFFERED_YEAR[r] ?? 0))));
 }
 
 // ── 자리 겹침(사용자 결정 2026-10-16) ─────────────────────────────────────

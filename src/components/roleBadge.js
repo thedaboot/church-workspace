@@ -14,6 +14,7 @@ export const BADGE_STYLE = {
   // 예배팀장 — 찬양·엔지니어·워십에 걸친 자리라 한 팀의 색을 빌리지 않는다
   [ROLE_LABEL.worship_lead]: 'bg-tag-gray text-tag-gray-fg',
   [ROLE_LABEL.vision_maker]: 'bg-tag-brown text-tag-brown-fg',
+  [ROLE_LABEL.coordinator]: 'bg-tag-brown text-tag-brown-fg',   // 비전 메이커와 같은 해에 서지 않는다
   [GRAD_LABEL]: 'bg-tag-gray text-tag-gray-fg',
   // 새신자 — 태그 아홉 색은 팀·직분이 다 쓴다. 겹치지 않게 연한 accent(시안 승인 2026-10-21)
   [NEWCOMER_LABEL]: 'bg-accent-weak text-accent-text',

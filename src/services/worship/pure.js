@@ -110,7 +110,66 @@ const bareName = (v) => String(v || '').replace(/[()（）]/g, ' ').trim().repla
 // 그때는 화면도 조용하다 — 지어내지 않는다.
 //
 // people을 주면 이름이 똑같은 사람을 찾아 personId까지 이어 준다(동그라미가 붙는다).
-export function prefillRoles(services, { onDate, kind = SUNDAY_KIND, people = [] } = {}) {
+// plan(그 주일의 예배 순서표 줄 · planOf)이 있으면 그 이름이 먼저고, 순서표가 빈 자리만 광고에서 채운다.
+// 순서표로 몇 주 앞의 주보를 미리 만들 때는 광고를 바로 다음 주일에만 쓴다 — 더 먼 주일이면 다른 주의 봉헌자가 앉는다.
+const roleRow = (role, name, people) => {
+  // 광고는 본명으로 적힐 때가 많다('강서윤 자매') — 계정 표시 이름(name)뿐 아니라 명단에 적힌
+  // 이름(roster_name · people.js withDisplayName)도 같은 사람으로 본다(2026-09-25).
+  const found = (people || []).find(x => String(x?.name || '').trim() === name || String(x?.roster_name || '').trim() === name);
+  return { role, name, personId: found?.id ?? null };
+};
+export function prefillRoles(services, { onDate, kind = SUNDAY_KIND, people = [], plan = null } = {}) {
+  const planned = plan ? PREFILL_ROLES.filter(r => plan.names[r]).map(r => roleRow(r, plan.names[r], people)) : [];
+  const noticed = noticeRoles(services, { onDate, kind, people, nextWeekOnly: !!plan });
+  return PREFILL_ROLES.map(r => planned.find(x => x.role === r) || noticed.find(x => x.role === r)).filter(Boolean);
+}
+
+// ── 예배 순서표 (구글 시트 CSV · services/worship/plan.js가 받아 온다 · 2027-01-01) ──
+// 머리 줄(날짜 · 예배 구분 · 말씀본문 · 기도순서 · 봉헌자)을 찾아 칸 이름으로 읽는다 — 위에 제목 줄이 있고 칸이 옮겨질 수 있다.
+function csvRows(text) {
+  const rows = [[]]; let cell = ''; let quoted = false;
+  const s = String(text || '').replace(/\r\n?/g, '\n');
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (quoted) {
+      if (c !== '"') cell += c;
+      else if (s[i + 1] === '"') { cell += '"'; i++; } else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ',' || c === '\n') { rows.at(-1).push(cell.trim()); cell = ''; if (c === '\n') rows.push([]); } else cell += c;
+  }
+  rows.at(-1).push(cell.trim());
+  return rows;
+}
+export function parsePlan(csv) {
+  const rows = csvRows(csv);
+  const top = rows.findIndex(r => r.includes('날짜') && r.includes('기도순서'));
+  if (top < 0) return [];
+  const at = (r, name) => r[rows[top].indexOf(name)] || '';
+  return rows.slice(top + 1).filter(r => /^\d{4}-\d{2}-\d{2}$/.test(at(r, '날짜')) && at(r, '예배 구분') === '주일예배').map(r => ({
+    date: at(r, '날짜'),
+    passage: at(r, '말씀본문').replace(/([가-힣])(\d)/, '$1 $2'),   // '에베소서4:25-32'
+    names: { 대표기도: bareName(at(r, '기도순서')), 헌금봉헌: bareName(at(r, '봉헌자')) },
+  }));
+}
+// 그 주일의 줄. 순서표는 주일 예배 것이라 다른 종류(성탄절 · 송구영신)에는 쓰지 않는다
+export const planOf = (plan, { onDate, kind = SUNDAY_KIND } = {}) => ((kind || SUNDAY_KIND) === SUNDAY_KIND
+  && (plan || []).find(p => p.date === String(onDate || '').slice(0, 10))) || null;
+// 이미 만든 주보의 **빈 칸만** 순서표로 채운다(봉헌자는 나중에 적힌다). 사람이 적은 값은 덮지 않고 지운 줄을 되살리지 않는다.
+// 채울 것이 없으면 null.
+export function fillBlanks(service, plan, people = []) {
+  if (!plan) return null;
+  const patch = {};
+  if (!String(service?.passage_ref || '').trim() && plan.passage) patch.passage_ref = plan.passage;
+  const had = Array.isArray(service?.roles) ? service.roles : [];
+  const roles = had.map(r => {
+    const label = PREFILL_LABEL.get(roleKey(r?.role));
+    return label && !String(r.name || '').trim() && plan.names[label] ? { ...roleRow(label, plan.names[label], people), role: r.role } : r;
+  });
+  if (roles.some((r, i) => r !== had[i])) patch.roles = roles;
+  return Object.keys(patch).length ? patch : null;
+}
+
+function noticeRoles(services, { onDate, kind = SUNDAY_KIND, people = [], nextWeekOnly = false } = {}) {
   const on = Date.parse(`${String(onDate || '').slice(0, 10)}T00:00:00Z`);
   if (!Number.isFinite(on)) return [];
   const want = (kind || SUNDAY_KIND).trim() || SUNDAY_KIND;
@@ -121,7 +180,7 @@ export function prefillRoles(services, { onDate, kind = SUNDAY_KIND, people = []
     if (!Number.isFinite(at) || at >= on) continue;
     if (!last || at > last.at) last = { at, row: s };
   }
-  if (!last) return [];
+  if (!last || (nextWeekOnly && on - last.at > 7 * DAY)) return [];
   const notice = (Array.isArray(last.row.notices) ? last.row.notices : [])
     .find(n => roleKey(n?.title).includes(NEXT_WEEK_NOTICE));
   if (!notice) return [];
@@ -137,10 +196,7 @@ export function prefillRoles(services, { onDate, kind = SUNDAY_KIND, people = []
     if (!PREFILL_KEYS.has(key) || byRole.has(key)) continue;
     const name = bareName(m[2]);
     if (!name) continue;
-    // 광고는 본명으로 적힐 때가 많다('강서윤 자매') — 계정 표시 이름(name)뿐 아니라 명단에 적힌
-    // 이름(roster_name · people.js withDisplayName)도 같은 사람으로 본다(2026-09-25).
-    const found = (people || []).find(x => String(x?.name || '').trim() === name || String(x?.roster_name || '').trim() === name);
-    byRole.set(key, { role: PREFILL_LABEL.get(key), name, personId: found?.id ?? null });
+    byRole.set(key, roleRow(PREFILL_LABEL.get(key), name, people));
   }
   // 적힌 순서가 아니라 **우리 차례대로** 세운다(대표기도 → 헌금봉헌). 주보마다 적는
   // 순서가 달라도 편집 화면의 줄 순서는 늘 같아야 사람이 헷갈리지 않는다.
@@ -154,8 +210,9 @@ const UNASSIGNED = '나무 미지정';
 export const PASTOR_GROUP = 'pastor';
 export const DIRECTOR_GROUP = 'director';
 // 비전 메이커(0094 · 청년부 간사)는 부장님 묶음에 같이 선다 — 부장 먼저(사용자 결정 2026-10-19 '부장님·비전 메이커' · 김우한 집사님이 '나무 미지정'에 있었다)
-const VISION_MAKER = 'vision_maker';
-const HEAD_GROUPS = new Map([[PASTOR_GROUP, '전도사님'], [DIRECTOR_GROUP, '부장님 · 비전 메이커']]);
+// 묶음 이름은 그 해에 있는 직분만 잇는다 — 2026 '부장님 · 비전 메이커' · 2027 '부장님 · 간사님'(0129 · 사용자 결정 2027-01-01)
+const HEAD_ROLES = [[DIRECTOR_GROUP, '부장님'], ['vision_maker', '비전 메이커'], ['coordinator', '간사님']];
+const HEAD_GROUPS = new Set([PASTOR_GROUP, DIRECTOR_GROUP]);
 
 // 찬양팀 이름(PRAISE_TEAM)은 고정 상수이고 serviceView.js에 있다(위 import · 0044).
 // ── 순수 헬퍼 (브라우저 없이도 검사된다) ────────────────────────────────────
@@ -373,20 +430,20 @@ export function groupRoster({ people = [], groups = [], members = [], roles = []
   const placed = new Set();
   // 그 해 부장. 한 사람이 부장이면서 교역자일 일은 없지만, 겹치면 교역자가 이긴다
   // (호칭도 people.js honorific이 같은 차례로 가른다).
-  const directorIds = new Set((roles || []).filter(r => r?.role === DIRECTOR_GROUP && r?.person_id).map(r => r.person_id));
   const pastors = people.filter(p => p?.is_pastor).sort(byName);
-  const vmIds = new Set((roles || []).filter(r => r?.role === VISION_MAKER && r?.person_id).map(r => r.person_id));
-  const directors = [
-    ...people.filter(p => !p?.is_pastor && directorIds.has(p.id)).sort(byName),
-    ...people.filter(p => !p?.is_pastor && !directorIds.has(p.id) && vmIds.has(p.id)).sort(byName),
-  ];
+  const directors = []; const headNames = [];
+  for (const [role, label] of HEAD_ROLES) {
+    const ids = new Set((roles || []).filter(r => r?.role === role).map(r => r.person_id));
+    const list = people.filter(p => !p?.is_pastor && ids.has(p.id) && !directors.includes(p)).sort(byName);
+    if (list.length) { directors.push(...list); headNames.push(label); }
+  }
   // 이 사람들은 '나무 미지정'에서 뺀다(순 편성 여부와 무관하다 — placed와는 다른 집합이다)
   const headed = new Set([...pastors, ...directors].map(p => p.id));
   const heads = [
-    [PASTOR_GROUP, pastors],
-    [DIRECTOR_GROUP, directors],
+    [PASTOR_GROUP, pastors, '전도사님'],
+    [DIRECTOR_GROUP, directors, headNames.join(' · ')],
   ].filter(([, list]) => list.length)
-    .map(([id, list]) => ({ id, name: HEAD_GROUPS.get(id), leaderPersonId: null, people: list }));
+    .map(([id, list, name]) => ({ id, name, leaderPersonId: null, people: list }));
   const buckets = groups.map(g => {
     // 같은 묶음에 두 번 서지 않게 — 순장이 편성 명단에도 들어 있는 경우가 흔하다
     const seen = new Set();

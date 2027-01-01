@@ -19,8 +19,9 @@ export async function fetchServices({ columns = COLS } = {}) {
   return unwrap(await supabase.from('services').select(columns).order('service_date', { ascending: false })) ?? [];
 }
 
-export async function createService({ kind = SUNDAY_KIND, serviceDate }) {
-  const row = { kind: (kind || SUNDAY_KIND).trim() || SUNDAY_KIND, service_date: serviceDate, status: 'draft' };
+// seed: 예배 순서표에서 온 첫 값({ passage_ref, roles } · worshipView create) — 없으면 빈 주보다
+export async function createService({ kind = SUNDAY_KIND, serviceDate, seed = {} }) {
+  const row = { kind: (kind || SUNDAY_KIND).trim() || SUNDAY_KIND, service_date: serviceDate, status: 'draft', ...seed };
   if (!supabase) {
     const made = { id: generateId(), roles: [], songs: [], notices: [], title: '', passage_ref: '', preacher: '', praise_leader: '', praise_playlist_url: '', attendance_note: '', created_at: new Date().toISOString(), ...row };
     guestSet('services', [...guestRows('services'), made]);

@@ -181,7 +181,7 @@ export async function loadRoster(db, year = Number(kstDate(new Date().toISOStrin
     .map(g => ({ name: person.get(g.leader_person_id) || '', sun: String(g.name || '').trim() })).filter(s => s.name);
   for (const m of members) if (splitRoleNote(m.role).titles.includes(year >= NAMU_FROM ? '숲지기' : '순장') && !sunList.some(s => s.name === m.name)) sunList.push({ name: m.name, sun: '' });
   const staff = yearRoles.filter(r => STAFF_ROLES[r.role] && person.has(r.person_id))
-    .map(r => ({ name: person.get(r.person_id), label: STAFF_ROLES[r.role].label, call: callName(person.get(r.person_id), STAFF_ROLES[r.role].call) }));
+    .map(r => ({ name: person.get(r.person_id), label: STAFF_ROLES[r.role].label, leader: !!STAFF_ROLES[r.role].leader, call: callName(person.get(r.person_id), STAFF_ROLES[r.role].call) }));
   // 팀장은 '{팀} 팀장'(사용자 요청 2026-10-17 — 한 줄로 서는 자리의 순서 '{연도}년 {이름} {팀} 팀장')
   const next = nextRoles.filter(r => (NEXT_LABEL[r.role] || (r.role === 'team_lead' && r.team)) && person.has(r.person_id))
     .map(r => ({ name: person.get(r.person_id), label: r.role === 'team_lead' ? `${r.team} 팀장` : NEXT_LABEL[r.role] }));
@@ -194,12 +194,13 @@ export async function loadRoster(db, year = Number(kstDate(new Date().toISOStrin
 // 순장·OO팀장 같은 나머지 직함은 직분이 아니다 — 형제·자매가 먼저다(callFor).
 // 비전 메이커(0094 · 청년부 간사 — 청년도 교역자도 임원진도 아니다)는 '이름 집사님'으로 부른다(사용자 결정 2026-10-12 · 김우한 집사님).
 // 화면 칩 글자는 services/roster.js ROLE_LABEL과 같다(그 파일은 supabase를 물어 서버가 못 부른다 — 바꾸면 둘 다).
-export const STAFF_ROLES = { vision_maker: { label: '비전 메이커', call: '집사' } };
-const NEXT_LABEL = { director: '부장', president: '회장', treasurer: '총무', lead_sunjang: '숲장', lead_team: '리더팀장', worship_lead: '예배팀장', vision_maker: '비전 메이커' };
+// 간사(0129 · 2027부터)는 비전 메이커와 다른 새 직책이고 리더진이다 — 부르는 말은 같은 '집사님'.
+export const STAFF_ROLES = { vision_maker: { label: '비전 메이커', call: '집사' }, coordinator: { label: '간사', call: '집사', leader: true } };
+const NEXT_LABEL = { director: '부장', president: '회장', treasurer: '총무', lead_sunjang: '숲장', lead_team: '리더팀장', worship_lead: '예배팀장', vision_maker: '비전 메이커', coordinator: '간사' };
 // 예배팀장(0107)은 직분 줄이지만 '이름 직함님'을 먼저 세우는 직분(부장·회장·총무·리더순장·리더팀장)에는 넣지 않는다 — 부르는 차례가 그대로다
-const OFFICES = new Set([...Object.entries(ROLE_TITLE).filter(([k]) => k !== 'worship_lead').map(([, t]) => t), '회장', '리더순장'].map(t => t.replace(/\s+/g, '')));
+const OFFICES = new Set([...Object.entries(ROLE_TITLE).filter(([k]) => k !== 'worship_lead' && !STAFF_ROLES[k]).map(([, t]) => t), '회장', '리더순장'].map(t => t.replace(/\s+/g, '')));
 export function officeOf(roleNote, roles = []) {
-  return splitRoleNote(roleNote).titles.find(t => OFFICES.has(t.replace(/\s+/g, ''))) || roles.map(r => ROLE_TITLE[r] || STAFF_ROLES[r]?.call).find(Boolean) || '';
+  return splitRoleNote(roleNote).titles.find(t => OFFICES.has(t.replace(/\s+/g, ''))) || roles.map(r => STAFF_ROLES[r]?.call || ROLE_TITLE[r]).find(Boolean) || '';
 }
 
 // 묻는 팀 — 이름이나 앞말('찬양' · '엔지니어')이 질문에 있으면 그 팀만, 없으면 전부
@@ -255,7 +256,7 @@ export function peopleLines(roster, q) {
   const { suns = [], staff = [], next = [], year } = roster || {};
   if (!want.length) {
     if (suns.length) out.push(`올해${year ? `(${year}년)` : ''} ${sunText('순장', year)} ${suns.length}명은 ${suns.map(s => (s.sun ? `${s.name}(${s.sun})` : s.name)).join(', ')}이에요.`);
-    for (const s of staff) out.push(`${s.call}은 청년부 ${s.label}(간사)예요. 청년이나 교역자가 아니고 임원진도 아니에요.`);
+    for (const s of staff) out.push(s.leader ? `${s.call}은 청년부 ${s.label}이고 리더진이에요. 청년이나 교역자가 아니고 임원진도 아니에요.` : `${s.call}은 청년부 ${s.label}예요. 청년이나 교역자가 아니고 임원진도 아니에요.`);
     if (next.length && year) out.push(`내년(${year + 1}년) 직분이 정해진 사람은 ${next.map(n => `${n.name}(${year + 1} ${n.label})`).join(', ')}이에요.`);
   }
   const called = members.filter(m => !want.length || m.teams.some(t => want.includes(t))).map(callFor);

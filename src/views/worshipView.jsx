@@ -24,7 +24,7 @@ import {
   saveAttendanceNote as saveAttendanceNoteRow,
   fetchPlaylistSongs, fetchVideoTitle, setNoteShared,
   fetchServiceFiles, ensureServiceDriveFolder, uploadServiceFile, removeServiceFile, SONGFORM, CUESHEET, lastCueFile,
-  recentSongs as worshipRecentSongs, prefillRoles as worshipPrefillRoles,
+  recentSongs as worshipRecentSongs, prefillRoles as worshipPrefillRoles, fetchServicePlan, planOf, fillBlanks, PREFILL_ROLES,
   fetchMyNotes, noticeIcsUrl, noticeIcsAllUrl, fetchCovers, COVER, publicServiceUrl,
 } from '../services/worship.js';
 import { CoverImg, useCoverShown } from '../components/worshipCover.jsx';
@@ -490,12 +490,23 @@ export function WorshipView({ onOpenBible } = {}) {
     () => (service ? worshipRecentSongs(services || [], { onDate: service.service_date }) : []),
     [services, service],
   );
-  // 지난 발행본의 대표기도·헌금봉헌 — 임사자 줄이 비어 있는 주보에만 씨로 들어간다.
+  // 예배 순서표(구글 시트) — 작성 중인 주보를 열 때마다 새로 읽는다(봉헌자는 나중에 채워진다)
+  const [plan, setPlan] = useState([]);
+  const planDate = perms?.canEdit && service?.status === 'draft' ? service.service_date : '';
+  useEffect(() => {
+    if (!planDate) return undefined;
+    let alive = true;
+    fetchServicePlan(serviceYear(planDate)).then(p => { if (alive) setPlan(p); });
+    return () => { alive = false; };
+  }, [planDate]);
+  const planned = useMemo(() => (planDate ? planOf(plan, { onDate: planDate, kind: service.kind }) : null), [plan, planDate, service?.kind]);
+  const blanks = useMemo(() => fillBlanks(service, planned, roster.people), [service, planned, roster.people]);
+  // 순서표 · 지난 발행본의 대표기도·헌금봉헌 — 임사자 줄이 비어 있는 주보에만 씨로 들어간다.
   const prefill = useMemo(
     () => (service
-      ? worshipPrefillRoles(services || [], { onDate: service.service_date, kind: service.kind, people: roster.people })
+      ? worshipPrefillRoles(services || [], { onDate: service.service_date, kind: service.kind, people: roster.people, plan: planned })
       : []),
-    [services, service, roster.people],
+    [services, service, roster.people, planned],
   );
 
   // 뒤에서 새로 읽어 온 값으로 갈아 끼운다(stale-while-revalidate)
@@ -621,14 +632,23 @@ export function WorshipView({ onOpenBible } = {}) {
     23505: '그 날짜의 주일 예배 주보가 이미 있어요',
     42501: '주보는 회장·교역자·미디어팀·관리자만 만들 수 있어요',
   }, async () => {
-    const made = await createService(v);
+    // 순서표에 그 주일이 있으면 대표기도 · 헌금봉헌 · 본문을 채운 채로 만든다(사용자 요청 2027-01-01)
+    const year = serviceYear(v.serviceDate);
+    const line = planOf(await fetchServicePlan(year), { onDate: v.serviceDate, kind: v.kind });
+    const people = line ? await fetchRoster(year).then(r => r.people, () => []) : [];
+    const seed = line ? {
+      ...(line.passage ? { passage_ref: line.passage } : {}),
+      roles: PREFILL_ROLES.map(role => worshipPrefillRoles(services || [], { onDate: v.serviceDate, people, plan: line })
+        .find(r => r.role === role) || { role, name: '', personId: null }),
+    } : {};
+    const made = await createService({ ...v, seed });
     setServices(list => [made, ...(list || [])]);
     invalidate();
     // 만들면 목록이 아니라 그 주보의 수정 화면으로 바로 간다(사용자 결정) —
     // 갓 만든 주보는 전부 빈 칸이라 목록으로 돌아갈 이유가 없다
     open(made, { edit: true });
     return true;
-  }), [open, invalidate]);
+  }), [open, invalidate, services]);
 
   const save = useCallback((patch) => attempt('주보 저장', '주보를 저장하지 못했어요', { 42501: NEED_EDIT, PGRST116: GONE }, async () => {
     const row = await saveService(openId, patch);
@@ -1118,7 +1138,7 @@ export function WorshipView({ onOpenBible } = {}) {
       <ServiceDetail
         service={service} people={roster.people} personRoles={roster.roles} rosterReady={readyId === service.id}
         perms={perms} note={note} canWriteNote={canWriteNote}
-        startEditing={editOnOpen} files={files} recentSongs={recentSongs} prefill={prefill}
+        startEditing={editOnOpen} files={files} recentSongs={recentSongs} prefill={prefill} plan={planned} blanks={blanks}
         onUploadFiles={uploadFiles} onRemoveFile={removeFile} onCopyLastCue={copyLastCue}
         cover={covers[service.id] || null} onUploadCover={uploadCover} onRemoveCover={removeCover} onSaveCoverFocus={saveCoverFocus}
         onShareLink={getShareLink}

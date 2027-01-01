@@ -2381,8 +2381,8 @@ const moved = await ev(`(() => ({
 check('순을 옮기면 한쪽에서 빠지고 다른 쪽에 붙는다',
   JSON.stringify(moved.counts) === '[3,4]' && moved.from === false && moved.to === true, JSON.stringify(moved));
 
-await ev(`document.querySelector('[aria-label="조해리 빼기"]').click()`); await sleep(400);
-await ev(`${byText('빼기')}.click()`); await sleep(1000);
+await ev(`document.querySelector('[aria-label="조해리 제외"]').click()`); await sleep(400);
+await ev(`${byText('제외')}.click()`); await sleep(1000);
 const dropped = await ev(`(() => ({
   counts: [...document.querySelectorAll('.sun-row')].map(r => r.querySelectorAll('.sun-member').length),
   stored: ${store('group_members')}.some(m => m.group_id === 'g2' && m.person_id === 'p7'),
@@ -2697,7 +2697,7 @@ await noJump('순 옮기기 목록',
   `document.querySelector('.menu-pick-menu')`);
 // 확인 팝오버·연도 목록은 남의 파일(ConfirmPopover·layout.jsx)이라 자리만 본다 —
 // 그쪽은 이미 '열기 전에 place()'라서 첫 프레임이 제자리다. 우리가 따라간 패턴이다.
-await noJump('빼기 확인 팝오버', `document.querySelector('[aria-label="천진영 빼기"]').click()`, POPOVER, false);
+await noJump('빼기 확인 팝오버', `document.querySelector('[aria-label="천진영 제외"]').click()`, POPOVER, false);
 await noJump('연도 목록', `document.querySelector('.sun-year button').click()`, POPOVER, false);
 await ev(`document.querySelector('.sun-new-open').click()`); await sleep(350);
 await noJump('새 순의 순장 목록',

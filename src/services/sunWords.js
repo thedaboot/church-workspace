@@ -18,4 +18,6 @@ const RULES = [
   [/(?<![가-힣A-Za-z0-9])순원/g, '구성원'],
   [/(?<![가-힣A-Za-z0-9])순으로/g, '나무로'], [/(?<![가-힣A-Za-z0-9])순을/g, '나무를'], [/(?<![가-힣A-Za-z0-9])순이(?![가-힣])/g, '나무가'], [/(?<![가-힣A-Za-z0-9])순(?=의|에서|에|\s|$)/g, '나무'],
 ];
+// 이끄는 사람의 자리 이름 — 2026 '순장' · 2027부터 '숲지기'
+export const leaderWord = (year) => (Number(year) >= NAMU_FROM ? TEAM['순장'] : '순장');
 export const sunText = (text, year) => (Number(year) >= NAMU_FROM ? RULES.reduce((s, [re, to]) => s.replace(re, to), String(text)) : String(text));

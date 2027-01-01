@@ -1116,7 +1116,7 @@ check('상단 집계 전체 n/m', att.total === '전체 1/8', att.total);
 // 전도사님(임성빈 자리의 양민혁)·부장님(그 해 director 조해리)이 **맨 위 두 묶음**이고,
 // 그 둘이 빠지면서 '순 미지정'은 빌 사람이 없어 아예 그려지지 않는다(2026-09-07).
 check('전도사님·부장님 묶음이 순 묶음 위에 선다',
-  att.groups.length === 5 && att.groups[0].includes('전도사님 0/1') && att.groups[1].includes('부장님 · 비전 메이커 0/1')
+  att.groups.length === 5 && att.groups[0].includes('전도사님 0/1') && att.groups[1].includes('부장님 0/1')
   && att.groups[2].includes('꼬순 1/3') && att.groups[3].includes('TT순 0/2')
   // 스티커로 스스로 등록한 '확인 전' 사람은 순이 없다 — 순 안이 아니라 맨 아래 '순 미지정'에 선다(사용자 지적 2026-11-28)
   && att.groups[4].includes('나무 미지정 0/1'), JSON.stringify(att.groups));
@@ -2458,7 +2458,7 @@ const sunjang = await ev(`(() => {
 })()`);
 // 전도사님·부장님 묶음도 남의 순과 같다 — 순장은 자기 순 청년만 만진다(0053)
 check('순장은 자기 순만 누를 수 있고 나머지는 보이되 비활성',
-  JSON.stringify(sunjang) === '[["전도사님",false],["부장님 · 비전 메이커",false],["꼬순",true],["TT순",false],["나무 미지정",false]]', JSON.stringify(sunjang));
+  JSON.stringify(sunjang) === '[["전도사님",false],["부장님",false],["꼬순",true],["TT순",false],["나무 미지정",false]]', JSON.stringify(sunjang));
 
 // **순장도 출석 메모를 남긴다**(사용자 결정 2026-09-06: "출석 메모는 주보를 편집하는
 // 건 아니라고 생각해서"). 잠깐 주보 편집 자격자에게만 세웠던 칸이다 — 저장 자리가 주보
@@ -4384,6 +4384,38 @@ publicView: {
   check('M18 첨부 썸네일: 캐시에서 바로 그려진 사진은 드러냄 없이 · 뼈대 없이', plain(rv?.thumbCached) && rv.thumbCached.skel === 0, JSON.stringify(rv?.thumbCached));
   check('M18 주보 표지: 받은 사진은 위에서 아래로 드러나고 끝나면 뼈대를 걷는다', grew(rv?.coverNew) && rv.coverNew.skel === 0, JSON.stringify(rv?.coverNew));
   check('M18 주보 표지: 캐시에서 바로 그려진 사진은 드러냄 없이', plain(rv?.coverCached) && rv.coverCached.skel === 0, JSON.stringify(rv?.coverCached));
+}
+
+// ── 예배 순서표(구글 시트 · 2027-01-01) — 주보를 만들면 대표기도·본문이 들어가고, 봉헌자는 시트에 적힌 뒤 수정할 때 빈 칸에 들어간다 ──
+// 되돌리기: worshipView create의 seed를 빼면 첫 단정이, worshipDetail draftOf의 blanks를 빼면 둘째가 깨진다.
+{
+  await ev(plant(null));
+  const dt = new Date(Date.now() + 9 * 3600e3); dt.setUTCDate(dt.getUTCDate() + 21 + (7 - dt.getUTCDay()) % 7);
+  const day = dt.toISOString().slice(0, 10);
+  const csv = (giver) => `,날짜,요일,예배 구분,말씀본문,기도순서,봉헌자\n,${day},일,주일예배,요한복음3:16-21,김윤주,${giver}`;
+  const store = (patch) => ev(`(() => { const g = JSON.parse(localStorage.getItem('church_worship_v1')); Object.assign(g, ${JSON.stringify(patch)}); localStorage.setItem('church_worship_v1', JSON.stringify(g)); })()`);
+  await store({ planCsv: csv('') });
+  await send('Page.navigate', { url: `${URL_BASE}/?p=worship` }); await wait('Page.loadEventFired');
+  await waitFor(`!!document.querySelector('.worship-new-open')`);
+  await ev(`document.querySelector('.worship-new-open').click()`); await sleep(300);
+  // 날짜 칸은 달력이라 React 값으로 바로 고른다(달력 자체는 위 5)가 본다)
+  await ev(`(() => { let f = Object.entries(document.querySelector('.worship-new-date button')).find(([k]) => k.startsWith('__reactFiber'))[1];
+    while (f && !(f.memoizedProps?.onChange && 'value' in f.memoizedProps)) f = f.return; f.memoizedProps.onChange(${JSON.stringify(day)}); })()`);
+  await sleep(200);
+  await ev(`document.querySelector('.worship-new-make').click()`); await sleep(1500);
+  const saved = () => ev(`(() => { const s = JSON.parse(localStorage.getItem('church_worship_v1')).services.find(x => x.service_date === ${JSON.stringify(day)}); return s && { ref: s.passage_ref, roles: s.roles.map(r => [r.role, r.name]) }; })()`);
+  const m1 = await saved();
+  check('순서표가 있는 주일의 주보를 만들면 대표기도·본문이 채워진다(봉헌자 칸은 빈 채로)',
+    JSON.stringify(m1) === '{"ref":"요한복음 3:16-21","roles":[["대표기도","김윤주"],["헌금봉헌",""]]}', JSON.stringify(m1));
+  await store({ planCsv: csv('조해리') });
+  await send('Page.navigate', { url: `${URL_BASE}/?p=worship` }); await wait('Page.loadEventFired');
+  await waitFor(`!!document.querySelector('.worship-drafts-open')`); await ev(`document.querySelector('.worship-drafts-open').click()`); await sleep(400);
+  await ev(`(() => { const d = ${JSON.stringify(`${+day.slice(5, 7)}월 ${+day.slice(8)}일`)}; ([...document.querySelectorAll('.worship-card')].find(x => x.textContent.includes(d)) || {}).click?.(); })()`);
+  await waitFor(`!!document.querySelector('.worship-detail')`); await sleep(1200);
+  await ev(`${byText('수정')}?.click()`); await sleep(2500);
+  const m2 = await saved();
+  check('봉헌자가 나중에 적히면 수정할 때 빈 칸에 들어가고 저장된다', JSON.stringify(m2?.roles) === '[["대표기도","김윤주"],["헌금봉헌","조해리"]]', JSON.stringify(m2));
+  await ev(`localStorage.removeItem('church_worship_v1')`);
 }
 
 check('콘솔 오류 0', logs.length === 0, logs.slice(0, 3).join(' / '));

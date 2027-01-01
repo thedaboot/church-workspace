@@ -586,7 +586,7 @@ function CoverTools({ cover, busy = false, onPick, onPosition, onRemove }) {
 // ── 상세 ─────────────────────────────────────────────────────────────────────
 export function ServiceDetail({
   service, people = [], personRoles = [], rosterReady = true, perms = {}, note = null, canWriteNote = false, startEditing = false,
-  files = [], recentSongs = [], prefill = [], onBack, onSave, onPublish, onDelete, onSaveNote, onOpenAttendance, onOpenBible,
+  files = [], recentSongs = [], prefill = [], plan = null, blanks = null, onBack, onSave, onPublish, onDelete, onSaveNote, onOpenAttendance, onOpenBible,
   onPullPlaylist, onLookupTitle, onShareNote, onUploadFiles, onRemoveFile, onAddToCalendar, onAddAllToCalendar = null, focusNote = false, onCopyLastCue = null,
   cover = null, onUploadCover, onRemoveCover, onSaveCoverFocus, onShareLink = null,
 }) {
@@ -653,10 +653,13 @@ export function ServiceDetail({
   const draftOf = (s) => {
     const had = Array.isArray(s?.roles) ? s.roles : [];
     const seed = had.length === 0 ? (prefill || []) : [];
-    setSeeded(seed);
+    // '지난 주보' 표시는 광고에서 온 이름에만 — 순서표(plan)에서 온 이름은 빼고, 갓 만든 주보는 이미 저장된 줄에도 붙인다
+    setSeeded(had.length === 0 || startEditing ? (prefill || []).filter(r => plan?.names[r.role] !== r.name) : []);
+    // 예배 순서표로 빈 칸을 채웠으면 저절로 저장한다(worship.fillBlanks)
+    if (blanks || (plan && seed.length)) dirty.current = true;
     return {
-      ...s,
-      roles: had.length === 0 ? seed.map(r => ({ ...r })) : had,
+      ...s, ...blanks,
+      roles: had.length === 0 ? seed.map(r => ({ ...r })) : (blanks?.roles || had),
       songs: Array.isArray(s?.songs) ? s.songs : [],
       notices: Array.isArray(s?.notices) ? s.notices : [],
     };
@@ -706,7 +709,7 @@ export function ServiceDetail({
 
   // 수정으로 들어간다 — 머리줄 '수정'과 빈 탭의 '수정'(시안 E9)이 같은 길이다. 빈 탭에서 누르면 **그 탭을 연 채**다.
   const startEdit = (tabId = null) => {
-    dirty.current = false; setSaveState(''); setDraft(draftOf(service));
+    dirty.current = false; setSaveState(''); setDraft(draftOf(service));   // draftOf가 dirty를 켤 수 있다 — 차례를 지킨다
     if (tabId) setTab(tabId);
   };
   // 빈 탭의 '수정'은 편집할 수 있는 사람에게만, 보기일 때만 선다

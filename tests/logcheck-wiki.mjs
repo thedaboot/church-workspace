@@ -508,11 +508,11 @@ const askSource = () => ['../api/_wikiAsk.js', '../api/_wiki/evidence.js'].map(f
   assert.ok(!/\d{4}|살/.test(W.birthdayAnswer(10, [{ call: 'A 형제', mmdd: '10-12' }])), '연도·나이 없음');
   // 바뀌는 칩 — 15개(순이 없으면 14) · 처음 셋은 다른 갈래 · 한 칸씩 돌아가며 겹치지 않게
   const pool = W.chipPool({ cueDate: '2026-10-04', sun: 'TT순' });
-  assert.strictEqual(pool.length, 15);
-  assert.strictEqual(W.chipPool({ cueDate: '2026-10-04' }).length, 14, '순이 없으면 그 칩을 뺀다');
+  assert.strictEqual(pool.length, 16);
+  assert.strictEqual(W.chipPool({ cueDate: '2026-10-04' }).length, 15, '순이 없으면 그 칩을 뺀다');
   assert.deepStrictEqual(pool.slice(0, 3), ['찬양 인도자는 누가 하고 있나요?', '10월 4일 예배 큐시트는 어디에 있나요?', '다음 월례회는 언제 하나요?']);
   for (const c of ['찬양팀에는 누가 있나요?', '이번 달에 생일자는 누가 있나요?', '지난 주일 TT순에는 누가 왔나요?', '지난 주 설교 본문은 어디인가요?', '예배 콘티는 언제 나오나요?', '오늘 매일 성경 QT 본문은 어디인가요?',
-    '가을 체육대회는 언제, 어디서 하나요?', '더다붓해지는 양육 2기는 어디까지 진행되었나요?', '믿음샘 양육은 어떻게 하나요?', '엔지니어팀은 어떤 역할을 하나요?', '나무모임 장소는 어디인가요?', '주보는 어디에서 볼 수 있나요?']) assert.ok(pool.includes(c), c);
+    '가을 체육대회는 언제, 어디서 하나요?', '더다붓해지는 양육 2기는 어디까지 진행되었나요?', '믿음샘 양육은 어떻게 하나요?', '엔지니어팀은 어떤 역할을 하나요?', '나무모임 장소는 어디인가요?', '주보는 어디에서 볼 수 있나요?', '순원은 2027년에 뭐라고 불리나요?']) assert.ok(pool.includes(c), c);
   let r = { slots: [0, 1, 2], turn: 0, next: 3 };
   const seen = new Set(r.slots);
   for (let k = 0; k < 30; k++) {
@@ -522,7 +522,7 @@ const askSource = () => ['../api/_wikiAsk.js', '../api/_wiki/evidence.js'].map(f
     assert.strictEqual(r.slots.filter((x, i) => x !== before[i]).length, 1, '한 번에 한 칸');
     r.slots.forEach(x => seen.add(x));
   }
-  assert.strictEqual(seen.size, 15, '칩 15개가 다 돈다');
+  assert.strictEqual(seen.size, 16, '칩 16개가 다 돈다');
   // 칩 수가 바뀐 뒤(순 칩이 늦게 들어온다) 다음 번호가 보이는 칩과 같으면 건너뛴다
   assert.deepStrictEqual(W.rotateChips({ slots: [5, 0, 1], turn: 0, next: 0 }, 15).slots, [2, 0, 1]);
   for (const size of [14, 4, 5]) {   // 순 칩이 없을 때(14) · 적을 때도 보이는 칩은 겹치지 않는다
@@ -1225,12 +1225,15 @@ const askSource = () => ['../api/_wikiAsk.js', '../api/_wiki/evidence.js'].map(f
   // ── C. 사람 줄 — 순장(groups) · 비전 메이커 · 내년 직분 ──
   const ros = await A.loadRoster(fakeDb(people), 2026);
   assert.deepStrictEqual(ros.suns, [{ name: '노준석', sun: 'TT순' }, { name: '천진영', sun: '콩순' }, { name: '김윤주', sun: '' }], '순장 줄 — 천진영(콩순)은 role_note가 비어도 · 순 차례 · role_note 순장과 겹치지 않게 · 리더순장은 아니다');
-  assert.deepStrictEqual(ros.staff, [{ name: '김우한', label: '비전 메이커', call: '김우한 집사님' }], '비전 메이커는 계정이 없어도 · 김우한 집사님');
+  assert.deepStrictEqual(ros.staff, [{ name: '김우한', label: '비전 메이커', leader: false, call: '김우한 집사님' }], '비전 메이커는 계정이 없어도 · 김우한 집사님');
   assert.deepStrictEqual(ros.next, [{ name: '정민경', label: '회장' }], '내년 직분');
   assert.strictEqual(ros.members.find(m => m.name === '정민경').office, '리더순장', '올해 직분은 올해 것(내년 회장과 섞이지 않는다)');
   const pl = A.peopleLines(ros, '');
   assert.ok(pl.includes('올해(2026년) 순장 3명은 노준석(TT순), 천진영(콩순), 김윤주이에요.'), pl.join('\n'));
-  assert.ok(pl.includes('김우한 집사님은 청년부 비전 메이커(간사)예요. 청년이나 교역자가 아니고 임원진도 아니에요.'));
+  assert.ok(pl.includes('김우한 집사님은 청년부 비전 메이커예요. 청년이나 교역자가 아니고 임원진도 아니에요.'));
+  // 간사(0129)는 비전 메이커와 다른 새 직책 — 리더진이라고 적는다
+  assert.ok(A.peopleLines({ ...ros, staff: [{ name: '박한나', label: '간사', leader: true, call: '박한나 집사님' }] }, '').includes('박한나 집사님은 청년부 간사이고 리더진이에요. 청년이나 교역자가 아니고 임원진도 아니에요.'));
+  assert.strictEqual(A.officeOf('', ['coordinator']), '집사');
   assert.ok(pl.includes('내년(2027년) 직분이 정해진 사람은 정민경(2027 회장)이에요.'));
   assert.ok(pl.find(l => l.startsWith('한 사람을 부를 때는')).endsWith('김우한 집사님처럼 불러요.'), '부를 때 줄에 집사님');
   assert.ok(!A.peopleLines(ros, '찬양팀 누구야?').some(l => /순장 \d명|비전 메이커|내년/.test(l)), '팀을 물으면 팀 줄만');

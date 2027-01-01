@@ -67,7 +67,7 @@ await open('?qr=1', { flow: 'choose' });
   await ev(`(() => { const i = document.querySelector('#checkin-name'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(i, '김민준'); i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
   await ev(`document.querySelector('form[data-checkin] button[type=submit]').click()`); await sleep(400);
   const t1 = await text();
-  check('같은 이름 둘이면 순으로 고른다', t1.includes('김민준 님, 어느 나무세요?') && t1.includes('콩순') && t1.includes('선착순'), t1.slice(0, 120));
+  check('같은 이름 둘이면 순으로 고른다', t1.includes('김민준 님, 어느 나무신가요?') && t1.includes('콩순') && t1.includes('선착순'), t1.slice(0, 120));
   await ev(`[...document.querySelectorAll('[data-checkin=choose] button')].find(b => b.textContent === '선착순').click()`); await sleep(400);
   const posts = await ev('window.__posts'); const mem = JSON.parse(await ev(`localStorage.getItem('daboot_checkin_v1')`));
   check('고른 사람으로 출석 · qr · 폰이 기억', posts.at(-1).personId === 'p-k2' && posts.at(-1).via === 'qr' && mem.personId === 'p-k2', JSON.stringify({ posts, mem }));

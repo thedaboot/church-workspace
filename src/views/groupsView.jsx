@@ -742,7 +742,7 @@ export function GroupsView() {
     `${person.name}님은 ${sunText('이미 그 순의 순원이에요', group.year)}`), [runSunOp]);
 
   const dropSunMember = useCallback((group, person) => runSunOp({ from: group.id, personId: person.id },
-    sunText('순원을 빼지 못했어요', group.year), () => removeMember(group.id, person.id), `${person.name}님을 ${sunText('순에서', group.year)} 뺐어요`), [runSunOp]);
+    sunText('순원을 제외하지 못했어요', group.year), () => removeMember(group.id, person.id), `${person.name}님을 ${sunText('순에서', group.year)} 제외했어요`), [runSunOp]);
 
   // ── QR·알림으로 들어온 자리 ───────────────────────────────────────────────
   // `/?p=groups&g=<소모임 id>`면 그 소모임 상세를 열고, `&apply=1`이면 신청까지 한다.

@@ -12,7 +12,7 @@ import { TEAM_CHIP_ROW } from '../views/viewParts.jsx';
 import { objectParticle } from '../services/errorText.js';
 import {
   ROLE_LABEL, roleName, PASTOR_LABEL, GENDERS, GENDER_LABEL, TEAM_LEAD_LABEL, teamLeadLabel,
-  parseBirthday, searchPeople, accountLinkState, sunNames, rolesByPerson, personBadges, teamLeadOf,
+  parseBirthday, searchPeople, accountLinkState, sunSeats, rolesByPerson, personBadges, teamLeadOf,
   NEWCOMER_LABEL, newcomerShown, kstToday, PENDING_LABEL, pendingLine,
 } from '../services/roster.js';
 
@@ -437,7 +437,7 @@ function EditPanel({ person, linked, link, roleSet, team, year, busy, on }) {
             검사가 엉뚱한 칩을 눌러 깨졌다 — 칩은 도로 뺐지만 이 표는 남긴다(글자로 찾는
             검사는 같은 이름이 하나만 있다는 가정에 기대고, 그 가정은 또 깨진다). */}
         {/* 묶음 다섯(services/handover.js ROLE_GROUPS · 시안 2026-10-16): 교역자 | 부장 | 회장·총무·리더순장(·리더팀장)
-            | 팀장 | 비전 메이커 — 사이에 가는 세로선. 리더팀장은 2027부터 안 선다(그 해 줄이 있는 사람만 남는다).
+            | 팀장 | 비전 메이커(2026까지) · 간사(2027부터) — 사이에 가는 세로선. 리더팀장은 2027부터 안 선다(그 해 줄이 있는 사람만 남는다).
             교역자만 연도와 무관한 명단 속성이다(people.is_pastor). 팀장은 people_roles team_lead + team(0107). */}
         <FadeRow data-roles className={`${TEAM_CHIP_ROW} py-0.5`}>
           {rolesOffered(year, roleSet).map((group, gi) => {
@@ -470,7 +470,7 @@ function PersonRow({ person, linked, sun, badges, open, busy, right, children, d
   const meta = person.pending_via ? [pendingLine(person)] : [];
   const bday = person.pending_via ? '' : birthdayLabel(person.birthday);
   if (bday) meta.push(bday);
-  // 생일 다음은 소속 한 줄(config.teamLine — 대표 소속 → 나머지 팀 → 순 이름 순장/순원 · 사용자 결정 2026-10-19)
+  // 생일 다음은 소속 한 줄(config.teamLine — 대표 소속 → 나머지 팀 → 그 해 순·나무 자리 · 사용자 결정 2026-10-19)
   const line = person.pending_via ? [] : teamLine(person.teams, { sun });
   const sunPart = sun ? line.pop() : null;
   meta.push(...line);
@@ -553,7 +553,7 @@ export function RosterPanel({
   const badgesOf = (p, roleSet) => [...(p.pending_via ? [PENDING_LABEL] : []), ...personBadges(p, roleSet, { year,
     team: teamMap.get(p.id), graduate: !!graduates?.has(p.id), newcomer: !p.removed_at && newcomerShown(p.newcomer_at),
   })];
-  const sunMap = useMemo(() => sunNames(suns, groupMembers), [suns, groupMembers]);
+  const sunMap = useMemo(() => sunSeats(suns, groupMembers, year), [suns, groupMembers, year]);
   const profileById = useMemo(() => new Map((profiles || []).map(p => [p.id, p])), [profiles]);
   const link = useMemo(
     () => accountLinkState({ profiles, people, ready: profilesReady }),
@@ -641,7 +641,7 @@ export function RosterPanel({
         ) : undefined;
         return (
           <PersonRow key={p.id} person={p} linked={profileById.get(p.profile_id)}
-            sun={(sunMap.get(p.id) || []).join(', ')} badges={badgesOf(p, roleSet)} right={pendingRight}
+            sun={sunMap.get(p.id) || ''} badges={badgesOf(p, roleSet)} right={pendingRight}
             open={open} busy={!!busy[p.id]} delay={rowDelay(i, stagger)} onOpen={() => setOpenId(open ? null : p.id)}>
             {mergeFor === p.id && (
               <MergePicker person={p} people={here} busy={!!busy[p.id]} onClose={() => setMergeFor(null)}
@@ -660,7 +660,7 @@ export function RosterPanel({
           <Head title="환송한 사람" count={shownGone.length} />
           {shownGone.map((p, i) => (
             <PersonRow key={p.id} person={p} linked={profileById.get(p.profile_id)}
-              sun={(sunMap.get(p.id) || []).join(', ')} badges={badgesOf(p, roleMap.get(p.id) || new Set())}
+              sun={sunMap.get(p.id) || ''} badges={badgesOf(p, roleMap.get(p.id) || new Set())}
               busy={!!busy[p.id]} delay={rowDelay(i, stagger)} right={
                 <button type="button" className={`${BTN_QUIET} shrink-0`} disabled={!!busy[p.id]}
                   onClick={() => on.remove?.(p, false)}>
