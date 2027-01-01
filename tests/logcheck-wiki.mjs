@@ -571,7 +571,7 @@ const askSource = () => ['../api/_wikiAsk.js', '../api/_wiki/evidence.js'].map(f
   assert.ok(pos('terms') < g.position && g.position < 3, '자주 쓰는 말 다음 · 자주 묻는 질문(3) 앞');
   assert.ok(wikiBuildSrc().includes("title: '아직 답하지 못한 질문', kind: 'auto', position: 3,"), "'아직 답하지 못한 질문'(id faq)은 사용법 뒤");
   assert.deepStrictEqual(g.blocks.map(b => b.title), ['화면 둘러보기', '가입과 승인', '주보 보기', 'QT 나눔', '업무 만들기와 담당 지정', '내 달력', '알림 켜기',
-    '3줄 요약', 'AI 문맥 다듬기', '순모임 가이드', '성경 본문 AI 검색', '관련된 업무 내용', '다붓이에게 물어보기', '위키']);
+    '3줄 요약', 'AI 문맥 다듬기', '나무모임 가이드', '성경 본문 AI 검색', '관련된 업무 내용', '다붓이에게 물어보기', '위키']);
   const lines = g.blocks.flatMap(b => b.items);
   assert.strictEqual(new Set(lines.map(it => it.key)).size, lines.length, '줄 열쇠가 겹치지 않는다');
   for (const b of g.blocks) assert.ok(b.type === 'list' && b.items.length >= 2 && b.items.length <= 5, `${b.title}: 목록 두 줄에서 다섯 줄`);
