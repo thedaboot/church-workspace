@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { Pencil, Trash2, Heart, ThumbsUp, Check, Pin, PinOff, CircleCheck, CircleDashed, Ellipsis, ChevronDown } from 'lucide-react';
+import { Angry, Pencil, Trash2, Heart, ThumbsUp, Check, Pin, PinOff, CircleCheck, CircleDashed, Ellipsis, ChevronDown } from 'lucide-react';
 import { formatDate, isMobileViewport, imeComposing, coarsePointer } from '../utils.js';
 import { prefersReducedMotion } from '../hooks/useReducedMotion.js';
 import { Avatar } from '../components/Avatar.jsx';
@@ -33,17 +33,18 @@ import { Fold } from '../components/Fold.jsx';
 // ============================================================================
 
 // ── 댓글 반응 (0032) ────────────────────────────────────────────────────────
-// 세 종류뿐이고 **이모지가 아니라 lucide 아이콘**이다(§4.2 — 이모지 아이콘 금지).
+// 네 종류뿐이고(화나요는 0130 · 사용자 요청 2027-01-02) **이모지가 아니라 lucide 아이콘**이다(§4.2 — 이모지 아이콘 금지).
 // 색은 토큰만 쓴다(Tailwind 기본 팔레트는 다크 모드에서 그대로 튄다 — §8).
 // 문구는 담백하게: 화면에 '따봉' 같은 말을 쓰지 않는다.
 // 라벨(2026-08-30 사용자 지적): 하트는 **'좋아요'** 다 — 모달 머리줄이 "하트 1명"으로
 // 떴는데 "좋아요 1명"을 기대했다. 그래서 thumbsup은 겹치지 않게 **'최고'** 로 옮겼다.
 // fill: 눌렀을 때 속을 채우는 아이콘. **체크는 채우지 않는다** — 선으로만 그린 모양이라
-// 채우면 갈고리가 뭉개져 딴 도형처럼 보인다(실제로 그렇게 보였다).
+// 채우면 갈고리가 뭉개져 딴 도형처럼 보인다(실제로 그렇게 보였다). 얼굴도 채우면 눈·입이 사라진다.
 const REACTIONS = [
   { kind: 'heart', Icon: Heart, label: '좋아요', fill: true, on: 'bg-tag-red text-tag-red-fg border-tag-red' },
   { kind: 'thumbsup', Icon: ThumbsUp, label: '최고', fill: true, on: 'bg-tag-blue text-tag-blue-fg border-tag-blue' },
   { kind: 'check', Icon: Check, label: '확인', fill: false, on: 'bg-tag-green text-tag-green-fg border-tag-green' },
+  { kind: 'angry', Icon: Angry, label: '화나요', fill: false, on: 'bg-tag-orange text-tag-orange-fg border-tag-orange' },
 ];
 const reactionMeta = (kind) => REACTIONS.find(r => r.kind === kind) || REACTIONS[0];
 
