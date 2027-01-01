@@ -125,7 +125,7 @@ export const teamPaint = (teams = [], strong = false) => {
 // 대표 소속은 primary(계정의 대표 팀)가 있으면 그것, 없으면 teams의 첫 팀(설정·명단이 고른 차례 그대로 저장한다 — 0111).
 // 순 자리 글자(sun · roster.sunSeats '꼬순 순장' · '수빈나무 숲지기' · 구성원은 이름만)를 주면 소속의 순장·순원 대신 그 글자만 선다. 명단의 생일은 이 줄 앞에 그대로 선다(부르는 쪽).
 const SUN_TAGS = ['순장', '순원'];
-export const teamLine = (teams = [], { primary = '', sun = null } = {}) => {
+export const teamLine = (teams = [], { primary = '', sun = null, leadSun = false } = {}) => {
   const order = Object.keys(CONFIG.TEAMS);
   const at = (t) => { const i = order.indexOf(t); return i < 0 ? order.length : i; };
   const list = [...new Set((teams || []).filter(Boolean))];
@@ -133,7 +133,8 @@ export const teamLine = (teams = [], { primary = '', sun = null } = {}) => {
   const head = primary && plain.includes(primary) ? primary : plain[0];
   const rest = plain.filter(t => t !== head).sort((a, b) => at(a) - at(b));
   // sun이 ''이면 그 해에 순·나무가 없는 사람이다 — 소속에 남은 '순장'으로 자리를 지어내지 않는다
-  const sunPart = sun ?? teamName(list.find(t => SUN_TAGS.includes(t)));
+  // leadSun: 올해 숲장(people_roles lead_sunjang · cloudSync) — 소속에는 '순장'으로 적혀 있어도 숲지기가 아니라 숲장이다(사용자 2027-01-01)
+  const sunPart = leadSun ? '숲장' : sun ?? teamName(list.find(t => SUN_TAGS.includes(t)));
   return [head, ...rest, sunPart].filter(Boolean);
 };
 

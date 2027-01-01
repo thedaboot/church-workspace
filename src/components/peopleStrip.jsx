@@ -151,7 +151,7 @@ export function MembersModal({ members, myName, onClose }) {
                       색은 첫 팀(대표) 것 하나만: 글자마다 딴 색이면 태그 잔치가 된다 */}
                   {(m.teams?.length || m.team) && (
                     <span className="block text-[11px] truncate" style={{ color: teamColor((m.teams?.[0]) || m.team) }}>
-                      {teamLine(m.teams?.length ? m.teams : [m.team], { primary: m.team }).join(' · ')}
+                      {teamLine(m.teams?.length ? m.teams : [m.team], { primary: m.team, leadSun: m.leadSun }).join(' · ')}
                     </span>
                   )}
                 </span>

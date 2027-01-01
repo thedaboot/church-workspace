@@ -237,7 +237,7 @@ function ViewersPicker({ project, onSet, big = false, foot = null }) {
                 className={`w-full flex items-center gap-2.5 px-1.5 rounded-md hover:bg-surface-hover text-left ${row}`}>
                 <Avatar name={p.name} className={`flex ${face}`} />
                 <span className="font-semibold text-fg truncate">{p.name}</span>
-                <span className="flex-1 min-w-0 truncate text-[11px] text-fg-muted">{teamLine(p.teams, { primary: p.team }).join(' · ')}</span>
+                <span className="flex-1 min-w-0 truncate text-[11px] text-fg-muted">{teamLine(p.teams, { primary: p.team, leadSun: p.leadSun }).join(' · ')}</span>
                 <Plus size={14} className="shrink-0 text-accent-text" aria-hidden />
               </button>
             ))

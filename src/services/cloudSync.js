@@ -593,7 +593,8 @@ export async function loadCloudState() {
     ? { name: shownProfile.display_name || '', team: primaryTeam || allTeams[0] || '', teams: allTeams,
         avatarUrl: httpsImage(shownProfile.avatar_url || ''),
         // 올해 내가 이끄는 팀(0107) — 설정 소속 칩이 명단과 같은 겹침 막기를 쓴다(handover.blockedSeats)
-        ledTeam: leads?.byProfile.get(shownProfile.id) || null }
+        ledTeam: leads?.byProfile.get(shownProfile.id) || null,
+        leadSun: !!leads?.leadSun.has(shownProfile.id) }
     : { name: '', team: '', teams: [] };
 
   // 대시보드가 사람을 세우려면 프로필 목록이 화면까지 와야 한다(0019의 생일·다녀간 시각).
@@ -631,6 +632,7 @@ export async function loadCloudState() {
         // 팀장은 그해 people_roles가 원본이다(0107) — 팀장 줄이 있는 해면 role_note의 'OO팀장' 낱말 대신 그 줄(aiPeople.withTeamLead)
         role: withTeamLead(p.role_note, { team: leads?.byProfile.get(p.id) || null, yearHasLeads: !!leads?.any, leadTeams: LEAD_TEAM_NAMES }),
         team: primary,
+        leadSun: !!leads?.leadSun.has(p.id),
         // 대표 팀이 먼저 오게 — 그래야 목록의 첫 팀이 아바타 색 규칙과 어긋나지 않는다
         teams: [...new Set([primary, ...(teamsByProfile.get(p.id) || [])].filter(Boolean))],
       };
@@ -656,12 +658,14 @@ const LEAD_TEAM_NAMES = Object.keys(CONFIG.TEAMS).filter(t => t.endsWith('팀'))
 async function loadTeamLeads() {
   if (!supabase) return null;
   const year = Number(new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 4));
-  const { data, error } = await supabase.from('people_roles').select('team, people!inner(profile_id)')
-    .eq('year', year).eq('role', 'team_lead');
+  const { data, error } = await supabase.from('people_roles').select('role, team, people!inner(profile_id)')
+    .eq('year', year).in('role', ['team_lead', 'lead_sunjang']);
   if (error) throw error;
   const byProfile = new Map();
   for (const r of data || []) if (r.people?.profile_id && r.team) byProfile.set(r.people.profile_id, r.team);
-  return { any: (data || []).length > 0, byProfile };
+  // leadSun: 올해 숲장의 계정 — 소속 줄이 '숲지기' 대신 '숲장'으로 적는다(config.teamLine)
+  const leadSun = new Set((data || []).filter(r => r.role === 'lead_sunjang').map(r => r.people?.profile_id));
+  return { any: (data || []).some(r => r.role === 'team_lead'), byProfile, leadSun };
 }
 
 // 활동 한 건 → 피드 줄. 카드 제목은 여기서 붙이지 않는다 — 스토어의 tasks가 이미 알고,

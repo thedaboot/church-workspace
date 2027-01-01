@@ -541,6 +541,7 @@ import { loadSource, readSplit, readSrc } from './_load.mjs';
     assert.deepStrictEqual(olds.map(s => sunText(s, 2027)), ['숲장', '새 나무의 숲지기', '구성원 추가', '나무를 만들지 못했어요', '2027년에 같은 이름의 나무가 이미 있어요', '이미 그 나무의 구성원이에요', '숲지기로', '먼저 이 나무로 구성원 추가', '꼬순을 만들었어요', 'TT순의 자리', '선착순']);
     assert.deepStrictEqual(olds.map(s => sunText(s, 2026)), olds, '2026년 기록은 옛 말 그대로');
   }
+  assert.deepStrictEqual([teamLine(['순장'], { leadSun: true }), teamLine(['찬양팀', '순장'], { leadSun: false })], [['숲장'], ['찬양팀', '숲지기']], '올해 숲장은 숲지기가 아니라 숲장');
   assert.deepStrictEqual(teamLine([], { sun: '고구마순' }), ['고구마순'], '소속이 없어도 순 이름');
 
   // 설명 문장(목업 문구 그대로)
