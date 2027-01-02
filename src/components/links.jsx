@@ -103,6 +103,7 @@ function LinkPwFields({ link, busy, onSave }) {
 }
 
 // ── 프로젝트 헤더의 링크 한 칸 ──────────────────────────────────────────────
+// 모양은 보드의 상시 칩(boards.OngoingChip)과 한 벌이다 — 11px 글자만 있던 때는 링크가 있는지 잘 안 보였다(사용자 요청 2027-01-02).
 // 여는 규칙·잠금 규칙은 위 useLinkAccess에 있다. 이 칩은 메타 줄에 한 줄로 서므로
 // 비밀번호 칸을 줄 아래에 붙일 자리가 없어 포털 팝오버로 띄운다.
 const LINK_POP_W = 268;
@@ -131,14 +132,14 @@ export function PinnedLinkChip({ link, canLock, onRemove, onSetPw }) {
   }, [pane]);
 
   return (
-    <span ref={rootRef} className="group/link inline-flex items-center gap-1 shrink-0">
+    <span ref={rootRef} data-link-chip="" className="group/link inline-flex items-center gap-1 shrink-0 max-w-full pr-2 rounded-full border border-line bg-surface hover:bg-surface-hover transition-colors">
       {/* 아는 서비스면 이름 앞에 글자만 한 표시가 붙는다(linkIcons.jsx). 구글 문서는
           종류 표시를 대신 붙인다 — 그 표시가 "앱 안에서 열린다"는 신호다. */}
-      {/* gap은 공백 한 칸만큼(11px 글자에서 5px) — 3px로 붙였더니 표시가
-          글자에 눌어붙어 보였다 */}
+      {/* 안쪽 여백은 앵커가 갖는다 — 글자 둘레를 눌러도 열린다 */}
       <a ref={anchorRef} href={link.url} target="_blank" rel="noreferrer" onClick={acc.onLinkClick}
-        className="inline-flex items-center gap-[5px] text-[11px] font-semibold text-accent-text hover:underline whitespace-nowrap">
-        {kind ? <DocKindIcon kind={kind} size={11} /> : <LinkIcon url={link.url} />}{link.title}
+        title={link.title}
+        className="inline-flex min-w-0 items-center gap-1.5 pl-2.5 py-[3px] text-[12px] font-semibold text-fg tracking-[-0.1px]">
+        {kind ? <DocKindIcon kind={kind} size={12} /> : <LinkIcon url={link.url} size={12} />}<span className="truncate">{link.title}</span>
       </a>
       {locked && <Lock size={12} className="shrink-0 text-fg-faint" aria-label="비밀번호가 걸린 링크" />}
       {/* 자물쇠·X는 마우스 데스크톱에서만 hover로 드러난다(pointer-fine) — 아이패드처럼 md 이상인

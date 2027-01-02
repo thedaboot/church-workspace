@@ -351,7 +351,7 @@ function OngoingChip({ task, onTaskClick }) {
     <div
       ref={setRefs} {...attributes} {...listeners}
       onClick={() => onTaskClick(task)} data-ongoing-chip={task.id} title={task.title}
-      className={`ongoing-chip inline-flex max-w-full min-w-0 items-center gap-1.5 pl-2.5 py-[3px] rounded-full border border-line bg-surface cursor-grab active:cursor-grabbing hover:bg-surface-hover transition-colors ${task.assignees.length ? 'pr-1' : 'pr-2.5'} ${isDragging ? 'opacity-40' : ''} ${isOver && !isDragging ? 'shadow-[inset_2px_0_0_0_var(--app-accent)]' : ''}`}
+      className={`ongoing-chip inline-flex shrink-0 max-w-[85%] md:shrink md:max-w-full min-w-0 items-center gap-1.5 pl-2.5 py-[3px] rounded-full border border-line bg-surface cursor-grab active:cursor-grabbing hover:bg-surface-hover transition-colors ${task.assignees.length ? 'pr-1' : 'pr-2.5'} ${isDragging ? 'opacity-40' : ''} ${isOver && !isDragging ? 'shadow-[inset_2px_0_0_0_var(--app-accent)]' : ''}`}
     >
       <OngoingChipInner task={task} />
     </div>
@@ -372,19 +372,22 @@ function OngoingChipInner({ task }) {
     </>
   );
 }
-// 줄 전체가 드롭 대상이다. 폰에서도 가로로 넘치지 않게 칩이 줄을 바꾼다(flex-wrap).
+// 줄 전체가 드롭 대상이다. 폰은 한 줄 — 머리(`상시 N`)는 제자리에 두고 칩만 옆으로 민다(사용자 요청 2027-01-02 · 셋만 돼도 두 줄이었다).
+// md부터는 미는 칸이 사라지고(contents) 예전처럼 줄을 바꾼다.
 function OngoingRow({ tasks, dragging, onTaskClick }) {
   const { setNodeRef, isOver } = useDroppable({ id: ONGOING_DROP });
   return (
     <div
       ref={setNodeRef} data-ongoing-row=""
-      className={`shrink-0 flex flex-wrap items-center gap-1.5 mb-3 p-1 -m-1 rounded-md transition-colors duration-150 ${isOver ? 'bg-accent-weak/70 outline outline-1 outline-dashed outline-accent' : dragging ? 'outline outline-1 outline-dashed outline-line' : ''}`}
+      className={`shrink-0 flex md:flex-wrap items-center gap-1.5 mb-3 p-1 -m-1 rounded-md transition-colors duration-150 ${isOver ? 'bg-accent-weak/70 outline outline-1 outline-dashed outline-accent' : dragging ? 'outline outline-1 outline-dashed outline-line' : ''}`}
     >
       <span className="shrink-0 inline-flex items-center gap-1 px-2 py-[3px] rounded-full text-[11px] font-bold tabular-nums"
         style={{ background: 'var(--app-tag-purple)', color: 'var(--app-tag-purple-fg)' }}>
         {ONGOING} {tasks.length}
       </span>
-      {tasks.map(t => <OngoingChip key={t.id} task={t} onTaskClick={onTaskClick} />)}
+      <FadeRow className="flex flex-1 min-w-0 items-center gap-1.5 overflow-x-auto scrollbar-hide x-scroll-lock md:contents">
+        {tasks.map(t => <OngoingChip key={t.id} task={t} onTaskClick={onTaskClick} />)}
+      </FadeRow>
     </div>
   );
 }

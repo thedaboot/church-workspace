@@ -18,6 +18,7 @@ import { ShareButton } from '../components/ShareButton.jsx';
 import { docEmbedKind } from '../components/DocEmbed.jsx';
 import { makeViewPw } from '../services/viewPw.js';
 import { ConfirmPopover } from '../components/ConfirmPopover.jsx';
+import { FadeRow } from '../hooks/useEdgeFade.js';
 import { PinnedLinkChip, LinkAddPopover } from '../components/links.jsx';
 import { Segmented } from '../components/segmented.jsx';
 import { showToast } from '../components/Toast.jsx';
@@ -241,7 +242,7 @@ export const ProjectView = React.memo(function ProjectView({ projectId, onTaskCl
               칸 폭은 내용만큼만 잡되(flex-initial) 좁으면 줄어들어 링크가 스크롤된다 —
               flex-1로 두면 링크가 없을 때도 칸이 늘어나 '+ 참고 링크'가 오른쪽으로 날아간다. */}
           <div className="flex items-center gap-[7px] min-w-0 md:contents">
-          <div className="flex items-center gap-[7px] flex-nowrap min-w-0 overflow-x-auto scrollbar-hide x-scroll-lock md:flex-none md:flex-wrap md:overflow-x-visible">
+          <FadeRow className="flex items-center gap-1.5 flex-nowrap min-w-0 overflow-x-auto scrollbar-hide x-scroll-lock md:flex-none md:flex-wrap md:overflow-x-visible">
             {project.pinnedLinks?.map(l => (
               <PinnedLinkChip
                 key={l.id} link={l}
@@ -252,7 +253,7 @@ export const ProjectView = React.memo(function ProjectView({ projectId, onTaskCl
                 onSetPw={(pw) => setLinkPw(l, pw)}
               />
             ))}
-          </div>
+          </FadeRow>
             <LinkAddPopover onAdd={saveLink} />
           </div>
               {/* 스크롤 칸 밖. 링크가 몇 개든 제자리다. 왼쪽 실선이 "여기가 끝"을 알려

@@ -889,12 +889,15 @@ await send('Emulation.clearDeviceMetricsOverride');
     await ev(`localStorage.setItem('theme', '${theme}')`);
     await send('Page.navigate', { url: URL_BASE + '/' }); await wait('Page.loadEventFired'); await sleep(500);
     const b = await ev(`(() => { const s = document.querySelector('#root .boot-splash'); if (!s) return null;
-      const img = [...s.querySelectorAll('img')].find(i => i.getBoundingClientRect().height > 0); const r = img?.getBoundingClientRect();
-      return { imgs: s.querySelectorAll('img').length, which: img?.className, h: r && Math.round(r.height), cx: r && Math.round(r.left + r.width / 2), cy: r && Math.round(r.top + r.height / 2),
-        vw: innerWidth, vh: innerHeight, bg: getComputedStyle(s).backgroundColor, pulse: img && getComputedStyle(img).animationName, loaded: !!img?.complete && img.naturalWidth > 0 }; })()`);
+      const c = s.querySelector('canvas.logo-draw'); const r = c?.getBoundingClientRect();
+      // 칠해진 점 가운데 하나의 색 — 로고가 정말 그려졌고 그 테마의 글자색인지(써지는 중이라 모양은 보지 않는다)
+      const px = c?.width ? c.getContext('2d').getImageData(0, 0, c.width, c.height).data : []; let ink = null;
+      for (let i = 3; i < px.length; i += 4) if (px[i] === 255) { ink = 'rgb(' + px[i - 3] + ', ' + px[i - 2] + ', ' + px[i - 1] + ')'; break; }
+      return { logos: s.querySelectorAll('canvas, img').length, h: r && Math.round(r.height), cx: r && Math.round(r.left + r.width / 2), cy: r && Math.round(r.top + r.height / 2),
+        vw: innerWidth, vh: innerHeight, bg: getComputedStyle(s).backgroundColor, color: getComputedStyle(s).color, ink }; })()`);
     const bg = theme === 'dark' ? 'rgb(27, 26, 23)' : 'rgb(246, 245, 242)';
-    check(`첫 페인트(${theme}): 번들 전부터 로고 하나 — 3rem · 화면 가운데 · 바탕 = canvas · 숨쉬기`,
-      !!b && b.imgs === 2 && b.which === `boot-${theme}` && b.h === 48 && Math.abs(b.cx - b.vw / 2) <= 1 && Math.abs(b.cy - b.vh / 2) <= 1 && b.bg === bg && b.pulse === 'boot-pulse' && b.loaded, JSON.stringify(b));
+    check(`첫 페인트(${theme}): 번들 전부터 써지는 로고 하나 — 6rem · 화면 가운데 · 바탕 = canvas · 글자색`,
+      !!b && b.logos === 1 && b.h === 96 && Math.abs(b.cx - b.vw / 2) <= 1 && Math.abs(b.cy - b.vh / 2) <= 1 && b.bg === bg && !!b.ink && b.ink === b.color, JSON.stringify(b));
   }
   await send('Network.setBlockedURLs', { urls: [] });
   await ev(`localStorage.setItem('theme', 'light')`);

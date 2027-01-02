@@ -665,6 +665,37 @@ check('빈 컬럼으로 넘기면 안내 문구가 화면에 보인다', visible
   check('선행 업무 후보에 같은 프로젝트 업무가 나온다', dep.options > 1, `${dep.options}개`);
 }
 
+// ── 폰: 상시 줄과 참고 링크는 한 줄로 서고 옆으로 민다 · 두 칩은 같은 모양 (사용자 요청 2027-01-02) ──
+// 되돌리기: OngoingRow의 미는 칸을 flex-wrap으로 돌리면 '한 줄'이, PinnedLinkChip의 테두리·글자 크기를 빼면 '같은 모양'이 깨진다.
+{
+  const s1 = JSON.parse(JSON.stringify(st));
+  const base = Object.values(s1.tasks.byId)[0];
+  ['청년부 예배 순서 및 봉사자 관리표', '청년부에게 필요한 것 목록', '청년부 교적부'].forEach((title, i) => {
+    s1.tasks.byId['og' + i] = { ...base, id: 'og' + i, title, projectId: 'p1', status: '상시', dueDate: '', startDate: '' }; s1.tasks.allIds.push('og' + i); });
+  s1.projects.byId.p1.pinnedLinks = ['사역 계획안', '수련회 예산', '회의 영상'].map((title, i) => ({ id: 'pl' + i, title, url: 'https://example.com/' + i }));
+  const look = async (metrics) => {
+    await send('Emulation.setDeviceMetricsOverride', metrics);
+    await send('Page.navigate', { url: URL_BASE }); await wait('Page.loadEventFired');
+    await ev(`localStorage.setItem('church_app_v4', ${JSON.stringify(JSON.stringify(s1))})`);
+    await send('Page.navigate', { url: URL_BASE + '/?p=p1' }); await wait('Page.loadEventFired'); await sleep(1400);
+    return ev(`(() => {
+      const og = [...document.querySelectorAll('.ongoing-chip')], ln = [...document.querySelectorAll('[data-link-chip]')];
+      const tops = (a) => new Set(a.map(e => Math.round(e.getBoundingClientRect().top))).size;
+      const slide = (e) => { const r = e.closest('.x-scroll-lock'); if (!r) return false; const over = r.scrollWidth > r.clientWidth + 1; r.scrollLeft = 9999; const moved = r.scrollLeft > 0; r.scrollLeft = 0; return over && moved; };
+      const shape = (e, txt) => { const s = getComputedStyle(e), f = getComputedStyle(txt); return [s.borderTopWidth, s.borderTopColor, s.backgroundColor, Math.round(e.getBoundingClientRect().height), f.fontSize, f.fontWeight, f.color].join(); };
+      const pill = document.querySelector('[data-ongoing-row]').firstElementChild;
+      return { n: [og.length, ln.length], rows: [tops(og), tops(ln)], slide: [slide(og[0]), slide(ln[0])], pillFixed: !pill.closest('.x-scroll-lock'),
+        same: shape(og[0], og[0].querySelector('span')) === shape(ln[0], ln[0].querySelector('a')), over: document.documentElement.scrollWidth - innerWidth };
+    })()`);
+  };
+  const ph = await look({ width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  check('폰: 상시·참고 링크가 각각 한 줄이고 옆으로 밀린다 · `상시 N`은 제자리 · 화면은 안 넘친다',
+    ph.n[0] >= 3 && ph.n[1] === 3 && ph.rows.join() === '1,1' && ph.slide.join() === 'true,true' && ph.pillFixed && ph.over <= 0, JSON.stringify(ph));
+  check('참고 링크 칩은 상시 칩과 같은 모양이다(테두리·바탕·높이·글자)', ph.same, JSON.stringify(ph));
+  const wide = await look(DESK);
+  check('데스크톱: 미는 칸 없이 그대로 펼친다', !wide.slide[0] && !wide.slide[1] && wide.over <= 0, JSON.stringify(wide));
+}
+
 // ── 참고 링크: 구글 문서는 앱 안에서 연다 · 잠긴 링크는 먼저 묻는다 (0053) ──
 // 게스트 모드에서 참고 링크는 localStorage에 있으므로 해시를 시드에 그대로 심는다
 // (위 순수 검사에서 만든 mk — 앱이 같은 규칙으로 풀어야 통과한다).
