@@ -1569,14 +1569,44 @@ import { loadSource, tmpDir, readSrc, readSplit } from './_load.mjs';
     assert.ok(!new RegExp(`^import .* from '\\./views/${file}\\.jsx';`, 'm').test(app), `${file}를 정적으로 들이지 않는다`);
     assert.ok(new RegExp(`<Suspense fallback=\\{<ScreenWait />\\}><${name} `).test(app), `${name}는 Suspense 안에 선다`);
   }
-  const main = readFileSync(new URL('../src/main.jsx', import.meta.url), 'utf8');
-  assert.ok(/e\.preventDefault\(\);\s*location\.reload\(\);/.test(main) && main.includes('Date.now() - last < 10e3'), '배포 뒤 옛 조각 404는 한 번만 새로 불러 넘긴다');
-  // 오프라인이면 새로 고치지 않고 연결이 돌아올 때 한 번(2026-10-15 · PITFALLS 55-c) — 브라우저 오프라인 페이지에 떨어지지 않게.
-  // 되돌리기: onLine 갈래를 지우면 깨진다(오프라인 판정이 10초 고리·새로 고침보다 앞이어야 한다).
-  const pre = main.slice(main.indexOf("addEventListener('vite:preloadError'"));
-  assert.ok(/if \(navigator\.onLine === false\) \{[\s\S]{0,200}addEventListener\('online', \(\) => location\.reload\(\), \{ once: true \}\);[\s\S]{0,40}return;/.test(pre)
-    && pre.indexOf('navigator.onLine === false') < pre.indexOf('sessionStorage'), '오프라인이면 online을 기다렸다 새로 고친다');
-  console.log('PASS  예배·말씀·모임·청년 명단은 늦게 싣는다 · 옛 조각은 한 번 새로 고침');
+  // 못 받은 조각 되살리기(2027-01-02 · PITFALLS 55-c) — 서버가 404에도 1년 캐시를 붙여, 한 번 404를 받은 기기는 새로 고쳐도 계속 오류 화면이었다.
+  // 되돌리기: healChunks의 `cache: 'reload'`를 지우거나, prefetchView가 claimChunkError를 안 부르거나, ErrorBoundary의 key를 지우면 깨진다.
+  assert.ok(readSrc('src/main.jsx').includes('installChunkRecovery();'), '조각 되살리기를 건다');
+  assert.ok(app.includes('<ErrorBoundary key={activeMenu}>'), '한 탭의 오류가 다른 탭까지 따라가지 않는다');
+  assert.ok(/if \(await recoverChunk\(e, menu\)\) return new Promise/.test(app), '탭을 열다 못 받으면 그 탭으로 새로 부른다');
+  const keep = Object.fromEntries(['window', 'document', 'location', 'history', 'sessionStorage', 'navigator', 'fetch'].map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  const set = (k, value) => Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+  try {
+    const bad = 'https://a.app/assets/worshipView-x.js';
+    const poisoned = new Set([bad]); const on = {}; const store = {}; let reloads = 0; let url = ''; const calls = [];
+    set('window', { addEventListener: (n, f) => { on[n] = f; } });
+    set('document', { querySelectorAll: () => [{ href: bad }, { href: 'https://a.app/assets/ok.js' }, { src: 'https://other.app/assets/x.js' }] });
+    set('location', { origin: 'https://a.app', search: '', reload: () => { reloads++; } });
+    set('history', { replaceState: (_s, _t, u) => { url = u; } });
+    set('sessionStorage', { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } });
+    set('navigator', { onLine: true });
+    set('fetch', async (u, o = {}) => { calls.push([u, o.cache || '']); if (o.cache === 'reload') poisoned.delete(u); return { ok: !poisoned.has(u) }; });
+    const tick = () => new Promise(r => setTimeout(r, 20));
+    const R = await loadSource('src/services/chunkRecovery.js');
+    R.installChunkRecovery();
+    const quiet = new Error('prefetch'); on['vite:preloadError']({ payload: quiet }); R.claimChunkError(quiet); await R.healChunks(quiet); await tick();
+    assert.ok(!poisoned.size && reloads === 0, '미리 받기 실패는 캐시만 고치고 새로 고치지 않는다');
+    assert.deepStrictEqual(calls.filter(c => c[1] === 'reload').map(c => c[0]), [bad], '실패한 조각만 서버에서 다시 받는다');
+    assert.ok(!calls.some(c => c[0].includes('other.app')), '남의 주소는 건드리지 않는다');
+    navigator.onLine = false;
+    assert.ok(await R.recoverChunk(new Error('x')) === false && reloads === 0 && on.online, '오프라인이면 online을 기다린다');
+    navigator.onLine = true; poisoned.add(bad);
+    assert.ok(await R.recoverChunk(new Error('x'), 'worship') && reloads === 1 && !poisoned.size && url === '/?p=worship', '캐시를 고친 뒤 그 탭으로 한 번 새로 부른다');
+    // 새로 부른 뒤(같은 세션 · 새 모듈)에도 또 나면 고리를 막는다
+    store['chunk-reload-at'] = String(Date.now() + 5e3);
+    on['vite:preloadError']({ payload: new Error('again') }); await tick();
+    assert.strictEqual(reloads, 1, '10초 안에 또 나면 새로 고치지 않는다');
+    const views = readSrc('src/services/viewChunks.js');
+    assert.ok(/catch\(\(e\) => \{ claimChunkError\(e\); void healChunks\(e\); \}\)/.test(views), '미리 받기는 실패를 직접 맡는다');
+  } finally {
+    for (const [k, d] of Object.entries(keep)) { if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; }
+  }
+  console.log('PASS  예배·말씀·모임·청년 명단은 늦게 싣는다 · 못 받은 조각은 캐시를 고치고 한 번 새로 고침');
 }
 
 // ── 인수인계(시안 2026-10-16 · 실제 붙이기 v5 1묶음 C · 0107~0110) — 졸업 나이 · 직분 짝 · 리더팀장·예배팀장 숨김 · 업무 넘기기 (services/handover.js) ──

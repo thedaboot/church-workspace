@@ -6,8 +6,9 @@
 //   · 첫 화면이 선 뒤(cloudReady) 브라우저가 한가할 때 하나씩(prefetchViewsIdle — requestIdleCallback, 없으면 setTimeout)
 //   · 폰 하단 탭을 누르는 순간(pointerdown — 손가락이 떨어지기 전에 요청이 나간다 · 위키 입구가 하던 것과 같다)
 // import() 주소는 App.jsx의 lazy와 **같은 파일**이라 같은 조각이다(모듈 캐시 — 두 번 받지 않는다).
-// 실패는 삼킨다 — 미리 받기는 덤이고, 진짜로 열 때 lazy가 다시 받는다(오프라인이면 main.jsx가 연결을 기다린다).
+// 실패하면 캐시만 고쳐 두고 화면은 건드리지 않는다 — 미리 받기는 덤이고, 진짜로 열 때 lazy가 다시 받는다(chunkRecovery.js).
 // ============================================================================
+import { claimChunkError, healChunks } from './chunkRecovery.js';
 
 export const VIEW_CHUNKS = {
   worship: () => import('../views/worshipView.jsx'),
@@ -25,7 +26,7 @@ export const loadedView = (menu) => loaded[menu] || null;
 export const loadView = (menu) => VIEW_CHUNKS[menu]().then((m) => { loaded[menu] = m; return m; });
 
 export function prefetchView(menu) {
-  if (VIEW_CHUNKS[menu] && !loaded[menu]) loadView(menu).catch(() => {});
+  if (VIEW_CHUNKS[menu] && !loaded[menu]) loadView(menu).catch((e) => { claimChunkError(e); void healChunks(e); });
 }
 
 // 한가할 때 하나씩 — 한꺼번에 다섯 개를 쏘면 첫 화면의 다른 요청(사진·실시간)과 겨룬다. 돌려주는 함수로 멈춘다.

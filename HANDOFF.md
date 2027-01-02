@@ -51,6 +51,7 @@
   운영 DB(사용자 결정 · 리허설 뒤 적용): 2027 워십팀장 이하빈 · 2027 순 8개 · 2027 행사 52건. 나무 이름은 목회계획안 '숲 조직'. **나무편성이 아직 안 정해져 사용자가 구성원을 비워 놓았다 — 채우지 않는다**(2027-01-01).
   **순 → 나무(확정 용어 · 근거는 업무 「2026.12.06 리더십 회의」)**: 순장 → 숲지기 · 리더순장 → 숲장 · 순원 → 나무 · 순모임 → 나무모임. 저장 값('순장'·'순원'·`lead_sunjang`)은 그대로 두고 찍을 때만 `services/sunWords.js`로 바꾼다 · 해가 붙은 화면(편성·직분)은 2026까지 옛 말 · 사람을 가리키는 버튼·알림은 '구성원'.
   함께 쓰는 위키 글 17곳도 바꿨다(사용자 승인 2027-01-01 · 2026년 사실을 적은 문장은 옛 말 그대로 · 믿음샘 양육 문의는 천진영 숲장). 남은 것: `role_note`와 DB 함수 오류 문구의 '순'.
+- **[2027-01-02 · 마이그레이션 없음 · 실기기 확인 대기]** 예배 탭이 '화면을 그리지 못했어요'에서 안 낫던 것(사용자 신고) — 00:14 배포에서 사라진 조각 이름이 00:46 배포에서 돌아왔는데, 그 사이 받은 404가 1년 캐시로 남아 있었다(커밋 차례대로 띄워 재현 · 그 기기의 실제 기록은 못 봤다). 고침은 PITFALLS 55-c. 또 나면 관리자 메뉴 '앱 내 오류'의 그 줄부터 본다.
 - **[2027-01-02 · 0131 라이브]** 댓글 반응은 다섯이다 — 좋아요 · 최고 · 확인 · **슬퍼요**(`sad` · 보라) · **화나요**(`angry` · 주황). 얼굴 둘은 직접 그린 아이콘이다. 종류를 더하면 DB 제약 · `REACTION_KINDS` · `comments.jsx` 표를 같이 바꾼다.
 - **[2027-01-01 · 0129 라이브]** **간사**(`coordinator`)는 2027부터 서는 **새 직책**이다 — 비전 메이커(2026까지)를 이어받은 자리가 아니라 값도 인수인계 짝도 따로다. 리더진이고 임원진은 아니다 · 2027 간사 박한나('박한나 집사님').
   명단의 순 자리는 소속 칩이 아니라 그 해 편성이 정한다(2026 '꼬순'·'꼬순 순장' · 2027 '수빈나무 숲지기' · `roster.sunSeats`). 2027 숲지기 여덟 명의 소속도 '순장'으로 맞췄다(DB 직접).
@@ -470,7 +471,7 @@
 파일마다 한 줄이다. 설명은 그 파일 **머리말 주석**에 있으니 되풀이하지 않는다. 괄호의 `§`는 `docs/PITFALLS.md`.
 
 ```
-src/main.jsx                  부트스트랩(React 마운트) · 옛 조각 404는 한 번 새로 고침(오프라인이면 online을 기다린다)
+src/main.jsx                  부트스트랩(React 마운트) · 조각 되살리기 걸기(services/chunkRecovery.js)
 src/App.jsx                   조립 + 라우팅 상태 · GLOBAL_MENUS·CHURCH_ORDER·needsFullHeight · main 스크롤(§6-9-v)
 src/index.css                 토큰(--app-*/--p-*)·모션(dc-*)·`.tab-bar-work`(하단바 모드 전환)·`.tiptap`·`.note-paper`(§6-32-p) · 폰트 import (§4.2)
 src/config.js                 팀·상태 상수 · teamColor/teamPaint · MAX_UPLOAD_MB · 팀 표는 안전목록(§6-9-bo)
@@ -607,6 +608,7 @@ src/components/leaderOnly.jsx 프로젝트 머리 자물쇠 버튼(`보는 사�
 src/services/auth.jsx         OAuth — 로그인 전 자리 기억·카카오 인앱 자동 시작(§6의 auth 항목)
 src/services/approvalWatch.js 승인 대기 → 승인 전환 판정(순수 · logcheck) — auth.jsx가 대기 중에 실시간·다시 보일 때·30초로 다시 묻는다 · 첫 물음이 두 번 실패하면 4초마다(shouldRetryPerm)
 src/services/viewChunks.js    늦게 싣는 화면 조각(예배·말씀·모임·명단·위키) 미리 받기 — 첫 화면 뒤 한가할 때(App) · 폰 하단 탭 pointerdown(mobileNav)
+src/services/chunkRecovery.js 못 받은 조각 되살리기 — 캐시에 남은 404를 덮고 그 탭으로 한 번 새로 고침(PITFALLS 55-c)
 src/services/approval.js      승인 확인 **서버 전용** 한 벌 — api/drive*.js가 쓴다(합친 계정은 남긴 계정 칸 · §6-34-i)
 src/services/domain.js        TaskService·ActivityService(§6-28) · 상시로 저장하면 날짜 두 칸을 지운다
 src/services/taskCounts.js    업무 셈 한 벌 — 지연·마감 구간·남은 업무·2주 방치·진척·팀별/청년별(§6-28-c) — logcheck가 검사

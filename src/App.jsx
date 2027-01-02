@@ -127,7 +127,16 @@ const ScreenWait = () => (
 );
 // 조각이 이미 와 있으면(미리 받기 · 한 번 연 탭) lazy를 거치지 않고 바로 그린다 — 마운트할 때 한 번 고른다(같은 마운트에서 갈아 끼우면 화면이 새로 선다).
 const lazyView = (menu, pick) => {
-  const Lazy = lazy(() => loadView(menu).then(m => ({ default: pick(m) })));
+  // 못 받으면 캐시를 고치고 이 탭으로 새로 부른다 — 그동안은 뼈대가 그대로 선다(chunkRecovery). 그래도 안 되면 오류 화면이고,
+  // lazy는 실패를 영영 쥐므로 새로 만들어 둔다('다시 시도'나 탭을 다시 열 때 정말 다시 받는다).
+  const make = () => lazy(() => loadView(menu).then(m => ({ default: pick(m) }), async (e) => {
+    claimChunkError(e);
+    if (await recoverChunk(e, menu)) return new Promise(() => {});
+    // 바로 갈아 끼우면 React가 다시 그리며 새 lazy를 또 집어 끝없이 돈다 — 오류 화면이 선 뒤에
+    setTimeout(() => { Lazy = make(); }, 1000);
+    throw e;
+  }));
+  let Lazy = make();
   return function View(props) {
     const [C] = useState(() => (loadedView(menu) ? pick(loadedView(menu)) : Lazy));
     return <C {...props} />;
@@ -156,6 +165,7 @@ import logoDark from './assets/logo-dark.webp';
 import { BTN_CONFIRM } from './components/buttons.js';
 import { errorReason } from './services/errorText.js';
 import { prefetchViewsIdle, loadView, loadedView } from './services/viewChunks.js';
+import { claimChunkError, recoverChunk } from './services/chunkRecovery.js';
 import { kakaoDemo } from './services/inApp.js';
 import { quickEnter } from './hooks/quickEnter.js';
 // 게스트 시연 표식(?demo=kakao)을 주소가 '/'로 정리되기 전에 붙잡는다(v5 2묶음 · 게스트·미리보기만 — 클라우드는 실제 UA만 · services/inApp.js)
@@ -1072,7 +1082,8 @@ function WorkspaceShell() {
           모바일 아래 여백 = 탭바 높이 + 홈 인디케이터(safe-area) + 숨 쉴 틈.
           고정값(pb-20)으로 두면 아이폰에서 마지막 카드가 탭바에 잘렸다 */}
       <main ref={mainRef} className="flex-1 overflow-auto px-3 pt-2.5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:px-4 md:pt-3.5 md:pb-3 relative">
-        <ErrorBoundary>
+        {/* key — 한 탭에서 난 오류가 다른 탭까지 따라가지 않게(2027-01-02: 예배에서 난 뒤 모든 탭이 오류 화면이었다) */}
+        <ErrorBoundary key={activeMenu}>
           {/* key로 뷰 전환 시 리마운트 → 각 뷰의 등장 애니메이션 재생.
               h-full은 프로젝트 화면에만 — 보드/캘린더가 안에서 스크롤하려면 높이가
               확정돼야 한다. 나머지 화면에 h-full을 걸면 내용이 이 박스를 넘쳐
